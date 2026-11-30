@@ -29,6 +29,15 @@ module.exports = {
                 // this bundle never loads them in the browser.
                 return callback(null, "commonjs " + request)
             }
+            if (request === "@resvg/resvg-js") {
+                // Node-only optional dependency of @fiduswriter/document,
+                // reached via a dynamic import() guarded by
+                // `typeof document === "undefined"` (svg2png uses the DOM
+                // canvas in browsers). Bundling it would drag a native .node
+                // binding and bare require("fs")/require("path") into the
+                // browser bundle, so keep it external like the node: built-ins.
+                return callback(null, "commonjs " + request)
+            }
             callback()
         }
     ],
