@@ -85,7 +85,7 @@ class UsermediaOverviewTest(SeleniumHelper, ChannelsLiveServerTestCase):
             category_titles,
         )
         driver.find_element(
-            By.CSS_SELECTOR, ".fw-dialog-buttonpane button.fw-orange"
+            By.CSS_SELECTOR, ".fw-dialog-buttonpane button.fw-dark"
         ).click()
         driver.find_element(
             By.CSS_SELECTOR, "button[title='Upload new image (Alt-u)']"

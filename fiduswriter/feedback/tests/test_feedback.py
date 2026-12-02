@@ -40,7 +40,7 @@ class SendFeedbackTest(SeleniumHelper, ChannelsLiveServerTestCase):
 
     def test_sendfeedback(self):
         self.driver.get(self.base_url)
-        self.driver.find_element(By.CSS_SELECTOR, ".feedback-tab").click()
+        self.driver.find_element(By.CSS_SELECTOR, ".feedback-open").click()
         self.driver.find_element(By.ID, "fw-message").click()
         self.driver.find_element(By.ID, "fw-message").send_keys(
             "I found a problem."
@@ -60,7 +60,7 @@ class SendFeedbackTest(SeleniumHelper, ChannelsLiveServerTestCase):
         WebDriverWait(self.driver, self.wait_time).until(
             EC.presence_of_element_located((By.ID, "preferences-btn"))
         )
-        self.driver.find_element(By.CSS_SELECTOR, ".feedback-tab").click()
+        self.driver.find_element(By.CSS_SELECTOR, ".feedback-open").click()
         self.driver.find_element(By.ID, "fw-message").click()
         self.driver.find_element(By.ID, "fw-message").send_keys(
             "I found another problem."

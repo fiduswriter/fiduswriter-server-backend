@@ -45,8 +45,8 @@
     license: "AGPL",
     private: true,
     dependencies: {
-        "@fiduswriter/frontend": "^0.1.69",
-        "fwtoolkit": "^1.0.0",
+        "@fiduswriter/frontend": "^0.1.72",
+        "fwtoolkit": "^1.0.5",
         // Remaining dependencies are listed here to ensure they are hoisted to
         // to the top as static files need to be copied from them (see above)
         "@fiduswriter/editor": "^0.2.52",

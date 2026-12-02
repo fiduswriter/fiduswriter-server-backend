@@ -87,7 +87,7 @@ class BibliographyOverviewTest(SeleniumHelper, ChannelsLiveServerTestCase):
         except AssertionError as e:
             self.verificationErrors.append(str(e))
         close_btn = driver.find_element(
-            By.CSS_SELECTOR, ".fw-dialog-buttonpane button.fw-orange"
+            By.CSS_SELECTOR, ".fw-dialog-buttonpane button.fw-dark"
         )
         driver.execute_script("arguments[0].click();", close_btn)
         WebDriverWait(driver, self.wait_time).until(
