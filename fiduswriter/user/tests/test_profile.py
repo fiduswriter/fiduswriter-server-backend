@@ -76,21 +76,45 @@ class ProfileTest(SeleniumHelper, ChannelsLiveServerTestCase):
                 continue
         self.assertTrue(message_found)
 
+    def open_profile_dialog(self):
+        """Open the "Configure profile" tab dialog through the site menu."""
+        self.driver.find_element(By.ID, "preferences-btn").click()
+        self.driver.find_element(By.CSS_SELECTOR, ".fw-avatar-card").click()
+        WebDriverWait(self.driver, self.wait_time).until(
+            EC.presence_of_element_located((By.ID, "profile-dialog"))
+        )
+
+    def open_profile_tab(self, tab_id):
+        """Switch the profile dialog to one of its tabs."""
+        WebDriverWait(self.driver, self.wait_time).until(
+            EC.element_to_be_clickable(
+                (By.CSS_SELECTOR, f".fw-tabs-nav a[href='#{tab_id}']")
+            )
+        ).click()
+        # Panels of inactive tabs stay in the DOM but are hidden; wait until
+        # this one can be interacted with.
+        WebDriverWait(self.driver, self.wait_time).until(
+            EC.element_to_be_clickable((By.CSS_SELECTOR, f"#{tab_id}"))
+        )
+
+    def click_submit_profile(self):
+        """Click the dialog's primary button (enabled once the form is dirty)."""
+        WebDriverWait(self.driver, self.wait_time).until(
+            EC.element_to_be_clickable((By.ID, "submit-profile"))
+        ).click()
+
     def test_edit_profile(self):
         User = get_user_model()
         driver = self.driver
         driver.get(self.base_url + "/")
-        driver.find_element(By.ID, "preferences-btn").click()
-        driver.find_element(By.CSS_SELECTOR, ".fw-avatar-card").click()
+        self.open_profile_dialog()
         driver.find_element(By.ID, "first_name").clear()
         driver.find_element(By.ID, "first_name").send_keys("Snowman")
         driver.find_element(By.ID, "last_name").clear()
         driver.find_element(By.ID, "last_name").send_keys("Yeti")
-        driver.find_element(By.ID, "submit-profile").click()
-        pwd_button = driver.find_element(By.ID, "fw-edit-profile-pwd")
-        WebDriverWait(self.driver, self.wait_time).until(
-            EC.staleness_of(pwd_button)
-        )
+        # Saving keeps the dialog open (no page reload any more).
+        self.click_submit_profile()
+        self.assertInfoAlert("Profile saved.")
         driver.find_element(By.ID, "fw-edit-profile-pwd").click()
         driver.find_element(By.ID, "old-password-input").clear()
         driver.find_element(By.ID, "old-password-input").send_keys("otter1")
@@ -158,7 +182,10 @@ class ProfileTest(SeleniumHelper, ChannelsLiveServerTestCase):
                 (By.CSS_SELECTOR, "#fw-change-pwd-dialog")
             )
         )
-        driver.refresh()
+        # The profile dialog does not reload the page on save; reopen it to
+        # check the values persisted.
+        driver.get(self.base_url + "/")
+        self.open_profile_dialog()
         try:
             self.assertEqual(
                 "Yeti",
@@ -184,6 +211,7 @@ class ProfileTest(SeleniumHelper, ChannelsLiveServerTestCase):
             self.verificationErrors.append(str(e))
 
         # Test avatar upload
+        self.open_profile_tab("profile-tab-avatar")
         self.assertEqual(
             len(driver.find_elements(By.CSS_SELECTOR, "#profile-avatar img")),
             0,
@@ -244,6 +272,7 @@ class ProfileTest(SeleniumHelper, ChannelsLiveServerTestCase):
         )
 
         # Test emails
+        self.open_profile_tab("profile-tab-emails")
         driver.find_element(By.ID, "add-profile-email").click()
         driver.find_element(By.ID, "new-profile-email").send_keys(
             "yeti@snowman2.com"
@@ -290,6 +319,11 @@ class ProfileTest(SeleniumHelper, ChannelsLiveServerTestCase):
         ).text.upper()
         self.assertEqual(login_title, "CONFIRM E-MAIL ADDRESS")
         self.driver.find_element(By.ID, "submit").click()
+        # Confirming while logged in lands on the profile dialog again.
+        WebDriverWait(self.driver, self.wait_time).until(
+            EC.presence_of_element_located((By.ID, "profile-dialog"))
+        )
+        self.open_profile_tab("profile-tab-emails")
         self.assertEqual(
             len(
                 self.driver.find_elements(
@@ -457,14 +491,18 @@ class ProfileTest(SeleniumHelper, ChannelsLiveServerTestCase):
             return False
         return True
 
+    def open_profile_host_page(self):
+        """Open /user/profile/, which renders the profile dialog."""
+        self.driver.get(self.base_url + "/user/profile/")
+        WebDriverWait(self.driver, self.wait_time).until(
+            EC.presence_of_element_located((By.ID, "profile-dialog"))
+        )
+
     def test_language_preference(self):
         User = get_user_model()
         driver = self.driver
-        driver.get(self.base_url + "/")
-
-        # Go to profile page
-        driver.find_element(By.ID, "preferences-btn").click()
-        driver.find_element(By.CSS_SELECTOR, ".fw-avatar-card").click()
+        self.open_profile_host_page()
+        self.open_profile_tab("profile-tab-language")
 
         # Find the language dropdown
         language_dropdown = driver.find_element(By.ID, "language")
@@ -484,17 +522,13 @@ class ProfileTest(SeleniumHelper, ChannelsLiveServerTestCase):
         select.find_element(By.CSS_SELECTOR, "option[value='de']").click()
 
         # Save the profile
-        driver.find_element(By.ID, "submit-profile").click()
+        self.click_submit_profile()
 
-        time.sleep(1)
-
-        # Reload the page to see if the language was saved
-        driver.refresh()
-
-        # Wait for page to load
+        # A language change reloads the page (which reopens the dialog).
         WebDriverWait(self.driver, self.wait_time).until(
-            EC.presence_of_element_located((By.ID, "language"))
+            EC.presence_of_element_located((By.ID, "profile-dialog"))
         )
+        self.open_profile_tab("profile-tab-language")
 
         # Check if the language is now German
         select = driver.find_element(By.ID, "language")
@@ -508,7 +542,7 @@ class ProfileTest(SeleniumHelper, ChannelsLiveServerTestCase):
         select.find_element(By.CSS_SELECTOR, "option[value='']").click()
 
         # Save the profile
-        driver.find_element(By.ID, "submit-profile").click()
+        self.click_submit_profile()
 
         time.sleep(1)
 
@@ -519,10 +553,10 @@ class ProfileTest(SeleniumHelper, ChannelsLiveServerTestCase):
         )
 
         # Set language to Spanish
-        driver.refresh()
         WebDriverWait(self.driver, self.wait_time).until(
-            EC.presence_of_element_located((By.ID, "language"))
+            EC.presence_of_element_located((By.ID, "profile-dialog"))
         )
+        self.open_profile_tab("profile-tab-language")
         select = driver.find_element(By.ID, "language")
         select.find_element(By.CSS_SELECTOR, "option[value='es']").click()
         submit_btn = driver.find_element(By.ID, "submit-profile")
@@ -568,10 +602,10 @@ class ProfileTest(SeleniumHelper, ChannelsLiveServerTestCase):
         )
 
         # Go to profile page
-        driver.find_element(By.ID, "preferences-btn").click()
-        driver.find_element(By.CSS_SELECTOR, ".fw-avatar-card").click()
+        self.open_profile_dialog()
 
         # Check if the language is still Spanish
+        self.open_profile_tab("profile-tab-language")
         WebDriverWait(self.driver, self.wait_time).until(
             EC.presence_of_element_located((By.ID, "language"))
         )

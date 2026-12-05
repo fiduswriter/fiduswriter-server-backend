@@ -48,6 +48,21 @@ class TwoFactorTests(SeleniumHelper, StaticLiveServerTestCase):
             EC.presence_of_element_located((By.ID, "profile-wrapper"))
         )
 
+    def open_two_factor_setup(self, driver):
+        """Flip the two-factor BooleanSwitch in the profile dialog."""
+        switch = WebDriverWait(driver, self.wait_time).until(
+            EC.presence_of_element_located((By.ID, "setup-two-factor"))
+        )
+        # The switch input is visually hidden behind its track; dispatch the
+        # click on the input itself.
+        driver.execute_script("arguments[0].click();", switch)
+
+    def wait_for_profile_dialog(self, driver):
+        """Wait until the profile dialog (and its marker) is rendered."""
+        WebDriverWait(driver, self.wait_time).until(
+            EC.presence_of_element_located((By.ID, "profile-wrapper"))
+        )
+
     def test_two_factor_status_check(self):
         """Test checking two-factor authentication status."""
         # Initial status should be disabled
@@ -63,10 +78,7 @@ class TwoFactorTests(SeleniumHelper, StaticLiveServerTestCase):
     def test_two_factor_setup_flow(self):
         """Test the complete flow of setting up two-factor authentication."""
         # Click on setup two-factor button
-        setup_btn = WebDriverWait(self.drivers[0], self.wait_time).until(
-            EC.element_to_be_clickable((By.ID, "setup-two-factor"))
-        )
-        setup_btn.click()
+        self.open_two_factor_setup(self.drivers[0])
 
         # Wait for the dialog to appear
         time.sleep(1)  # Allow dialog animation
@@ -140,10 +152,7 @@ class TwoFactorTests(SeleniumHelper, StaticLiveServerTestCase):
     def test_two_factor_invalid_code(self):
         """Test that invalid codes are rejected during setup."""
         # Start setup process
-        setup_btn = WebDriverWait(self.drivers[0], self.wait_time).until(
-            EC.element_to_be_clickable((By.ID, "setup-two-factor"))
-        )
-        setup_btn.click()
+        self.open_two_factor_setup(self.drivers[0])
 
         time.sleep(1)
 
@@ -185,10 +194,7 @@ class TwoFactorTests(SeleniumHelper, StaticLiveServerTestCase):
     def test_two_factor_disable(self):
         """Test disabling two-factor authentication."""
         # First, enable 2FA
-        setup_btn = WebDriverWait(self.drivers[0], self.wait_time).until(
-            EC.element_to_be_clickable((By.ID, "setup-two-factor"))
-        )
-        setup_btn.click()
+        self.open_two_factor_setup(self.drivers[0])
 
         time.sleep(1)
 
@@ -226,11 +232,13 @@ class TwoFactorTests(SeleniumHelper, StaticLiveServerTestCase):
         data = response.json()
         self.assertTrue(data["enabled"])
 
-        # Now disable it
-        disable_btn = WebDriverWait(self.drivers[0], self.wait_time).until(
-            EC.element_to_be_clickable((By.ID, "disable-two-factor"))
+        # Now disable it: flipping the same switch off opens the disable flow.
+        WebDriverWait(self.drivers[0], self.wait_time).until(
+            EC.presence_of_element_located(
+                (By.CSS_SELECTOR, "#setup-two-factor:checked")
+            )
         )
-        disable_btn.click()
+        self.open_two_factor_setup(self.drivers[0])
 
         time.sleep(1)
 
@@ -284,10 +292,7 @@ class TwoFactorTests(SeleniumHelper, StaticLiveServerTestCase):
         self.login_user(self.user2, self.drivers[0], self.clients[0])
         self.drivers[0].get(f"{self.live_server_url}/user/profile/")
 
-        setup_btn = WebDriverWait(self.drivers[0], self.wait_time).until(
-            EC.element_to_be_clickable((By.ID, "setup-two-factor"))
-        )
-        setup_btn.click()
+        self.open_two_factor_setup(self.drivers[0])
 
         time.sleep(1)
 
@@ -341,14 +346,12 @@ class TwoFactorTests(SeleniumHelper, StaticLiveServerTestCase):
         submit_btn = self.drivers[0].find_element(By.ID, "login-submit")
         submit_btn.click()
 
-        # Wait for 2FA dialog to appear
-        time.sleep(2)
+        # The login page reveals the two-factor code field inline.
+        time.sleep(1)
 
-        # Check that 2FA dialog appeared
-        two_fa_dialog = WebDriverWait(self.drivers[0], self.wait_time).until(
-            EC.presence_of_element_located((By.ID, "two-factor-login-dialog"))
+        WebDriverWait(self.drivers[0], self.wait_time).until(
+            EC.presence_of_element_located((By.ID, "two-factor-code"))
         )
-        self.assertIsNotNone(two_fa_dialog)
 
         # Generate a FRESH TOTP code with better timing protection for CI
         # Always wait for a fresh window to avoid timing issues
@@ -373,26 +376,14 @@ class TwoFactorTests(SeleniumHelper, StaticLiveServerTestCase):
             f"Generated code {fresh_code} is not valid locally",
         )
 
+        # The field completes the login as soon as six digits are entered.
         code_input = self.drivers[0].find_element(By.ID, "two-factor-code")
         code_input.clear()
         code_input.send_keys(fresh_code)
 
-        # Verify
-        verify_btn = WebDriverWait(self.drivers[0], self.wait_time).until(
-            EC.presence_of_element_located(
-                (
-                    By.XPATH,
-                    "//button[contains(@class, 'fw-dark')][normalize-space()='Verify']",
-                )
-            )
-        )
-        self.drivers[0].execute_script("arguments[0].click();", verify_btn)
-
-        # Wait for 2FA dialog to close (successful login)
+        # Wait for the code field to be replaced by the logged-in dashboard
         WebDriverWait(self.drivers[0], self.wait_time).until(
-            EC.invisibility_of_element_located(
-                (By.ID, "two-factor-login-dialog")
-            )
+            EC.invisibility_of_element_located((By.ID, "two-factor-code"))
         )
 
         # Wait a bit for any redirects
@@ -420,10 +411,7 @@ class TwoFactorTests(SeleniumHelper, StaticLiveServerTestCase):
         self.login_user(self.user2, self.drivers[0], self.clients[0])
         self.drivers[0].get(f"{self.live_server_url}/user/profile/")
 
-        setup_btn = WebDriverWait(self.drivers[0], self.wait_time).until(
-            EC.element_to_be_clickable((By.ID, "setup-two-factor"))
-        )
-        setup_btn.click()
+        self.open_two_factor_setup(self.drivers[0])
 
         time.sleep(1)
 
@@ -468,39 +456,27 @@ class TwoFactorTests(SeleniumHelper, StaticLiveServerTestCase):
         submit_btn = self.drivers[0].find_element(By.ID, "login-submit")
         submit_btn.click()
 
-        # Wait for 2FA dialog
+        # Wait for the inline two-factor field
         WebDriverWait(self.drivers[0], self.wait_time).until(
-            EC.presence_of_element_located((By.ID, "two-factor-login-dialog"))
+            EC.presence_of_element_located((By.ID, "two-factor-code"))
         )
 
-        # Enter invalid code
+        # Enter invalid code (the field auto-submits once six digits are in)
         code_input = self.drivers[0].find_element(By.ID, "two-factor-code")
         code_input.clear()
         code_input.send_keys("000000")  # Invalid code
 
-        verify_btn = WebDriverWait(self.drivers[0], self.wait_time).until(
-            EC.presence_of_element_located(
-                (
-                    By.XPATH,
-                    "//button[contains(@class, 'fw-dark')][normalize-space()='Verify']",
-                )
-            )
-        )
-        self.drivers[0].execute_script("arguments[0].click();", verify_btn)
-
         # Wait for the error alert — the server returns 400 for the bad
         # code and the frontend's .catch() handler shows the alert while
-        # keeping the dialog open.
+        # keeping the field on the page.
         error_alert = WebDriverWait(self.drivers[0], self.wait_time).until(
             EC.presence_of_element_located((By.CSS_SELECTOR, ".alerts-error"))
         )
         self.assertIsNotNone(error_alert)
 
-        # Dialog should still be open
-        two_fa_dialog = self.drivers[0].find_element(
-            By.ID, "two-factor-login-dialog"
-        )
-        self.assertIsNotNone(two_fa_dialog)
+        # The field should still be there for another attempt
+        code_input = self.drivers[0].find_element(By.ID, "two-factor-code")
+        self.assertIsNotNone(code_input)
 
     def test_two_factor_multiple_failed_attempts(self):
         """Test that each failed 2FA login attempt shows an error and keeps the
@@ -510,10 +486,7 @@ class TwoFactorTests(SeleniumHelper, StaticLiveServerTestCase):
         self.login_user(self.user2, self.drivers[0], self.clients[0])
         self.drivers[0].get(f"{self.live_server_url}/user/profile/")
 
-        setup_btn = WebDriverWait(self.drivers[0], self.wait_time).until(
-            EC.element_to_be_clickable((By.ID, "setup-two-factor"))
-        )
-        setup_btn.click()
+        self.open_two_factor_setup(self.drivers[0])
 
         time.sleep(1)
 
@@ -558,9 +531,9 @@ class TwoFactorTests(SeleniumHelper, StaticLiveServerTestCase):
         submit_btn = self.drivers[0].find_element(By.ID, "login-submit")
         submit_btn.click()
 
-        # Wait for 2FA dialog
+        # Wait for the inline two-factor field
         WebDriverWait(self.drivers[0], self.wait_time).until(
-            EC.presence_of_element_located((By.ID, "two-factor-login-dialog"))
+            EC.presence_of_element_located((By.ID, "two-factor-code"))
         )
 
         # Make 3 failed attempts; each one must show an error alert and leave
@@ -569,16 +542,6 @@ class TwoFactorTests(SeleniumHelper, StaticLiveServerTestCase):
             code_input = self.drivers[0].find_element(By.ID, "two-factor-code")
             code_input.clear()
             code_input.send_keys("000000")
-
-            verify_btn = WebDriverWait(self.drivers[0], self.wait_time).until(
-                EC.element_to_be_clickable(
-                    (
-                        By.XPATH,
-                        "//button[contains(@class, 'fw-dark')][normalize-space()='Verify']",
-                    )
-                )
-            )
-            verify_btn.click()
 
             # Each bad code must trigger a visible error alert.
             error_alert = WebDriverWait(self.drivers[0], self.wait_time).until(
@@ -591,21 +554,16 @@ class TwoFactorTests(SeleniumHelper, StaticLiveServerTestCase):
                 f"Expected error alert after attempt {i + 1}, but none appeared.",
             )
 
-            # The 2FA dialog must remain open so the user can retry.
-            two_fa_dialog = self.drivers[0].find_element(
-                By.ID, "two-factor-login-dialog"
-            )
+            # The code field must stay on the page so the user can retry.
+            code_input = self.drivers[0].find_element(By.ID, "two-factor-code")
             self.assertIsNotNone(
-                two_fa_dialog,
-                f"Expected 2FA dialog to stay open after attempt {i + 1}.",
+                code_input,
+                f"Expected two-factor field to stay available after attempt {i + 1}.",
             )
 
     def test_two_factor_code_format_validation(self):
         """Test that code format is validated."""
-        setup_btn = WebDriverWait(self.drivers[0], self.wait_time).until(
-            EC.element_to_be_clickable((By.ID, "setup-two-factor"))
-        )
-        setup_btn.click()
+        self.open_two_factor_setup(self.drivers[0])
 
         time.sleep(1)
 
@@ -639,10 +597,7 @@ class TwoFactorTests(SeleniumHelper, StaticLiveServerTestCase):
 
     def test_two_factor_qr_code_generation(self):
         """Test that QR code is properly generated."""
-        setup_btn = WebDriverWait(self.drivers[0], self.wait_time).until(
-            EC.element_to_be_clickable((By.ID, "setup-two-factor"))
-        )
-        setup_btn.click()
+        self.open_two_factor_setup(self.drivers[0])
 
         time.sleep(1)
 
@@ -662,10 +617,7 @@ class TwoFactorTests(SeleniumHelper, StaticLiveServerTestCase):
 
     def test_two_factor_totp_codes_change_over_time(self):
         """Test that TOTP codes change over time."""
-        setup_btn = WebDriverWait(self.drivers[0], self.wait_time).until(
-            EC.element_to_be_clickable((By.ID, "setup-two-factor"))
-        )
-        setup_btn.click()
+        self.open_two_factor_setup(self.drivers[0])
 
         time.sleep(1)
 

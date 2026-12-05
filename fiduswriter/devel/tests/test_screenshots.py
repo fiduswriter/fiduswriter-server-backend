@@ -535,8 +535,9 @@ class ScreenshotCollector(SeleniumHelper, ChannelsLiveServerTestCase):
             self.close_dialog()
 
     def capture_profile(self):
+        # Profile configuration is a tab dialog; /user/profile/ opens it.
         self.navigate("/user/profile/")
-        self.wait_for("#preferences-btn", timeout=10)
+        self.wait_for("#profile-dialog", timeout=10)
         self.capture("07-profile", "01-profile")
 
         if self.safe_click("#preferences-btn"):
@@ -544,24 +545,44 @@ class ScreenshotCollector(SeleniumHelper, ChannelsLiveServerTestCase):
             self.capture("07-profile", "02-preferences-menu")
             self.close_all_dropdowns()
 
-        dialogs = [
-            ("#fw-edit-profile-pwd", "03-change-password"),
-            ("#add-profile-email", "04-add-email"),
+        tabs = [
+            ("profile-tab-basics", "03-tab-basics"),
+            ("profile-tab-avatar", "04-tab-profile-image"),
+            ("profile-tab-emails", "05-tab-emails"),
+            ("profile-tab-language", "06-tab-language"),
+            ("profile-tab-editor", "07-tab-editor"),
+            ("profile-tab-social", "08-tab-social"),
+            ("profile-tab-extensions", "09-tab-extensions"),
         ]
-        for selector, name in dialogs:
+        for tab_id, name in tabs:
+            if self.safe_click(f".fw-tabs-nav a[href='#{tab_id}']", timeout=2):
+                time.sleep(0.3)
+                self.capture("07-profile", name)
+
+        def switch_profile_tab(tab_id):
+            self.safe_click(f".fw-tabs-nav a[href='#{tab_id}']", timeout=2)
+            time.sleep(0.3)
+
+        dialogs = [
+            ("profile-tab-basics", "#fw-edit-profile-pwd", "10-change-password"),
+            ("profile-tab-emails", "#add-profile-email", "11-add-email"),
+        ]
+        for tab_id, selector, name in dialogs:
+            switch_profile_tab(tab_id)
             if self.safe_click(selector):
                 time.sleep(0.5)
                 self.capture("07-profile", name)
                 self.close_dialog()
 
+        switch_profile_tab("profile-tab-basics")
         if self.safe_click("#delete-account"):
             self.wait_for(".fw-dialog", timeout=5)
-            self.capture("07-profile", "05-delete-account")
+            self.capture("07-profile", "12-delete-account")
             self.close_dialog()
 
         if self.safe_click("#manage-git-servers", timeout=2):
             self.wait_for(".fw-dialog", timeout=5)
-            self.capture("07-profile", "06-manage-git-servers")
+            self.capture("07-profile", "13-manage-git-servers")
             self.close_dialog()
 
     def capture_templates(self):
@@ -1097,9 +1118,9 @@ class AdditionalScreenshotCollector(ScreenshotCollector):
     # ------------------------------------------------------------------
 
     def capture_e2ee(self):
-        # Profile E2EE section and setup dialog
+        # Profile E2EE section and setup dialog (inside the profile dialog)
         self.navigate("/user/profile/")
-        self.wait_for("#preferences-btn", timeout=10)
+        self.wait_for("#profile-dialog", timeout=10)
         self.capture("18-e2ee", "01-profile-section")
 
         # The setup link is shown asynchronously after checking key status.
