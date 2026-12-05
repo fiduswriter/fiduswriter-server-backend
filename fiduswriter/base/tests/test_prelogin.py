@@ -57,7 +57,7 @@ class PreloginTest(SeleniumHelper, ChannelsLiveServerTestCase):
             self.driver.find_element(
                 By.CSS_SELECTOR, "html[lang=es] h1.fw-login-title"
             ).text,
-            "INICIAR SESIÓN",
+            "Iniciar sesión",
         )
         self.assertEqual(
             self.driver.find_element(By.ID, "lang-selection").get_attribute(
@@ -73,5 +73,5 @@ class PreloginTest(SeleniumHelper, ChannelsLiveServerTestCase):
             self.driver.find_element(
                 By.CSS_SELECTOR, "html[lang=en] h1.fw-login-title"
             ).text,
-            "LOG IN",
+            "Log in",
         )

@@ -303,6 +303,20 @@ class SeleniumHelper:
                 self.leave_site(driver)
         return super().tearDown()
 
+    def raise_window(self, driver):
+        """Bring the driver's browser window to the front.
+
+        Chrome freezes rendering (and with it CSS animations) for windows
+        that are fully occluded by another window. Multi-driver tests leave
+        the first browser in the background, so a dialog that animates in
+        from opacity 0 stays stuck at its first frame and its text reads as
+        empty. No-op under headless Chrome, where windows are not stacked.
+        """
+        try:
+            driver.execute_cdp_cmd("Page.bringToFront", {})
+        except WebDriverException:
+            pass
+
     def safe_get(self, driver, url, retries=3):
         """Navigate to url, retrying on transient timeout errors."""
         for attempt in range(retries):

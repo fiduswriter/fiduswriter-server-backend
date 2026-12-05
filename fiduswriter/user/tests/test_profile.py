@@ -97,11 +97,59 @@ class ProfileTest(SeleniumHelper, ChannelsLiveServerTestCase):
             EC.element_to_be_clickable((By.CSS_SELECTOR, f"#{tab_id}"))
         )
 
+    def select_language(self, value):
+        """Pick a language option from the profile dialog.
+
+        Saving a language change reloads the page and redraws the panel, so
+        the <select> handle goes stale; WebDriverWait re-finds it on every
+        attempt (it retries on stale/missing element errors).
+        """
+
+        def pick(driver):
+            select = driver.find_element(By.ID, "language")
+            select.find_element(
+                By.CSS_SELECTOR, f"option[value='{value}']"
+            ).click()
+            return True
+
+        WebDriverWait(self.driver, self.wait_time).until(pick)
+
     def click_submit_profile(self):
         """Click the dialog's primary button (enabled once the form is dirty)."""
         WebDriverWait(self.driver, self.wait_time).until(
             EC.element_to_be_clickable((By.ID, "submit-profile"))
         ).click()
+
+    def click_topmost(self, by, selector):
+        """Native-click an element only when it is genuinely clickable.
+
+        element_to_be_clickable covers displayed+enabled; the extra
+        elementFromPoint check makes sure nothing (an alert, a dialog
+        overlay, a backdrop) sits on top of it. A raw JavaScript click would
+        silently click buttons that are hidden or covered on purpose, which
+        can hide real bugs — so it is not used in this suite.
+        """
+        element = WebDriverWait(self.driver, self.wait_time).until(
+            EC.element_to_be_clickable((by, selector))
+        )
+        WebDriverWait(self.driver, self.wait_time).until(
+            lambda driver: driver.execute_script(
+                """
+                const el = arguments[0];
+                const rect = el.getBoundingClientRect();
+                if (rect.width === 0 || rect.height === 0) {
+                    return false;
+                }
+                const top = document.elementFromPoint(
+                    rect.left + rect.width / 2,
+                    rect.top + rect.height / 2
+                );
+                return top === el || el.contains(top) || (top && top.contains(el));
+                """,
+                element,
+            )
+        )
+        element.click()
 
     def test_edit_profile(self):
         User = get_user_model()
@@ -123,15 +171,10 @@ class ProfileTest(SeleniumHelper, ChannelsLiveServerTestCase):
         driver.find_element(By.ID, "new-password-input2").clear()
         driver.find_element(By.ID, "new-password-input2").send_keys("otter2")
         time.sleep(1)
-        button = WebDriverWait(self.driver, self.wait_time).until(
-            EC.presence_of_element_located(
-                (
-                    By.XPATH,
-                    "//div[@id='fw-change-pwd-dialog']/following-sibling::div[contains(@class,'fw-dialog-buttonpane')]//button[contains(@class,'fw-dark')]",
-                )
-            )
+        self.click_topmost(
+            By.XPATH,
+            "//div[@id='fw-change-pwd-dialog']/following-sibling::div[contains(@class,'fw-dialog-buttonpane')]//button[contains(@class,'fw-dark')]",
         )
-        self.driver.execute_script("arguments[0].click();", button)
         time.sleep(1)
         self.assertEqual(
             driver.find_element(By.ID, "fw-password-change-error").text,
@@ -145,15 +188,10 @@ class ProfileTest(SeleniumHelper, ChannelsLiveServerTestCase):
         driver.find_element(By.ID, "new-password-input2").send_keys(
             "otter1234567"
         )
-        button = WebDriverWait(self.driver, self.wait_time).until(
-            EC.presence_of_element_located(
-                (
-                    By.XPATH,
-                    "//div[@id='fw-change-pwd-dialog']/following-sibling::div[contains(@class,'fw-dialog-buttonpane')]//button[contains(@class,'fw-dark')]",
-                )
-            )
+        self.click_topmost(
+            By.XPATH,
+            "//div[@id='fw-change-pwd-dialog']/following-sibling::div[contains(@class,'fw-dialog-buttonpane')]//button[contains(@class,'fw-dark')]",
         )
-        self.driver.execute_script("arguments[0].click();", button)
         self.assertInfoAlert("The password has been changed.")
         driver.find_element(By.ID, "fw-edit-profile-pwd").click()
         driver.find_element(By.ID, "old-password-input").clear()
@@ -168,15 +206,10 @@ class ProfileTest(SeleniumHelper, ChannelsLiveServerTestCase):
         driver.find_element(By.ID, "new-password-input2").send_keys(
             "BigPassword123!"
         )
-        button = WebDriverWait(self.driver, self.wait_time).until(
-            EC.presence_of_element_located(
-                (
-                    By.XPATH,
-                    "//div[@id='fw-change-pwd-dialog']/following-sibling::div[contains(@class,'fw-dialog-buttonpane')]//button[contains(@class,'fw-dark')]",
-                )
-            )
+        self.click_topmost(
+            By.XPATH,
+            "//div[@id='fw-change-pwd-dialog']/following-sibling::div[contains(@class,'fw-dialog-buttonpane')]//button[contains(@class,'fw-dark')]",
         )
-        self.driver.execute_script("arguments[0].click();", button)
         WebDriverWait(self.driver, self.wait_time).until(
             EC.invisibility_of_element_located(
                 (By.CSS_SELECTOR, "#fw-change-pwd-dialog")
@@ -217,15 +250,10 @@ class ProfileTest(SeleniumHelper, ChannelsLiveServerTestCase):
             0,
         )
         driver.find_element(By.ID, "edit-avatar-btn").click()
-        menu_item = WebDriverWait(self.driver, self.wait_time).until(
-            EC.presence_of_element_located(
-                (
-                    By.XPATH,
-                    '//*[contains(@class, "fw-content-menu-item")][normalize-space()="Change picture"]',
-                )
-            )
+        self.click_topmost(
+            By.XPATH,
+            '//*[contains(@class, "fw-content-menu-item")][normalize-space()="Change picture"]',
         )
-        self.driver.execute_script("arguments[0].click();", menu_item)
 
         image_path = os.path.join(
             settings.PROJECT_PATH, "document/tests/uploads/image.png"
@@ -233,38 +261,26 @@ class ProfileTest(SeleniumHelper, ChannelsLiveServerTestCase):
         driver.find_element(
             By.CSS_SELECTOR, ".fw-dialog input[type=file]"
         ).send_keys(image_path)
-        upload_button = WebDriverWait(self.driver, self.wait_time).until(
-            EC.presence_of_element_located(
-                (
-                    By.CSS_SELECTOR,
-                    "#change-avatar-dialog ~ .fw-dialog-buttonpane button.fw-dark",
-                )
-            )
+        self.click_topmost(
+            By.CSS_SELECTOR,
+            "#change-avatar-dialog ~ .fw-dialog-buttonpane button.fw-dark",
         )
-        self.driver.execute_script("arguments[0].click();", upload_button)
         self.assertEqual(
             len(driver.find_elements(By.CSS_SELECTOR, "#profile-avatar img")),
             1,
         )
-        driver.find_element(By.ID, "edit-avatar-btn").click()
-        menu_item = WebDriverWait(self.driver, self.wait_time).until(
-            EC.presence_of_element_located(
-                (
-                    By.XPATH,
-                    '//*[contains(@class, "fw-content-menu-item")][normalize-space()="Delete picture"]',
-                )
-            )
+        # The panel was re-rendered by the upload; the avatar tab must still
+        # be the shown one (regression guard against @fiduswriter/frontend
+        # 0.1.74, where redraws jumped back to the first tab).
+        self.click_topmost(By.ID, "edit-avatar-btn")
+        self.click_topmost(
+            By.XPATH,
+            '//*[contains(@class, "fw-content-menu-item")][normalize-space()="Delete picture"]',
         )
-        self.driver.execute_script("arguments[0].click();", menu_item)
-        delete_button = WebDriverWait(self.driver, self.wait_time).until(
-            EC.presence_of_element_located(
-                (
-                    By.CSS_SELECTOR,
-                    "#confirmdeletion ~ .fw-dialog-buttonpane button.fw-dark",
-                )
-            )
+        self.click_topmost(
+            By.CSS_SELECTOR,
+            "#confirmdeletion ~ .fw-dialog-buttonpane button.fw-dark",
         )
-        self.driver.execute_script("arguments[0].click();", delete_button)
         time.sleep(1)
         self.assertEqual(
             len(driver.find_elements(By.CSS_SELECTOR, "#profile-avatar img")),
@@ -277,15 +293,10 @@ class ProfileTest(SeleniumHelper, ChannelsLiveServerTestCase):
         driver.find_element(By.ID, "new-profile-email").send_keys(
             "yeti@snowman2.com"
         )
-        add_btn = WebDriverWait(self.driver, self.wait_time).until(
-            EC.presence_of_element_located(
-                (
-                    By.CSS_SELECTOR,
-                    "#fw-add-email-dialog ~ .fw-dialog-buttonpane button.fw-dark",
-                )
-            )
+        self.click_topmost(
+            By.CSS_SELECTOR,
+            "#fw-add-email-dialog ~ .fw-dialog-buttonpane button.fw-dark",
         )
-        self.driver.execute_script("arguments[0].click();", add_btn)
         self.assertInfoAlert("Confirmation e-mail sent to: yeti@snowman2.com")
         assert (
             self.driver.find_element(
@@ -341,29 +352,19 @@ class ProfileTest(SeleniumHelper, ChannelsLiveServerTestCase):
             By.CSS_SELECTOR,
             ".profile-email-table tbody tr:nth-child(2) .primary-email-radio",
         ).click()
-        confirm_btn = WebDriverWait(self.driver, self.wait_time).until(
-            EC.presence_of_element_located(
-                (
-                    By.CSS_SELECTOR,
-                    "#change-primary-email ~ .fw-dialog-buttonpane button.fw-dark",
-                )
-            )
+        self.click_topmost(
+            By.CSS_SELECTOR,
+            "#change-primary-email ~ .fw-dialog-buttonpane button.fw-dark",
         )
-        self.driver.execute_script("arguments[0].click();", confirm_btn)
         self.assertInfoAlert("The primary email has been updated.")
         self.driver.find_element(
             By.CSS_SELECTOR,
             ".profile-email-table tbody tr:nth-child(1) .delete-email",
         ).click()
-        del_btn = WebDriverWait(self.driver, self.wait_time).until(
-            EC.presence_of_element_located(
-                (
-                    By.CSS_SELECTOR,
-                    "#fw-confirm-email-dialog ~ .fw-dialog-buttonpane button.fw-dark",
-                )
-            )
+        self.click_topmost(
+            By.CSS_SELECTOR,
+            "#fw-confirm-email-dialog ~ .fw-dialog-buttonpane button.fw-dark",
         )
-        self.driver.execute_script("arguments[0].click();", del_btn)
         self.assertInfoAlert("Email successfully deleted!")
         self.assertEqual(
             len(
@@ -377,15 +378,10 @@ class ProfileTest(SeleniumHelper, ChannelsLiveServerTestCase):
         driver.find_element(By.ID, "new-profile-email").send_keys(
             "yeti@snowman3.com"
         )
-        add_btn = WebDriverWait(self.driver, self.wait_time).until(
-            EC.presence_of_element_located(
-                (
-                    By.CSS_SELECTOR,
-                    "#fw-add-email-dialog ~ .fw-dialog-buttonpane button.fw-dark",
-                )
-            )
+        self.click_topmost(
+            By.CSS_SELECTOR,
+            "#fw-add-email-dialog ~ .fw-dialog-buttonpane button.fw-dark",
         )
-        self.driver.execute_script("arguments[0].click();", add_btn)
         self.assertInfoAlert("Confirmation e-mail sent to: yeti@snowman3.com")
         assert (
             self.driver.find_element(
@@ -401,15 +397,10 @@ class ProfileTest(SeleniumHelper, ChannelsLiveServerTestCase):
         driver.find_element(By.ID, "new-profile-email").send_keys(
             "yeti@snowman4.com"
         )
-        add_btn = WebDriverWait(self.driver, self.wait_time).until(
-            EC.presence_of_element_located(
-                (
-                    By.CSS_SELECTOR,
-                    "#fw-add-email-dialog ~ .fw-dialog-buttonpane button.fw-dark",
-                )
-            )
+        self.click_topmost(
+            By.CSS_SELECTOR,
+            "#fw-add-email-dialog ~ .fw-dialog-buttonpane button.fw-dark",
         )
-        self.driver.execute_script("arguments[0].click();", add_btn)
         self.assertInfoAlert("Confirmation e-mail sent to: yeti@snowman4.com")
         assert (
             self.driver.find_element(
@@ -422,7 +413,12 @@ class ProfileTest(SeleniumHelper, ChannelsLiveServerTestCase):
         outbox = get_outbox(MAIL_STORAGE_NAME)
         self.assertEqual(3, len(outbox))
         # This time we log out first. We should then be redirected to the page
-        # that tells us to log in after verification.
+        # that tells us to log in after verification. The profile dialog's
+        # overlay covers the site menu, so leave it by loading the dashboard.
+        self.driver.get(self.base_url + "/")
+        WebDriverWait(self.driver, self.wait_time).until(
+            EC.presence_of_element_located((By.ID, "preferences-btn"))
+        )
         self.driver.find_element(By.ID, "preferences-btn").click()
         self.driver.find_element(
             By.XPATH, '//*[normalize-space()="Log out"]'
@@ -498,6 +494,23 @@ class ProfileTest(SeleniumHelper, ChannelsLiveServerTestCase):
             EC.presence_of_element_located((By.ID, "profile-dialog"))
         )
 
+    def save_profile_language_change(self):
+        """Save with a changed language and wait for the reload it triggers.
+
+        A language change makes save() call window.location.reload(), which
+        destroys and reopens the dialog; without waiting out the reload the
+        next interactions would land on the DOM of the outgoing page and the
+        reopened dialog would not know about the change.
+        """
+        dialog = self.driver.find_element(By.ID, "profile-dialog")
+        self.click_submit_profile()
+        WebDriverWait(self.driver, self.wait_time).until(
+            EC.staleness_of(dialog)
+        )
+        WebDriverWait(self.driver, self.wait_time).until(
+            EC.presence_of_element_located((By.ID, "profile-dialog"))
+        )
+
     def test_language_preference(self):
         User = get_user_model()
         driver = self.driver
@@ -517,17 +530,9 @@ class ProfileTest(SeleniumHelper, ChannelsLiveServerTestCase):
             "Initial language should be default (empty)",
         )
 
-        # Change language to German
-        select = driver.find_element(By.ID, "language")
-        select.find_element(By.CSS_SELECTOR, "option[value='de']").click()
-
-        # Save the profile
-        self.click_submit_profile()
-
-        # A language change reloads the page (which reopens the dialog).
-        WebDriverWait(self.driver, self.wait_time).until(
-            EC.presence_of_element_located((By.ID, "profile-dialog"))
-        )
+        # Change language to German (the save reloads the page)
+        self.select_language("de")
+        self.save_profile_language_change()
         self.open_profile_tab("profile-tab-language")
 
         # Check if the language is now German
@@ -538,13 +543,9 @@ class ProfileTest(SeleniumHelper, ChannelsLiveServerTestCase):
             "Language should be set to German",
         )
 
-        # Change language back to default
-        select.find_element(By.CSS_SELECTOR, "option[value='']").click()
-
-        # Save the profile
-        self.click_submit_profile()
-
-        time.sleep(1)
+        # Change language back to default (reloads the page again)
+        self.select_language("")
+        self.save_profile_language_change()
 
         # Check if the user in the database has the updated language
         user = User.objects.get(username="Yeti")
@@ -553,30 +554,23 @@ class ProfileTest(SeleniumHelper, ChannelsLiveServerTestCase):
         )
 
         # Set language to Spanish
-        WebDriverWait(self.driver, self.wait_time).until(
-            EC.presence_of_element_located((By.ID, "profile-dialog"))
-        )
         self.open_profile_tab("profile-tab-language")
-        select = driver.find_element(By.ID, "language")
-        select.find_element(By.CSS_SELECTOR, "option[value='es']").click()
-        submit_btn = driver.find_element(By.ID, "submit-profile")
-        submit_btn.click()
+        self.select_language("es")
+        self.save_profile_language_change()
 
-        # Wait for the page to fully reload in Spanish
-        # (the save triggers window.location.reload() when language changes)
-        WebDriverWait(self.driver, self.wait_time).until(
-            EC.staleness_of(submit_btn)
-        )
-        WebDriverWait(self.driver, self.wait_time).until(
-            EC.presence_of_element_located((By.ID, "preferences-btn"))
-        )
-        # Also wait for the HTML lang attribute to reflect Spanish
+        # The reload lands in Spanish.
         WebDriverWait(self.driver, self.wait_time).until(
             lambda d: d.execute_script("return document.documentElement.lang")
             == "es"
         )
 
-        # Log out to test if language persists on login
+        # Log out to test if language persists on login. The reload of the
+        # profile host page reopened the profile dialog, whose overlay would
+        # intercept menu clicks; go to the dashboard first.
+        driver.get(self.base_url + "/")
+        WebDriverWait(self.driver, self.wait_time).until(
+            EC.presence_of_element_located((By.ID, "preferences-btn"))
+        )
         driver.find_element(By.ID, "preferences-btn").click()
         # The preferences dropdown is a ContentMenu that renders li.content-menu-item elements.
         # The logout option is the last item (profile=0, contacts=1, logout=2).
