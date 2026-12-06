@@ -44,6 +44,13 @@
     author: "Johannes Wilm",
     license: "AGPL",
     private: true,
+    pnpm: {
+        // fwtoolkit keeps its runtime settings in module state, so the bundle
+        // must contain exactly one instance of it.
+        overrides: {
+            fwtoolkit: "^1.0.12"
+        }
+    },
     dependencies: {
         "@fiduswriter/frontend": "^0.1.77",
         "fwtoolkit": "^1.0.12",
