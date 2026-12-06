@@ -1,6 +1,10 @@
 <script type="text/javascript">
     window.settings = {{ settings|safe }};
     window.settings.staticUrl = function(url) {
+        var hashed = window.settings.HASHED_STATIC_URLS || {};
+        if (Object.prototype.hasOwnProperty.call(hashed, url)) {
+            return hashed[url];
+        }
         return window.settings.STATIC_URL + url + "?v=" + window.settings.VERSION;
     };
     window.settings.apiUrl = function(url) {

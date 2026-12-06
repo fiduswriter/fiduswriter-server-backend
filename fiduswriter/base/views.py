@@ -104,6 +104,52 @@ class FidusJavaScriptCatalog(JavaScriptCatalog):
         return catalog
 
 
+@lru_cache(maxsize=1)
+def _hashed_static_map():
+    """Return a map of runtime-loaded stylesheet path -> hashed static URL.
+
+    The editor calls ``staticUrl("css/editor/...")`` at runtime to add its
+    stylesheets. A ``?v=<app version>`` query does not change between
+    deployments, so a browser or CDN that caches those URLs keeps the old
+    CSS after an upgrade. Resolve the paths through the manifest-hashed
+    static storage instead (when available), so each content change yields
+    a new URL and the runtime stylesheets match the hashed ``<link>`` tags
+    in ``app.html``. Missing entries are omitted; the client falls back to
+    the versioned URL for those.
+    """
+    from django.core.exceptions import ImproperlyConfigured
+    from django.contrib.staticfiles.storage import staticfiles_storage
+
+    paths = [
+        "css/editor/editor.css",
+        "css/editor/tags.css",
+        "css/editor/contributors.css",
+        "css/editor/document.css",
+        "css/editor/carets.css",
+        "css/editor/tracking.css",
+        "css/editor/margin_boxes.css",
+        "css/editor/footnotes.css",
+        "css/editor/chat.css",
+        "css/editor/access_rights_dialog.css",
+        "css/editor/citation_dialog.css",
+        "css/editor/review.css",
+        "css/editor/merge.css",
+        "css/editor/table.css",
+        "css/editor/e2ee.css",
+        "css/editor/dot_menu.css",
+        "css/editor/figure.css",
+        "css/editor/colors.css",
+    ]
+    hashed = {}
+    for path in paths:
+        try:
+            hashed[path] = staticfiles_storage.url(path)
+        except (ValueError, ImproperlyConfigured):
+            # Not collected yet or no manifest backend; client falls back.
+            continue
+    return hashed
+
+
 def get_frontend_settings():
     """Return the settings dict to pass to the frontend as JSON.
 
@@ -116,6 +162,7 @@ def get_frontend_settings():
         "TWO_FACTOR_ENABLED": "django_otp" in settings.INSTALLED_APPS,
         "BRANDING_LOGO": settings.BRANDING_LOGO,
         "STATIC_URL": settings.STATIC_URL,
+        "HASHED_STATIC_URLS": _hashed_static_map(),
         "REGISTRATION_OPEN": settings.REGISTRATION_OPEN,
         "SOCIALACCOUNT_OPEN": settings.SOCIALACCOUNT_OPEN,
         "PASSWORD_LOGIN": settings.PASSWORD_LOGIN,
