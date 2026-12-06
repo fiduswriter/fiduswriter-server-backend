@@ -212,6 +212,10 @@ class SeleniumHelper:
         options.add_argument("--safebrowsing-disable-download-protection")
         options.add_argument("--safebrowsing-disable-extension-blacklist")
         options.add_argument("--window-size=1920,1080")
+        options.add_argument("--disable-background-timer-throttling")
+        options.add_argument("--disable-backgrounding-occluded-windows")
+        options.add_argument("--disable-renderer-backgrounding")
+        options.add_argument("--disable-gpu")
         # Capture browser console output so tests can inspect JS errors.
         options.set_capability("goog:loggingPrefs", {"browser": "ALL"})
         prefs = {
@@ -245,6 +249,17 @@ class SeleniumHelper:
                 options.add_argument("--no-sandbox")
             wait_time = 20
         else:
+            # A developer machine without an X display otherwise starts a real
+            # Chrome window offscreen, where CSS entry animations can stall and
+            # make Selenium waits flaky. Use headless mode unless DISPLAY is set.
+            if not os.getenv("DISPLAY"):
+                options.add_argument("--headless=new")
+                if not user_agent:
+                    user_agent = (
+                        "Mozilla/5.0 (X11; Linux x86_64) "
+                        "AppleWebKit/537.36 (KHTML, like Gecko) "
+                        "Chrome/150.0.0.0 Safari/537.36"
+                    )
             wait_time = 10
         if user_agent:
             options.add_argument(f"user-agent={user_agent}")
