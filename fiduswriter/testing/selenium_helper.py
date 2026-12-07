@@ -286,6 +286,24 @@ class SeleniumHelper:
                 "Page.addScriptToEvaluateOnNewDocument",
                 {"source": "window.showSaveFilePicker = undefined;"},
             )
+            if download_dir:
+                # Headless Chrome ignores the download-directory pref for
+                # blob/anchor downloads. Driving the download behaviour over CDP
+                # reliably writes them to the target directory.
+                try:
+                    driver.execute_cdp_cmd(
+                        "Browser.setDownloadBehavior",
+                        {
+                            "behavior": "allow",
+                            "downloadPath": download_dir,
+                            "eventsEnabled": True,
+                        },
+                    )
+                except Exception:
+                    driver.execute_cdp_cmd(
+                        "Page.setDownloadBehavior",
+                        {"behavior": "allow", "downloadPath": download_dir},
+                    )
             drivers.append(driver)
         cls.drivers = drivers
         return {"clients": clients, "drivers": drivers, "wait_time": wait_time}
