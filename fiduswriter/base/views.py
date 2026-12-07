@@ -106,46 +106,35 @@ class FidusJavaScriptCatalog(JavaScriptCatalog):
 
 @lru_cache(maxsize=1)
 def _hashed_static_map():
-    """Return a map of runtime-loaded stylesheet path -> hashed static URL.
+    """Return a map of original static path -> manifest-hashed URL.
 
-    The editor calls ``staticUrl("css/editor/...")`` at runtime to add its
-    stylesheets. A ``?v=<app version>`` query does not change between
-    deployments, so a browser or CDN that caches those URLs keeps the old
-    CSS after an upgrade. Resolve the paths through the manifest-hashed
-    static storage instead (when available), so each content change yields
-    a new URL and the runtime stylesheets match the hashed ``<link>`` tags
-    in ``app.html``. Missing entries are omitted; the client falls back to
-    the versioned URL for those.
+    The editor and plugins load some stylesheets at runtime through
+    ``staticUrl(path)``. That helper appends ``?v=<app version>``, which
+    does not change between deployments, so a browser or CDN caching the URL
+    keeps stale CSS after an upgrade. Instead, resolve any path through the
+    manifest-hashed static storage so each content change yields a new URL
+    and the runtime assets match the hashed ``<link>`` tags in the templates.
+
+    The map is built generically from the staticfiles manifest (no per-plugin
+    path list): every stylesheet/script the manifest knows about is exposed.
+    The client falls back to the versioned URL for paths that are absent.
     """
-    from django.core.exceptions import ImproperlyConfigured
     from django.contrib.staticfiles.storage import staticfiles_storage
 
-    paths = [
-        "css/editor/editor.css",
-        "css/editor/tags.css",
-        "css/editor/contributors.css",
-        "css/editor/document.css",
-        "css/editor/carets.css",
-        "css/editor/tracking.css",
-        "css/editor/margin_boxes.css",
-        "css/editor/footnotes.css",
-        "css/editor/chat.css",
-        "css/editor/access_rights_dialog.css",
-        "css/editor/citation_dialog.css",
-        "css/editor/review.css",
-        "css/editor/merge.css",
-        "css/editor/table.css",
-        "css/editor/e2ee.css",
-        "css/editor/dot_menu.css",
-        "css/editor/figure.css",
-        "css/editor/colors.css",
-    ]
     hashed = {}
-    for path in paths:
+    # ManifestStaticFilesStorage exposes original->hashed in hashed_files;
+    # other storages have no such mapping (client falls back to the URL).
+    manifest = getattr(staticfiles_storage, "hashed_files", None)
+    if not manifest:
+        return hashed
+
+    for original in manifest:
+        if not original.endswith((".css", ".js")):
+            continue
         try:
-            hashed[path] = staticfiles_storage.url(path)
-        except (ValueError, ImproperlyConfigured):
-            # Not collected yet or no manifest backend; client falls back.
+            hashed[original] = staticfiles_storage.url(original)
+        except (ValueError, OSError):
+            # Not collected yet; the client falls back for this path.
             continue
     return hashed
 
