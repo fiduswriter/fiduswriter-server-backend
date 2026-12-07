@@ -139,6 +139,8 @@ def _hashed_static_map():
         "css/editor/dot_menu.css",
         "css/editor/figure.css",
         "css/editor/colors.css",
+        # Plugin runtime stylesheets loaded through staticUrl().
+        "css/payment.css",
     ]
     hashed = {}
     for path in paths:
