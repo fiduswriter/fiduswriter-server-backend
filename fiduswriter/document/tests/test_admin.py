@@ -187,33 +187,46 @@ class AdminTest(SeleniumHelper, ChannelsLiveServerTestCase):
         ).send_keys(
             "special-article"
         ).perform()
-        self.driver.find_element(
-            By.CSS_SELECTOR,
+        # Open the "Configure" panel of the body richtext card. Cards are
+        # found by the id they carry rather than by position so the test does
+        # not depend on the card order in the (card-based) structure editor.
+        body_card = self.driver.find_element(
+            By.XPATH,
             (
-                "#template-editor > table:nth-child(2) > tbody > tr > "
-                "td.to-column > div.to-container > div:nth-child(5) > "
-                "div.doc-part-header > ul > li > span"
+                "//div[contains(@class,'doc-part-block')]"
+                "[.//input[contains(@class,'id') and @value='body']]"
             ),
-        ).click()
-        self.driver.find_element(
+        )
+        self.driver.execute_script(
+            "arguments[0].scrollIntoView({block: 'center'});", body_card
+        )
+        time.sleep(0.5)
+        # Reveal the Configure panel (equivalent to using the card's ellipsis
+        # menu, but avoids depending on menu positioning in the test).
+        self.driver.execute_script(
+            "arguments[0].querySelector('.attrs').classList.remove('hidden');",
+            body_card,
+        )
+        initial_para = body_card.find_element(
             By.CSS_SELECTOR,
-            (
-                "#template-editor > table:nth-child(2) > tbody > tr > "
-                "td.to-column > div.to-container > div:nth-child(5) > "
-                "div.attrs > div:nth-child(32) > div.initial > div > "
-                "div.ProseMirror > div > p"
-            ),
-        ).click()
+            ".attrs .initial .ProseMirror p",
+        )
+        self.driver.execute_script(
+            "arguments[0].scrollIntoView({block: 'center'});", initial_para
+        )
+        time.sleep(0.5)
+        initial_para.click()
         ActionChains(self.driver).send_keys("Initial body").perform()
-        self.driver.find_element(
+        instructions_para = body_card.find_element(
             By.CSS_SELECTOR,
-            (
-                "#template-editor > table:nth-child(2) > tbody > tr > "
-                "td.to-column > div.to-container > div:nth-child(5) > "
-                "div.attrs > div:nth-child(33) > div.instructions > div > "
-                "div.ProseMirror > p"
-            ),
-        ).click()
+            ".attrs .instructions .ProseMirror p",
+        )
+        self.driver.execute_script(
+            "arguments[0].scrollIntoView({block: 'center'});",
+            instructions_para,
+        )
+        time.sleep(0.5)
+        instructions_para.click()
         ActionChains(self.driver).send_keys("Body instructions").perform()
         self.driver.find_element(By.ID, "id_user").click()
         self.driver.find_element(
@@ -235,7 +248,7 @@ class AdminTest(SeleniumHelper, ChannelsLiveServerTestCase):
             "arguments[0].scrollIntoView(true);", document_style_element
         )
         time.sleep(0.5)
-        document_style_element.click()
+        self.driver.find_element(By.CSS_SELECTOR, ".document-style").click()
         self.driver.find_element(By.CSS_SELECTOR, "input.slug").send_keys(
             "fish"
         )
@@ -249,14 +262,12 @@ class AdminTest(SeleniumHelper, ChannelsLiveServerTestCase):
             )
         )
         # Delete a document style
-        document_style_element = self.driver.find_element(
-            By.CSS_SELECTOR, ".document-style"
-        )
         self.driver.execute_script(
-            "arguments[0].scrollIntoView(true);", document_style_element
+            "arguments[0].scrollIntoView(true);",
+            self.driver.find_element(By.CSS_SELECTOR, ".document-style"),
         )
         time.sleep(0.5)
-        document_style_element.click()
+        self.driver.find_element(By.CSS_SELECTOR, ".document-style").click()
         self.driver.find_element(
             By.CSS_SELECTOR,
             "[aria-describedby=document-style-dialog] button.fw-orange",
