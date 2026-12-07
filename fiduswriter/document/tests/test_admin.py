@@ -241,17 +241,29 @@ class AdminTest(SeleniumHelper, ChannelsLiveServerTestCase):
             self.driver, self.wait_time
         ).until(
             EC.presence_of_element_located(
-                (By.CSS_SELECTOR, ".document-style")
+                (By.CSS_SELECTOR, '.document-style[data-id="0"]')
             )
         )
         self.driver.execute_script(
             "arguments[0].scrollIntoView(true);", document_style_element
         )
         time.sleep(0.5)
-        self.driver.find_element(By.CSS_SELECTOR, ".document-style").click()
-        self.driver.find_element(By.CSS_SELECTOR, "input.slug").send_keys(
-            "fish"
-        )
+        self.driver.find_element(
+            By.CSS_SELECTOR, '.document-style[data-id="0"]'
+        ).click()
+        self.driver.find_element(
+            By.CSS_SELECTOR,
+            "[aria-describedby=document-style-dialog] input.slug",
+        ).send_keys("fish")
+        # The dialog requires a title and CSS contents in addition to the slug.
+        self.driver.find_element(
+            By.CSS_SELECTOR,
+            "[aria-describedby=document-style-dialog] input.title",
+        ).send_keys("Fish")
+        self.driver.find_element(
+            By.CSS_SELECTOR,
+            "[aria-describedby=document-style-dialog] textarea.contents",
+        ).send_keys("body { color: red; }")
         self.driver.find_element(
             By.CSS_SELECTOR,
             "[aria-describedby=document-style-dialog] button.fw-dark",
@@ -488,9 +500,8 @@ class AdminTest(SeleniumHelper, ChannelsLiveServerTestCase):
         WebDriverWait(self.driver, self.wait_time).until(
             EC.invisibility_of_element_located((By.CSS_SELECTOR, ".fw-dialog"))
         )
-        self.driver.find_element(
-            By.XPATH, '//*[normalize-space()="Documents"]'
-        ).click()
+        # Navigate back to the documents overview.
+        self.driver.get(f"{self.base_url}/")
         WebDriverWait(self.driver, self.wait_time * 2).until(
             EC.element_to_be_clickable(
                 (By.CSS_SELECTOR, "a[href='/document/1']")
