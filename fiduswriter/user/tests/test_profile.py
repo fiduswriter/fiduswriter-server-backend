@@ -175,7 +175,14 @@ class ProfileTest(SeleniumHelper, ChannelsLiveServerTestCase):
             By.XPATH,
             "//div[@id='fw-change-pwd-dialog']/following-sibling::div[contains(@class,'fw-dialog-buttonpane')]//button[contains(@class,'fw-dark')]",
         )
-        time.sleep(1)
+        # The server validates the password; wait for the error instead of
+        # relying on a fixed delay, which is too short under load.
+        WebDriverWait(self.driver, self.wait_time).until(
+            lambda d: d.find_element(
+                By.ID, "fw-password-change-error"
+            ).text.strip()
+            != ""
+        )
         self.assertEqual(
             driver.find_element(By.ID, "fw-password-change-error").text,
             "This password is too short. It must contain at least 12 characters.",
