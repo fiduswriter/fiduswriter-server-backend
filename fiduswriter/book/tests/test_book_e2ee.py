@@ -195,7 +195,7 @@ class BookE2EETest(SeleniumHelper, ChannelsLiveServerTestCase):
         )
         self.driver.find_element(By.ID, "e2ee").click()
         self.driver.find_element(
-            By.CSS_SELECTOR, ".fw-dialog .fw-dark"
+            By.CSS_SELECTOR, ".fw-dialog .fw-dialog-button-primary"
         ).click()
 
         # With the master key in sessionStorage the editor opens directly.
@@ -316,11 +316,7 @@ class BookE2EETest(SeleniumHelper, ChannelsLiveServerTestCase):
         ``window.theApp.page.documentList`` has been populated, which happens
         only after the API call resolves and ``initializeView`` runs.
         """
-        WebDriverWait(self.driver, self.wait_time).until(
-            EC.presence_of_element_located(
-                (By.CSS_SELECTOR, 'a[href="/books/"]')
-            )
-        ).click()
+        self.driver.get(f"{self.base_url}/books/")
         # Wait for the button (confirms the page has rendered).
         WebDriverWait(self.driver, self.wait_time).until(
             EC.presence_of_element_located(
@@ -537,7 +533,7 @@ class BookE2EETest(SeleniumHelper, ChannelsLiveServerTestCase):
         )
         self.driver.find_element(By.ID, "e2ee").click()
         self.driver.find_element(
-            By.CSS_SELECTOR, ".fw-dialog .fw-dark"
+            By.CSS_SELECTOR, ".fw-dialog .fw-dialog-button-primary"
         ).click()
 
         # Editor opens immediately (master key is in sessionStorage).

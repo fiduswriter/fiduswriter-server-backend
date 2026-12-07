@@ -313,11 +313,7 @@ class BookNativeTest(
         self.driver.find_element(By.ID, "close-document-top").click()
 
         # ── Navigate to Books ─────────────────────────────────────────────────
-        WebDriverWait(self.driver, self.wait_time).until(
-            EC.presence_of_element_located(
-                (By.CSS_SELECTOR, 'a[href="/books/"]')
-            )
-        ).click()
+        self.driver.get(f"{self.base_url}/books/")
 
         # ── Create book "Test Book" with both chapters ────────────────────────
         WebDriverWait(self.driver, self.wait_time).until(
@@ -521,7 +517,7 @@ def _run_e2ee_import_test(self, *, tick_checkbox):
         self.driver.find_element(By.ID, "e2ee").click()
         # Click "Create"
         self.driver.find_element(
-            By.CSS_SELECTOR, ".fw-dialog .fw-dark"
+            By.CSS_SELECTOR, ".fw-dialog .fw-dialog-button-primary"
         ).click()
 
     WebDriverWait(self.driver, self.wait_time).until(
@@ -552,7 +548,7 @@ def _run_e2ee_import_test(self, *, tick_checkbox):
         self.driver.find_element(By.ID, "nonencrypted").click()
         # Click "Create"
         self.driver.find_element(
-            By.CSS_SELECTOR, ".fw-dialog .fw-dark"
+            By.CSS_SELECTOR, ".fw-dialog .fw-dialog-button-primary"
         ).click()
 
     WebDriverWait(self.driver, self.wait_time).until(
@@ -570,9 +566,7 @@ def _run_e2ee_import_test(self, *, tick_checkbox):
     self.driver.find_element(By.ID, "close-document-top").click()
 
     # ── Navigate to Books ─────────────────────────────────────────────────────
-    WebDriverWait(self.driver, self.wait_time).until(
-        EC.presence_of_element_located((By.CSS_SELECTOR, 'a[href="/books/"]'))
-    ).click()
+    self.driver.get(f"{self.base_url}/books/")
 
     # Wait for the async document list to be populated so the book dialog
     # shows the user's documents when it is opened.

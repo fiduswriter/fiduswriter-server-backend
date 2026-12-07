@@ -6,7 +6,6 @@ from urllib.parse import urlparse
 
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
-from selenium.common.exceptions import ElementClickInterceptedException
 from selenium.webdriver.support.wait import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.common.action_chains import ActionChains
@@ -166,12 +165,9 @@ class BookTest(SeleniumHelper, ChannelsLiveServerTestCase):
             ),
             2,
         )
-        # Go to book section
-        WebDriverWait(self.driver, self.wait_time).until(
-            EC.presence_of_element_located(
-                (By.CSS_SELECTOR, 'a[href="/books/"]')
-            )
-        ).click()
+        # Go to book section directly (the Books nav item lives in the
+        # hamburger site-menu drawer).
+        self.driver.get(f"{self.base_url}/books/")
         # Create a new book
         self.driver.find_element(
             By.CSS_SELECTOR, 'button[title="Create new book (Alt-n)"]'
@@ -268,9 +264,7 @@ class BookTest(SeleniumHelper, ChannelsLiveServerTestCase):
             By.XPATH, '//*[normalize-space()="Accept invite"]'
         ).click()
         time.sleep(1)
-        self.driver.find_element(
-            By.XPATH, '//*[normalize-space()="Books"]'
-        ).click()
+        self.driver.get(f"{self.base_url}/books/")
         time.sleep(1)
         self.logout_user(self.driver, self.client)
         # Login as user 1 again.
@@ -393,17 +387,9 @@ class BookTest(SeleniumHelper, ChannelsLiveServerTestCase):
             "document.fonts.ready.then(() => "
             "arguments[arguments.length - 1]())"
         )
-        for _attempt in range(5):
-            books_link = self.driver.find_element(
-                By.XPATH, '//*[normalize-space()="Books"]'
-            )
-            try:
-                books_link.click()
-                break
-            except ElementClickInterceptedException:
-                time.sleep(1)
-        self.assertEqual(
-            len(self.driver.find_elements(By.CSS_SELECTOR, ".book-title")), 1
+        self.driver.get(f"{self.base_url}/books/")
+        WebDriverWait(self.driver, self.wait_time).until(
+            lambda d: len(d.find_elements(By.CSS_SELECTOR, ".book-title")) == 1
         )
         # check write access
         self.assertEqual(
@@ -698,7 +684,9 @@ class BookTest(SeleniumHelper, ChannelsLiveServerTestCase):
         self.driver.find_element(
             By.CSS_SELECTOR, 'button[title="Create new folder (Alt-f)"]'
         ).click()
-        self.driver.find_element(By.CSS_SELECTOR, "#new-folder-name").click()
+        WebDriverWait(self.driver, self.wait_time).until(
+            EC.element_to_be_clickable((By.CSS_SELECTOR, "#new-folder-name"))
+        ).click()
         self.driver.find_element(
             By.CSS_SELECTOR, "#new-folder-name"
         ).send_keys("Releases")
@@ -706,7 +694,7 @@ class BookTest(SeleniumHelper, ChannelsLiveServerTestCase):
             EC.element_to_be_clickable(
                 (
                     By.XPATH,
-                    '(//div[contains(@class,"fw-dialog")])[last()]//button[contains(@class,"fw-dark") and normalize-space()="Create folder"]',
+                    '(//div[contains(@class,"fw-dialog")])[last()]//button[contains(normalize-space(),"Create folder")]',
                 )
             )
         ).click()
@@ -788,7 +776,7 @@ class BookTest(SeleniumHelper, ChannelsLiveServerTestCase):
             EC.element_to_be_clickable(
                 (
                     By.XPATH,
-                    '(//div[contains(@class,"fw-dialog")])[last()]//button[contains(@class,"fw-dark") and normalize-space()="Submit"]',
+                    '(//div[contains(@class,"fw-dialog")])[last()]//button[normalize-space()="Submit"]',
                 )
             )
         ).click()
@@ -1015,11 +1003,7 @@ class BookTest(SeleniumHelper, ChannelsLiveServerTestCase):
         time.sleep(1)
         self.driver.find_element(By.ID, "close-document-top").click()
         # Create a book with these three chapters and run the sanity check.
-        WebDriverWait(self.driver, self.wait_time).until(
-            EC.presence_of_element_located(
-                (By.CSS_SELECTOR, 'a[href="/books/"]')
-            )
-        ).click()
+        self.driver.get(f"{self.base_url}/books/")
         # Create a new book
         self.driver.find_element(
             By.CSS_SELECTOR, 'button[title="Create new book (Alt-n)"]'

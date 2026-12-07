@@ -576,8 +576,8 @@ export class BookActions {
         }
 
         const dialog = new Dialog({
-            width: 840,
-            height: 520,
+            width: 1100,
+            height: 560,
             title,
             body,
             buttons

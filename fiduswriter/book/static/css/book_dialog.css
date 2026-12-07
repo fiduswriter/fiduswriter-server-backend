@@ -45,3 +45,36 @@ b.part {
 #book-dialog .warninglist li {
     padding: 6px;
 }
+
+/* ── Design-5 book dialog ──────────────────────────────────────────────── */
+/* Tabs on a single row with an underlined active tab. */
+#book-dialog #bookoptions-tab .fw-tabs-nav {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 8px;
+    margin-bottom: 18px;
+    padding-bottom: 2px;
+}
+
+#book-dialog #bookoptions-tab .fw-tabs-nav .fw-tab-link {
+    flex: 0 0 auto;
+}
+
+#book-dialog #bookoptions-tab .fw-tabs-nav .fw-tab-link-inner {
+    display: inline-block;
+    padding: 8px 4px;
+    border-bottom: 2px solid transparent;
+    color: var(--cs-5-text, #555);
+    white-space: nowrap;
+}
+
+#book-dialog #bookoptions-tab .fw-tabs-nav .fw-current-tab .fw-tab-link-inner {
+    border-bottom-color: var(--cs-5-text, #333);
+    color: var(--cs-white-text, #1c1c1c);
+    font-weight: 600;
+}
+
+#book-dialog .fw-tabs-panel {
+    min-height: 320px;
+}
