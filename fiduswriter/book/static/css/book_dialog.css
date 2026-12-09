@@ -59,6 +59,11 @@ b.part {
 
 #book-dialog #bookoptions-tab .fw-tabs-nav .fw-tab-link {
     flex: 0 0 auto;
+    /* The active-tab indicator lives on .fw-tab-link-inner (dark line).
+       Neutralize the fwtoolkit li-level brand-colored border so the two
+       lines don't stack. */
+    border-bottom: none;
+    margin-bottom: 0;
 }
 
 #book-dialog #bookoptions-tab .fw-tabs-nav .fw-tab-link-inner {

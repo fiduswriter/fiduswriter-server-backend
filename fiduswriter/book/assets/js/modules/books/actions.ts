@@ -580,6 +580,7 @@ export class BookActions {
             height: 560,
             title,
             body,
+            buttonsTop: true,
             buttons
         })
         dialog.open()
