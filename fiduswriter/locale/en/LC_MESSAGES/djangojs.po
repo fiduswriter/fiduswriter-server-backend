@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Fidus Writer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-07-23 08:19+0000\n"
+"POT-Creation-Date: 2026-12-09 13:46+0000\n"
 "PO-Revision-Date: 2024-01-04 00:00+0000\n"
 "Last-Translator: \n"
 "Language-Team: English\n"
@@ -16,236 +16,247 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: tum/static/js/plugins/menu/impressum.js:11
-msgid "Impressum"
-msgstr "Impressum"
+#: base/assets/js/modules/app/index.ts:178
+#, fuzzy, javascript-format
+#| msgid "The uploaded file does not appear to be a Fidus Writer file."
+msgid "The file \"%s\" is not a supported Fidus Writer file type."
+msgstr "The uploaded file does not appear to be a Fidus Writer file."
 
-#: user_template_manager/static/js/plugins/menu/user_template_manager.js:11
-msgid "Document Templates"
-msgstr "Document Templates"
+#: base/assets/js/modules/app/index.ts:191
+#, fuzzy, javascript-format
+#| msgid "E2EE is not enabled on this server."
+msgid "The Fidus Writer app that opens \"%s\" is not enabled on this server."
+msgstr "E2EE is not enabled on this server."
 
-#: user_template_manager/static/js/plugins/menu/user_template_manager.js:13
-msgid "Templates"
-msgstr "Templates"
+#: base/assets/js/modules/app/index.ts:226
+#, javascript-format
+msgid "Selected \"%s\". Confirm to finish the import."
+msgstr ""
 
-#: book/assets/js/modules/books/accessrights/index.js:31
+#: base/assets/js/modules/app/index.ts:235
+#, javascript-format
+msgid "Open %s and import \"%s\" manually."
+msgstr ""
+
+#: book/assets/js/modules/books/accessrights/index.ts:70
 msgid "Cannot load book access data."
 msgstr "Cannot load book access data."
 
-#: book/assets/js/modules/books/accessrights/index.js:68
+#: book/assets/js/modules/books/accessrights/index.ts:108
 msgid "Add contact or invite new user"
 msgstr "Add contact or invite new user"
 
-#: book/assets/js/modules/books/accessrights/index.js:69
+#: book/assets/js/modules/books/accessrights/index.ts:109
 msgid "Add contact"
 msgstr "Add contact"
 
-#: book/assets/js/modules/books/accessrights/index.js:120
-#: book/assets/js/modules/books/actions.js:196
-#: book/assets/js/modules/books/actions.js:498
+#: book/assets/js/modules/books/accessrights/index.ts:171
+#: book/assets/js/modules/books/actions.ts:243
+#: book/assets/js/modules/books/actions.ts:565
 msgid "Submit"
 msgstr "Submit"
 
-#: book/assets/js/modules/books/accessrights/index.js:151
+#: book/assets/js/modules/books/accessrights/index.ts:206
 msgid "Share your book with others"
 msgstr "Share your book with others"
 
-#: book/assets/js/modules/books/accessrights/index.js:277
-#: book/assets/js/modules/books/accessrights/index.js:279
+#: book/assets/js/modules/books/accessrights/index.ts:341
+#: book/assets/js/modules/books/accessrights/index.ts:343
 msgid "Write"
 msgstr "Write"
 
-#: book/assets/js/modules/books/accessrights/index.js:287
-#: book/assets/js/modules/books/accessrights/index.js:289
+#: book/assets/js/modules/books/accessrights/index.ts:351
+#: book/assets/js/modules/books/accessrights/index.ts:353
 msgid "Read"
 msgstr "Read"
 
-#: book/assets/js/modules/books/accessrights/index.js:305
+#: book/assets/js/modules/books/accessrights/index.ts:369
 msgid "Cannot save access rights."
 msgstr "Cannot save access rights."
 
-#: book/assets/js/modules/books/accessrights/index.js:309
+#: book/assets/js/modules/books/accessrights/index.ts:373
 msgid "Access rights have been saved"
 msgstr "Access rights have been saved"
 
-#: book/assets/js/modules/books/accessrights/templates.js:19
-#: book/assets/js/modules/books/accessrights/templates.js:51
+#: book/assets/js/modules/books/accessrights/templates.ts:30
+#: book/assets/js/modules/books/accessrights/templates.ts:72
 msgid "Invite"
 msgstr "Invite"
 
-#: book/assets/js/modules/books/accessrights/templates.js:65
+#: book/assets/js/modules/books/accessrights/templates.ts:92
 msgid "My contacts"
 msgstr "My contacts"
 
-#: book/assets/js/modules/books/accessrights/templates.js:69
+#: book/assets/js/modules/books/accessrights/templates.ts:96
 msgid "Contacts"
 msgstr "Contacts"
 
-#: book/assets/js/modules/books/accessrights/templates.js:81
+#: book/assets/js/modules/books/accessrights/templates.ts:108
 msgid "My collaborators"
 msgstr "My collaborators"
 
-#: book/assets/js/modules/books/accessrights/templates.js:84
+#: book/assets/js/modules/books/accessrights/templates.ts:111
 msgid "Collaborators"
 msgstr "Collaborators"
 
-#: book/assets/js/modules/books/accessrights/templates.js:85
-#: book/assets/js/modules/books/index.js:241
+#: book/assets/js/modules/books/accessrights/templates.ts:112
+#: book/assets/js/modules/books/index.ts:294
 msgid "Rights"
 msgstr "Rights"
 
-#: book/assets/js/modules/books/accessrights/templates.js:86
-#: book/assets/js/modules/books/actions.js:149
-#: book/assets/js/modules/books/index.js:587
+#: book/assets/js/modules/books/accessrights/templates.ts:113
+#: book/assets/js/modules/books/actions.ts:196
+#: book/assets/js/modules/books/index.ts:683
 msgid "Delete"
 msgstr "Delete"
 
-#: book/assets/js/modules/books/actions.js:65
+#: book/assets/js/modules/books/actions.ts:110
 msgid "Basic info"
 msgstr "Basic info"
 
-#: book/assets/js/modules/books/actions.js:66
+#: book/assets/js/modules/books/actions.ts:111
 msgid "Basic book information"
 msgstr "Basic book information"
 
-#: book/assets/js/modules/books/actions.js:70
+#: book/assets/js/modules/books/actions.ts:115
 msgid "Chapters"
 msgstr "Chapters"
 
-#: book/assets/js/modules/books/actions.js:71
+#: book/assets/js/modules/books/actions.ts:116
 msgid "Documents assigned as chapters"
 msgstr "Documents assigned as chapters"
 
-#: book/assets/js/modules/books/actions.js:75
-#: book/assets/js/modules/books/actions.js:438
+#: book/assets/js/modules/books/actions.ts:120
+#: book/assets/js/modules/books/actions.ts:497
 msgid "Bibliography"
 msgstr "Bibliography"
 
-#: book/assets/js/modules/books/actions.js:76
+#: book/assets/js/modules/books/actions.ts:121
 msgid "Bibliography related settings"
 msgstr "Bibliography related settings"
 
-#: book/assets/js/modules/books/actions.js:80
+#: book/assets/js/modules/books/actions.ts:125
 msgid "Epub"
 msgstr "Epub"
 
-#: book/assets/js/modules/books/actions.js:81
+#: book/assets/js/modules/books/actions.ts:126
 msgid "Epub related settings"
 msgstr "Epub related settings"
 
-#: book/assets/js/modules/books/actions.js:85
+#: book/assets/js/modules/books/actions.ts:130
 msgid "DOCX"
 msgstr "DOCX"
 
-#: book/assets/js/modules/books/actions.js:86
+#: book/assets/js/modules/books/actions.ts:131
 msgid "DOCX related settings"
 msgstr "DOCX related settings"
 
-#: book/assets/js/modules/books/actions.js:90
+#: book/assets/js/modules/books/actions.ts:135
 msgid "ODT"
 msgstr "ODT"
 
-#: book/assets/js/modules/books/actions.js:91
+#: book/assets/js/modules/books/actions.ts:136
 msgid "ODT related settings"
 msgstr "ODT related settings"
 
-#: book/assets/js/modules/books/actions.js:95
+#: book/assets/js/modules/books/actions.ts:140
 msgid "Print/PDF"
 msgstr "Print/PDF"
 
-#: book/assets/js/modules/books/actions.js:96
+#: book/assets/js/modules/books/actions.ts:141
 msgid "Print related settings"
 msgstr "Print related settings"
 
-#: book/assets/js/modules/books/actions.js:100
+#: book/assets/js/modules/books/actions.ts:145
 msgid "Sanity check"
 msgstr "Sanity check"
 
-#: book/assets/js/modules/books/actions.js:101
+#: book/assets/js/modules/books/actions.ts:146
 msgid "Perform sanity check on book"
 msgstr "Perform sanity check on book"
 
-#: book/assets/js/modules/books/actions.js:117
+#: book/assets/js/modules/books/actions.ts:162
 msgid "Could not delete book"
 msgstr "Could not delete book"
 
-#: book/assets/js/modules/books/actions.js:127
+#: book/assets/js/modules/books/actions.ts:172
 msgid "Book has been deleted"
 msgstr "Book has been deleted"
 
-#: book/assets/js/modules/books/actions.js:161
-#: book/assets/js/modules/books/index.js:577
+#: book/assets/js/modules/books/actions.ts:208
+#: book/assets/js/modules/books/index.ts:673
 msgid "Confirm deletion"
 msgstr "Confirm deletion"
 
-#: book/assets/js/modules/books/actions.js:168
+#: book/assets/js/modules/books/actions.ts:215
 msgid "Do you really want to delete the following books?"
 msgstr "Do you really want to delete the following books?"
 
-#: book/assets/js/modules/books/actions.js:171
+#: book/assets/js/modules/books/actions.ts:218
 msgid "Do you really want to delete the following book?"
 msgstr "Do you really want to delete the following book?"
 
-#: book/assets/js/modules/books/actions.js:188
-#: book/assets/js/modules/books/adapters/book-importer-backend.js:19
-#: book/assets/js/modules/books/templates.js:610
+#: book/assets/js/modules/books/actions.ts:235
+#: book/assets/js/modules/books/adapters/book-importer-backend.ts:24
+#: book/assets/js/modules/books/sanity_check.ts:48
+#: book/assets/js/modules/books/templates.ts:668
 msgid "Untitled"
 msgstr "Untitled"
 
-#: book/assets/js/modules/books/actions.js:212
+#: book/assets/js/modules/books/actions.ts:258
 msgid "Edit Chapter"
 msgstr "Edit Chapter"
 
-#: book/assets/js/modules/books/actions.js:269
+#: book/assets/js/modules/books/actions.ts:298
 msgid "The book could not be saved"
 msgstr "The book could not be saved"
 
-#: book/assets/js/modules/books/actions.js:298
+#: book/assets/js/modules/books/actions.ts:336
 msgid "Copy of"
 msgstr "Copy of"
 
-#: book/assets/js/modules/books/actions.js:302
+#: book/assets/js/modules/books/actions.ts:340
 msgid "The book could not be copied"
 msgstr "The book could not be copied"
 
-#: book/assets/js/modules/books/actions.js:328
+#: book/assets/js/modules/books/actions.ts:367
 msgid "Chapters will be imported as encrypted (E2EE) documents."
 msgstr "Chapters will be imported as encrypted (E2EE) documents."
 
-#: book/assets/js/modules/books/actions.js:335
+#: book/assets/js/modules/books/actions.ts:374
 msgid "Import chapters as encrypted (E2EE) documents"
 msgstr "Import chapters as encrypted (E2EE) documents"
 
-#: book/assets/js/modules/books/actions.js:342
+#: book/assets/js/modules/books/actions.ts:381
 msgid "Import a book"
 msgstr "Import a book"
 
-#: book/assets/js/modules/books/actions.js:345
+#: book/assets/js/modules/books/actions.ts:384
 msgid "Select a .fidusbook file:"
 msgstr "Select a .fidusbook file:"
 
-#: book/assets/js/modules/books/actions.js:359
+#: book/assets/js/modules/books/actions.ts:398
 msgid "Import"
 msgstr "Import"
 
-#: book/assets/js/modules/books/actions.js:370
+#: book/assets/js/modules/books/actions.ts:410
 msgid "File too large"
 msgstr "File too large"
 
-#: book/assets/js/modules/books/actions.js:428
+#: book/assets/js/modules/books/actions.ts:480
 msgid "Create Book"
 msgstr "Create Book"
 
-#: book/assets/js/modules/books/actions.js:463
+#: book/assets/js/modules/books/actions.ts:524
 msgid "Edit Book"
 msgstr "Edit Book"
 
-#: book/assets/js/modules/books/actions.js:479
+#: book/assets/js/modules/books/actions.ts:545
 msgid "Export"
 msgstr "Export"
 
-#: book/assets/js/modules/books/actions.js:650
-#: book/assets/js/modules/books/templates.js:570
+#: book/assets/js/modules/books/actions.ts:734
+#: book/assets/js/modules/books/templates.ts:617
 msgid ""
 "This book contains encrypted chapters. A personal passphrase is required to "
 "export or run a sanity check on this book."
@@ -253,54 +264,54 @@ msgstr ""
 "This book contains encrypted chapters. A personal passphrase is required to "
 "export or run a sanity check on this book."
 
-#: book/assets/js/modules/books/adapters/book-importer-backend.js:37
+#: book/assets/js/modules/books/adapters/book-importer-backend.ts:42
 msgid "Could not create book record."
 msgstr "Could not create book record."
 
-#: book/assets/js/modules/books/adapters/e2ee-strategy.js:43
+#: book/assets/js/modules/books/adapters/e2ee-strategy.ts:42
 msgid "Wrong passphrase. Please try again."
 msgstr "Wrong passphrase. Please try again."
 
-#: book/assets/js/modules/books/index.js:114
+#: book/assets/js/modules/books/index.ts:155
 msgid "Book Overview"
 msgstr "Book Overview"
 
-#: book/assets/js/modules/books/index.js:230
+#: book/assets/js/modules/books/index.ts:283
 msgid "No books available"
 msgstr "No books available"
 
-#: book/assets/js/modules/books/index.js:231
+#: book/assets/js/modules/books/index.ts:284
 msgid "No books found"
 msgstr "No books found"
 
-#: book/assets/js/modules/books/index.js:237
-#: book/assets/js/modules/books/templates.js:10
-#: book/assets/js/modules/books/templates.js:554
+#: book/assets/js/modules/books/index.ts:290
+#: book/assets/js/modules/books/templates.ts:19
+#: book/assets/js/modules/books/templates.ts:601
 msgid "Title"
 msgstr "Title"
 
-#: book/assets/js/modules/books/index.js:238
+#: book/assets/js/modules/books/index.ts:291
 msgid "Created"
 msgstr "Created"
 
-#: book/assets/js/modules/books/index.js:239
+#: book/assets/js/modules/books/index.ts:292
 msgid "Last changed"
 msgstr "Last changed"
 
-#: book/assets/js/modules/books/index.js:240
+#: book/assets/js/modules/books/index.ts:293
 msgid "Owner"
 msgstr "Owner"
 
-#: book/assets/js/modules/books/index.js:413
+#: book/assets/js/modules/books/index.ts:498
 msgid "Cannot load data of books."
 msgstr "Cannot load data of books."
 
-#: book/assets/js/modules/books/index.js:531
-#: book/assets/js/modules/books/index.js:545
+#: book/assets/js/modules/books/index.ts:621
+#: book/assets/js/modules/books/index.ts:637
 msgid "You cannot delete books while you are offline."
 msgstr "You cannot delete books while you are offline."
 
-#: book/assets/js/modules/books/index.js:580
+#: book/assets/js/modules/books/index.ts:676
 msgid ""
 "Leaving an empty folder will delete it. Do you really want to delete this "
 "folder?"
@@ -308,311 +319,311 @@ msgstr ""
 "Leaving an empty folder will delete it. Do you really want to delete this "
 "folder?"
 
-#: book/assets/js/modules/books/menu.js:39
+#: book/assets/js/modules/books/menu.ts:101
 msgid "Book"
 msgstr "Book"
 
-#: book/assets/js/modules/books/menu.js:42
+#: book/assets/js/modules/books/menu.ts:104
 msgid "Exporting"
 msgstr "Exporting"
 
-#: book/assets/js/modules/books/menu.js:61
+#: book/assets/js/modules/books/menu.ts:123
 msgid "Export complete."
 msgstr "Export complete."
 
-#: book/assets/js/modules/books/menu.js:69
+#: book/assets/js/modules/books/menu.ts:136
 msgid "Book export failed."
 msgstr "Book export failed."
 
-#: book/assets/js/modules/books/menu.js:77
+#: book/assets/js/modules/books/menu.ts:144
 msgid "Create new book"
 msgstr "Create new book"
 
-#: book/assets/js/modules/books/menu.js:88
+#: book/assets/js/modules/books/menu.ts:156
 msgid "Create new folder"
 msgstr "Create new folder"
 
-#: book/assets/js/modules/books/menu.js:102
+#: book/assets/js/modules/books/menu.ts:171
 msgid "Import book from Fidusbook file"
 msgstr "Import book from Fidusbook file"
 
-#: book/assets/js/modules/books/menu.js:112
+#: book/assets/js/modules/books/menu.ts:182
 msgid "Search books"
 msgstr "Search books"
 
-#: book/assets/js/modules/books/menu.js:246
+#: book/assets/js/modules/books/menu.ts:325
 msgid "Move selected"
 msgstr "Move selected"
 
-#: book/assets/js/modules/books/menu.js:247
+#: book/assets/js/modules/books/menu.ts:326
 msgid "Move the books that have been selected."
 msgstr "Move the books that have been selected."
 
-#: book/assets/js/modules/books/menu.js:257
+#: book/assets/js/modules/books/menu.ts:335
 msgid "Move books"
 msgstr "Move books"
 
-#: book/assets/js/modules/books/menu.js:258
+#: book/assets/js/modules/books/menu.ts:336
 msgid "Move book"
 msgstr "Move book"
 
-#: book/assets/js/modules/books/menu.js:262
+#: book/assets/js/modules/books/menu.ts:340
 msgid "Book has been moved"
 msgstr "Book has been moved"
 
-#: book/assets/js/modules/books/menu.js:263
+#: book/assets/js/modules/books/menu.ts:341
 msgid "Could not move book"
 msgstr "Could not move book"
 
-#: book/assets/js/modules/books/menu.js:274
+#: book/assets/js/modules/books/menu.ts:352
 msgid "Delete selected"
 msgstr "Delete selected"
 
-#: book/assets/js/modules/books/menu.js:275
+#: book/assets/js/modules/books/menu.ts:353
 msgid "Delete selected books."
 msgstr "Delete selected books."
 
-#: book/assets/js/modules/books/menu.js:285
+#: book/assets/js/modules/books/menu.ts:361
 msgid "You cannot delete books of other users."
 msgstr "You cannot delete books of other users."
 
-#: book/assets/js/modules/books/menu.js:295
+#: book/assets/js/modules/books/menu.ts:372
 msgid "Share selected"
 msgstr "Share selected"
 
-#: book/assets/js/modules/books/menu.js:296
+#: book/assets/js/modules/books/menu.ts:373
 msgid "Share selected books."
 msgstr "Share selected books."
 
-#: book/assets/js/modules/books/menu.js:306
+#: book/assets/js/modules/books/menu.ts:381
 msgid "You cannot share books of other users."
 msgstr "You cannot share books of other users."
 
-#: book/assets/js/modules/books/menu.js:321
+#: book/assets/js/modules/books/menu.ts:399
 msgid "Copy selected"
 msgstr "Copy selected"
 
-#: book/assets/js/modules/books/menu.js:322
+#: book/assets/js/modules/books/menu.ts:400
 msgid "Copy selected books."
 msgstr "Copy selected books."
 
-#: book/assets/js/modules/books/menu.js:334
+#: book/assets/js/modules/books/menu.ts:412
 msgid "Export selected as BITS"
 msgstr "Export selected as BITS"
 
-#: book/assets/js/modules/books/menu.js:335
+#: book/assets/js/modules/books/menu.ts:413
 msgid "Export selected books as BITS."
 msgstr "Export selected books as BITS."
 
-#: book/assets/js/modules/books/menu.js:346
+#: book/assets/js/modules/books/menu.ts:426
 msgid "Export selected as Epub"
 msgstr "Export selected as Epub"
 
-#: book/assets/js/modules/books/menu.js:347
+#: book/assets/js/modules/books/menu.ts:427
 msgid "Export selected books as Epub."
 msgstr "Export selected books as Epub."
 
-#: book/assets/js/modules/books/menu.js:358
+#: book/assets/js/modules/books/menu.ts:440
 msgid "Export selected as HTML"
 msgstr "Export selected as HTML"
 
-#: book/assets/js/modules/books/menu.js:359
+#: book/assets/js/modules/books/menu.ts:441
 msgid "Export selected books as HTML."
 msgstr "Export selected books as HTML."
 
-#: book/assets/js/modules/books/menu.js:370
+#: book/assets/js/modules/books/menu.ts:454
 msgid "Export selected as Unified HTML"
 msgstr "Export selected as Unified HTML"
 
-#: book/assets/js/modules/books/menu.js:371
+#: book/assets/js/modules/books/menu.ts:455
 msgid "Export selected books as Single-file HTML."
 msgstr "Export selected books as Single-file HTML."
 
-#: book/assets/js/modules/books/menu.js:382
+#: book/assets/js/modules/books/menu.ts:468
 msgid "Export selected as LaTeX"
 msgstr "Export selected as LaTeX"
 
-#: book/assets/js/modules/books/menu.js:383
+#: book/assets/js/modules/books/menu.ts:469
 msgid "Export selected books as LaTeX."
 msgstr "Export selected books as LaTeX."
 
-#: book/assets/js/modules/books/menu.js:394
+#: book/assets/js/modules/books/menu.ts:482
 msgid "Export selected as DOCX"
 msgstr "Export selected as DOCX"
 
-#: book/assets/js/modules/books/menu.js:395
+#: book/assets/js/modules/books/menu.ts:483
 msgid "Export selected books as DOCX."
 msgstr "Export selected books as DOCX."
 
-#: book/assets/js/modules/books/menu.js:408
+#: book/assets/js/modules/books/menu.ts:497
 msgid "This book does not have a DOCX template."
 msgstr "This book does not have a DOCX template."
 
-#: book/assets/js/modules/books/menu.js:417
+#: book/assets/js/modules/books/menu.ts:507
 msgid "Export selected as ODT"
 msgstr "Export selected as ODT"
 
-#: book/assets/js/modules/books/menu.js:418
+#: book/assets/js/modules/books/menu.ts:508
 msgid "Export selected books as ODT."
 msgstr "Export selected books as ODT."
 
-#: book/assets/js/modules/books/menu.js:431
+#: book/assets/js/modules/books/menu.ts:522
 msgid "This book does not have an ODT template."
 msgstr "This book does not have an ODT template."
 
-#: book/assets/js/modules/books/menu.js:440
+#: book/assets/js/modules/books/menu.ts:532
 msgid "Export selected to Print/PDF"
 msgstr "Export selected to Print/PDF"
 
-#: book/assets/js/modules/books/menu.js:441
+#: book/assets/js/modules/books/menu.ts:533
 msgid "Export selected books to the print dialog."
 msgstr "Export selected books to the print dialog."
 
-#: book/assets/js/modules/books/menu.js:452
+#: book/assets/js/modules/books/menu.ts:546
 msgid "Export selected as Fidusbook"
 msgstr "Export selected as Fidusbook"
 
-#: book/assets/js/modules/books/menu.js:454
+#: book/assets/js/modules/books/menu.ts:548
 msgid ""
 "Export selected books as .fidusbook files (for moving to another server)."
 msgstr ""
 "Export selected books as .fidusbook files (for moving to another server)."
 
-#: book/assets/js/modules/books/menu.js:472
+#: book/assets/js/modules/books/menu.ts:568
 msgid "Export as BITS"
 msgstr "Export as BITS"
 
-#: book/assets/js/modules/books/menu.js:473
+#: book/assets/js/modules/books/menu.ts:569
 msgid "Export book as Book Interchange Tag Set."
 msgstr "Export book as Book Interchange Tag Set."
 
-#: book/assets/js/modules/books/menu.js:480
+#: book/assets/js/modules/books/menu.ts:577
 msgid "Export as Epub"
 msgstr "Export as Epub"
 
-#: book/assets/js/modules/books/menu.js:481
+#: book/assets/js/modules/books/menu.ts:578
 msgid "Export book as Epub."
 msgstr "Export book as Epub."
 
-#: book/assets/js/modules/books/menu.js:488
+#: book/assets/js/modules/books/menu.ts:586
 msgid "Export as HTML"
 msgstr "Export as HTML"
 
-#: book/assets/js/modules/books/menu.js:489
+#: book/assets/js/modules/books/menu.ts:587
 msgid "Export book as HTML."
 msgstr "Export book as HTML."
 
-#: book/assets/js/modules/books/menu.js:496
+#: book/assets/js/modules/books/menu.ts:595
 msgid "Export as Unified HTML"
 msgstr "Export as Unified HTML"
 
-#: book/assets/js/modules/books/menu.js:497
+#: book/assets/js/modules/books/menu.ts:596
 msgid "Export book as Single-file HTML."
 msgstr "Export book as Single-file HTML."
 
-#: book/assets/js/modules/books/menu.js:504
+#: book/assets/js/modules/books/menu.ts:604
 msgid "Export as LaTeX"
 msgstr "Export as LaTeX"
 
-#: book/assets/js/modules/books/menu.js:505
+#: book/assets/js/modules/books/menu.ts:605
 msgid "Export book as LaTeX."
 msgstr "Export book as LaTeX."
 
-#: book/assets/js/modules/books/menu.js:512
+#: book/assets/js/modules/books/menu.ts:613
 msgid "Export as DOCX"
 msgstr "Export as DOCX"
 
-#: book/assets/js/modules/books/menu.js:513
+#: book/assets/js/modules/books/menu.ts:614
 msgid "Export book as DOCX."
 msgstr "Export book as DOCX."
 
-#: book/assets/js/modules/books/menu.js:522
+#: book/assets/js/modules/books/menu.ts:625
 msgid "Export as ODT"
 msgstr "Export as ODT"
 
-#: book/assets/js/modules/books/menu.js:523
+#: book/assets/js/modules/books/menu.ts:626
 msgid "Export book as ODT."
 msgstr "Export book as ODT."
 
-#: book/assets/js/modules/books/menu.js:531
+#: book/assets/js/modules/books/menu.ts:636
 msgid "Export to Print/PDF"
 msgstr "Export to Print/PDF"
 
-#: book/assets/js/modules/books/menu.js:532
+#: book/assets/js/modules/books/menu.ts:637
 msgid "Export book to the print dialog."
 msgstr "Export book to the print dialog."
 
-#: book/assets/js/modules/books/menu.js:539
+#: book/assets/js/modules/books/menu.ts:645
 msgid "Export as Fidusbook"
 msgstr "Export as Fidusbook"
 
-#: book/assets/js/modules/books/menu.js:541
+#: book/assets/js/modules/books/menu.ts:647
 msgid "Export book as a .fidusbook file (for moving to another server)."
 msgstr "Export book as a .fidusbook file (for moving to another server)."
 
-#: book/assets/js/modules/books/sanity_check.js:8
+#: book/assets/js/modules/books/sanity_check.ts:47
 msgid "Chapter"
 msgstr "Chapter"
 
-#: book/assets/js/modules/books/sanity_check.js:16
-#: book/assets/js/modules/books/sanity_check.js:44
+#: book/assets/js/modules/books/sanity_check.ts:60
+#: book/assets/js/modules/books/sanity_check.ts:90
 msgid "Unresolved tracked changes"
 msgstr "Unresolved tracked changes"
 
-#: book/assets/js/modules/books/sanity_check.js:27
+#: book/assets/js/modules/books/sanity_check.ts:71
 msgid "Internal links without target"
 msgstr "Internal links without target"
 
-#: book/assets/js/modules/books/sanity_check.js:37
+#: book/assets/js/modules/books/sanity_check.ts:83
 msgid "Unresolved comments"
 msgstr "Unresolved comments"
 
-#: book/assets/js/modules/books/sanity_check.js:54
+#: book/assets/js/modules/books/sanity_check.ts:100
 msgid "Cross references without targets"
 msgstr "Cross references without targets"
 
-#: book/assets/js/modules/books/sanity_check.js:72
+#: book/assets/js/modules/books/sanity_check.ts:123
 msgid "The book contains no chapters."
 msgstr "The book contains no chapters."
 
-#: book/assets/js/modules/books/sanity_check.js:90
-#: book/assets/js/modules/books/templates.js:611
+#: book/assets/js/modules/books/sanity_check.ts:141
+#: book/assets/js/modules/books/templates.ts:669
 msgid "No access"
 msgstr "No access"
 
-#: book/assets/js/modules/books/sanity_check.js:96
+#: book/assets/js/modules/books/sanity_check.ts:147
 msgid "No chapter title"
 msgstr "No chapter title"
 
-#: book/assets/js/modules/books/sanity_check.js:105
+#: book/assets/js/modules/books/sanity_check.ts:161
 msgid "No issues were found:"
 msgstr "No issues were found:"
 
-#: book/assets/js/modules/books/sanity_check.js:106
+#: book/assets/js/modules/books/sanity_check.ts:162
 msgid "The book contains chapters."
 msgstr "The book contains chapters."
 
-#: book/assets/js/modules/books/sanity_check.js:107
+#: book/assets/js/modules/books/sanity_check.ts:163
 msgid "Each chapter has a title."
 msgstr "Each chapter has a title."
 
-#: book/assets/js/modules/books/sanity_check.js:108
+#: book/assets/js/modules/books/sanity_check.ts:164
 msgid "There are no unresolved tracked changes."
 msgstr "There are no unresolved tracked changes."
 
-#: book/assets/js/modules/books/sanity_check.js:109
+#: book/assets/js/modules/books/sanity_check.ts:165
 msgid "There are no unresolved comments."
 msgstr "There are no unresolved comments."
 
-#: book/assets/js/modules/books/sanity_check.js:110
+#: book/assets/js/modules/books/sanity_check.ts:166
 msgid "All cross references have working targets."
 msgstr "All cross references have working targets."
 
-#: book/assets/js/modules/books/sanity_check.js:112
+#: book/assets/js/modules/books/sanity_check.ts:168
 msgid "All internal links have working targets."
 msgstr "All internal links have working targets."
 
-#: book/assets/js/modules/books/sanity_check.js:129
+#: book/assets/js/modules/books/sanity_check.ts:185
 msgid ""
 "This book contains encrypted chapters. A personal passphrase is required to "
 "perform a sanity check. Please set up or unlock your personal passphrase in "
@@ -622,7 +633,7 @@ msgstr ""
 "perform a sanity check. Please set up or unlock your personal passphrase in "
 "your profile settings."
 
-#: book/assets/js/modules/books/sanity_check.js:135
+#: book/assets/js/modules/books/sanity_check.ts:191
 msgid ""
 "One or more encrypted chapters could not be decrypted. See the error "
 "notifications for details."
@@ -630,194 +641,194 @@ msgstr ""
 "One or more encrypted chapters could not be decrypted. See the error "
 "notifications for details."
 
-#: book/assets/js/modules/books/templates.js:25
+#: book/assets/js/modules/books/templates.ts:34
 msgid "Author"
 msgstr "Author"
 
-#: book/assets/js/modules/books/templates.js:40
+#: book/assets/js/modules/books/templates.ts:49
 msgid "Subtitle"
 msgstr "Subtitle"
 
-#: book/assets/js/modules/books/templates.js:55
+#: book/assets/js/modules/books/templates.ts:64
 msgid "Version"
 msgstr "Version"
 
-#: book/assets/js/modules/books/templates.js:70
+#: book/assets/js/modules/books/templates.ts:79
 msgid "Language"
 msgstr "Language"
 
-#: book/assets/js/modules/books/templates.js:75
+#: book/assets/js/modules/books/templates.ts:84
 msgid "Select language"
 msgstr "Select language"
 
-#: book/assets/js/modules/books/templates.js:103
+#: book/assets/js/modules/books/templates.ts:112
 msgid "Publisher"
 msgstr "Publisher"
 
-#: book/assets/js/modules/books/templates.js:118
+#: book/assets/js/modules/books/templates.ts:127
 msgid "Copyright notice"
 msgstr "Copyright notice"
 
-#: book/assets/js/modules/books/templates.js:134
+#: book/assets/js/modules/books/templates.ts:143
 msgid "Comma separated keywords"
 msgstr "Comma separated keywords"
 
-#: book/assets/js/modules/books/templates.js:136
+#: book/assets/js/modules/books/templates.ts:145
 msgid "Keywords"
 msgstr "Keywords"
 
-#: book/assets/js/modules/books/templates.js:152
+#: book/assets/js/modules/books/templates.ts:161
 msgid "Description"
 msgstr "Description"
 
-#: book/assets/js/modules/books/templates.js:162
+#: book/assets/js/modules/books/templates.ts:171
 msgid "ISBN"
 msgstr "ISBN"
 
-#: book/assets/js/modules/books/templates.js:173
+#: book/assets/js/modules/books/templates.ts:182
 msgid "E.g.: 2024 or January 2024"
 msgstr "E.g.: 2024 or January 2024"
 
-#: book/assets/js/modules/books/templates.js:174
+#: book/assets/js/modules/books/templates.ts:183
 msgid "Publication date"
 msgstr "Publication date"
 
-#: book/assets/js/modules/books/templates.js:180
+#: book/assets/js/modules/books/templates.ts:189
 msgid "E.g.: 2024"
 msgstr "E.g.: 2024"
 
-#: book/assets/js/modules/books/templates.js:187
+#: book/assets/js/modules/books/templates.ts:196
 msgid "Series title"
 msgstr "Series title"
 
-#: book/assets/js/modules/books/templates.js:198
+#: book/assets/js/modules/books/templates.ts:207
 msgid "Series position"
 msgstr "Series position"
 
-#: book/assets/js/modules/books/templates.js:216
+#: book/assets/js/modules/books/templates.ts:231
 msgid "Citation style"
 msgstr "Citation style"
 
-#: book/assets/js/modules/books/templates.js:222
+#: book/assets/js/modules/books/templates.ts:237
 msgid "Select citation style for the book"
 msgstr "Select citation style for the book"
 
-#: book/assets/js/modules/books/templates.js:252
+#: book/assets/js/modules/books/templates.ts:267
 msgid "Folio (15 x 12 inch)"
 msgstr "Folio (15 x 12 inch)"
 
-#: book/assets/js/modules/books/templates.js:253
+#: book/assets/js/modules/books/templates.ts:268
 msgid "Quarto (12 × 9 inch)"
 msgstr "Quarto (12 × 9 inch)"
 
-#: book/assets/js/modules/books/templates.js:254
+#: book/assets/js/modules/books/templates.ts:269
 msgid "Octavo (9 x 6 inch)"
 msgstr "Octavo (9 x 6 inch)"
 
-#: book/assets/js/modules/books/templates.js:255
+#: book/assets/js/modules/books/templates.ts:270
 msgid "A5"
 msgstr "A5"
 
-#: book/assets/js/modules/books/templates.js:256
+#: book/assets/js/modules/books/templates.ts:271
 msgid "A4"
 msgstr "A4"
 
-#: book/assets/js/modules/books/templates.js:265
+#: book/assets/js/modules/books/templates.ts:286
 msgid "Book style"
 msgstr "Book style"
 
-#: book/assets/js/modules/books/templates.js:271
+#: book/assets/js/modules/books/templates.ts:292
 msgid "Select stylesheet for the book"
 msgstr "Select stylesheet for the book"
 
-#: book/assets/js/modules/books/templates.js:303
+#: book/assets/js/modules/books/templates.ts:324
 msgid "Paper size"
 msgstr "Paper size"
 
-#: book/assets/js/modules/books/templates.js:309
+#: book/assets/js/modules/books/templates.ts:330
 msgid "Select paper size for the book"
 msgstr "Select paper size for the book"
 
-#: book/assets/js/modules/books/templates.js:341
-#: book/assets/js/modules/books/templates.js:348
+#: book/assets/js/modules/books/templates.ts:368
+#: book/assets/js/modules/books/templates.ts:375
 msgid "Cover image"
 msgstr "Cover image"
 
-#: book/assets/js/modules/books/templates.js:358
+#: book/assets/js/modules/books/templates.ts:385
 msgid "Select a cover image"
 msgstr "Select a cover image"
 
-#: book/assets/js/modules/books/templates.js:360
+#: book/assets/js/modules/books/templates.ts:387
 msgid "Select Image"
 msgstr "Select Image"
 
-#: book/assets/js/modules/books/templates.js:367
+#: book/assets/js/modules/books/templates.ts:394
 msgid "Remove cover image"
 msgstr "Remove cover image"
 
-#: book/assets/js/modules/books/templates.js:369
+#: book/assets/js/modules/books/templates.ts:396
 msgid "Remove Image"
 msgstr "Remove Image"
 
-#: book/assets/js/modules/books/templates.js:392
+#: book/assets/js/modules/books/templates.ts:425
 msgid "ODT Template"
 msgstr "ODT Template"
 
-#: book/assets/js/modules/books/templates.js:409
+#: book/assets/js/modules/books/templates.ts:442
 msgid "Select an ODT template file"
 msgstr "Select an ODT template file"
 
-#: book/assets/js/modules/books/templates.js:410
+#: book/assets/js/modules/books/templates.ts:443
 msgid "Select ODT template file"
 msgstr "Select ODT template file"
 
-#: book/assets/js/modules/books/templates.js:418
-#: book/assets/js/modules/books/templates.js:420
+#: book/assets/js/modules/books/templates.ts:451
+#: book/assets/js/modules/books/templates.ts:453
 msgid "Remove ODT template file"
 msgstr "Remove ODT template file"
 
-#: book/assets/js/modules/books/templates.js:441
+#: book/assets/js/modules/books/templates.ts:474
 msgid "DOCX Template"
 msgstr "DOCX Template"
 
-#: book/assets/js/modules/books/templates.js:458
+#: book/assets/js/modules/books/templates.ts:491
 msgid "Select an DOCX template file"
 msgstr "Select an DOCX template file"
 
-#: book/assets/js/modules/books/templates.js:459
+#: book/assets/js/modules/books/templates.ts:492
 msgid "Select DOCX template file"
 msgstr "Select DOCX template file"
 
-#: book/assets/js/modules/books/templates.js:467
-#: book/assets/js/modules/books/templates.js:469
+#: book/assets/js/modules/books/templates.ts:500
+#: book/assets/js/modules/books/templates.ts:502
 msgid "Remove DOCX template file"
 msgstr "Remove DOCX template file"
 
-#: book/assets/js/modules/books/templates.js:494
+#: book/assets/js/modules/books/templates.ts:527
 msgid "Perform sanity check"
 msgstr "Perform sanity check"
 
-#: book/assets/js/modules/books/templates.js:541
+#: book/assets/js/modules/books/templates.ts:588
 msgid "My documents"
 msgstr "My documents"
 
-#: book/assets/js/modules/books/templates.js:550
+#: book/assets/js/modules/books/templates.ts:597
 msgid "Book chapters"
 msgstr "Book chapters"
 
-#: book/assets/js/modules/books/templates.js:555
+#: book/assets/js/modules/books/templates.ts:602
 msgid "Sort"
 msgstr "Sort"
 
-#: book/assets/js/modules/books/templates.js:595
+#: book/assets/js/modules/books/templates.ts:653
 msgid "Encrypted document"
 msgstr "Encrypted document"
 
-#: book/assets/js/modules/books/templates.js:599
+#: book/assets/js/modules/books/templates.ts:657
 msgid "Book part"
 msgstr "Book part"
 
-#: book/assets/js/modules/books/templates.js:657
+#: book/assets/js/modules/books/templates.ts:715
 msgid ""
 "If this chapter starts a part of the book, specify the title of that part "
 "here"
@@ -825,17 +836,57 @@ msgstr ""
 "If this chapter starts a part of the book, specify the title of that part "
 "here"
 
-#: book/assets/js/modules/books/templates.js:659
+#: book/assets/js/modules/books/templates.ts:717
 msgid "Book part title"
 msgstr "Book part title"
 
-#: book/assets/js/plugins/menu/books.js:11
+#: book/assets/js/plugins/menu/books.ts:14
 msgid "compose books"
 msgstr "compose books"
 
-#: book/assets/js/plugins/menu/books.js:13
+#: book/assets/js/plugins/menu/books.ts:16
 msgid "Books"
 msgstr "Books"
+
+#: document/assets/js/modules/document_admin/document_admin.ts:201
+msgid "Source/Editor"
+msgstr "Source/Editor"
+
+#: document/assets/js/modules/document_admin/document_admin.ts:225
+#, fuzzy
+#| msgid "No documents found"
+msgid "No document id found."
+msgstr "No documents found"
+
+#: document/assets/js/modules/document_admin/document_admin.ts:266
+#, fuzzy
+#| msgid "Could not create document"
+msgid "Could not parse the document source."
+msgstr "Could not create document"
+
+#: document/assets/js/modules/document_admin/document_admin.ts:288
+#: document/assets/js/modules/document_admin/document_admin.ts:298
+#, fuzzy
+#| msgid "Could not save document."
+msgid "Could not load the document."
+msgstr "Could not save document."
+
+#: document/assets/js/modules/document_admin/document_admin.ts:376
+#, fuzzy
+#| msgid "Could not save document."
+msgid "Could not start the editor."
+msgstr "Could not save document."
+
+#: user_template_manager/assets/js/plugins/menu/user_template_manager.ts:14
+msgid "Document Templates"
+msgstr "Document Templates"
+
+#: user_template_manager/assets/js/plugins/menu/user_template_manager.ts:16
+msgid "Templates"
+msgstr "Templates"
+
+#~ msgid "Impressum"
+#~ msgstr "Impressum"
 
 #~ msgid "Improve text with LLM"
 #~ msgstr "Improve text with LLM"
@@ -941,21 +992,21 @@ msgstr "Books"
 #~ msgstr "You are editing a"
 
 #~ msgid ""
-#~ "Keep it as a heading: concise, preferably not a full sentence, and suitable "
-#~ "as a section title."
+#~ "Keep it as a heading: concise, preferably not a full sentence, and "
+#~ "suitable as a section title."
 #~ msgstr ""
-#~ "Keep it as a heading: concise, preferably not a full sentence, and suitable "
-#~ "as a section title."
+#~ "Keep it as a heading: concise, preferably not a full sentence, and "
+#~ "suitable as a section title."
 
 #~ msgid "Keep it as a document title: concise and not a full sentence."
 #~ msgstr "Keep it as a document title: concise and not a full sentence."
 
 #~ msgid ""
-#~ "Only fix obvious typos or formatting issues in the code; do not change the "
-#~ "logic."
+#~ "Only fix obvious typos or formatting issues in the code; do not change "
+#~ "the logic."
 #~ msgstr ""
-#~ "Only fix obvious typos or formatting issues in the code; do not change the "
-#~ "logic."
+#~ "Only fix obvious typos or formatting issues in the code; do not change "
+#~ "the logic."
 
 #~ msgid "Context before this passage:"
 #~ msgstr "Context before this passage:"
@@ -967,26 +1018,26 @@ msgstr "Books"
 #~ msgstr "The text contains placeholders such as"
 
 #~ msgid ""
-#~ "representing non-text elements (citations, equations, cross-references). You"
-#~ " MUST preserve these placeholders exactly and in the same order. Do not "
-#~ "modify them. Only improve the surrounding text."
+#~ "representing non-text elements (citations, equations, cross-references). "
+#~ "You MUST preserve these placeholders exactly and in the same order. Do "
+#~ "not modify them. Only improve the surrounding text."
 #~ msgstr ""
-#~ "representing non-text elements (citations, equations, cross-references). You"
-#~ " MUST preserve these placeholders exactly and in the same order. Do not "
-#~ "modify them. Only improve the surrounding text."
+#~ "representing non-text elements (citations, equations, cross-references). "
+#~ "You MUST preserve these placeholders exactly and in the same order. Do "
+#~ "not modify them. Only improve the surrounding text."
 
 #~ msgid ""
-#~ "The text also contains formatting markers such as "
-#~ "[MARK:strong:0]...[/MARK:strong:0] for bold, [MARK:em:0]...[/MARK:em:0] for "
-#~ "italic, [MARK:link:0]...[/MARK:link:0] for links, and "
-#~ "[MARK:comment:0]...[/MARK:comment:0] for comments. You MUST preserve these "
-#~ "markers exactly. Do not modify them."
+#~ "The text also contains formatting markers such as [MARK:strong:0]...[/"
+#~ "MARK:strong:0] for bold, [MARK:em:0]...[/MARK:em:0] for italic, "
+#~ "[MARK:link:0]...[/MARK:link:0] for links, and [MARK:comment:0]...[/"
+#~ "MARK:comment:0] for comments. You MUST preserve these markers exactly. Do "
+#~ "not modify them."
 #~ msgstr ""
-#~ "The text also contains formatting markers such as "
-#~ "[MARK:strong:0]...[/MARK:strong:0] for bold, [MARK:em:0]...[/MARK:em:0] for "
-#~ "italic, [MARK:link:0]...[/MARK:link:0] for links, and "
-#~ "[MARK:comment:0]...[/MARK:comment:0] for comments. You MUST preserve these "
-#~ "markers exactly. Do not modify them."
+#~ "The text also contains formatting markers such as [MARK:strong:0]...[/"
+#~ "MARK:strong:0] for bold, [MARK:em:0]...[/MARK:em:0] for italic, "
+#~ "[MARK:link:0]...[/MARK:link:0] for links, and [MARK:comment:0]...[/"
+#~ "MARK:comment:0] for comments. You MUST preserve these markers exactly. Do "
+#~ "not modify them."
 
 #~ msgid ""
 #~ "Do not rewrite the text. Instead, briefly explain what could be improved "
@@ -1004,23 +1055,25 @@ msgstr "Books"
 #~ "original language."
 
 #~ msgid ""
-#~ "Return ONLY one or more short comments, one per line. Do not include these "
-#~ "instructions, the context, or any explanations. Do not rewrite the text."
+#~ "Return ONLY one or more short comments, one per line. Do not include "
+#~ "these instructions, the context, or any explanations. Do not rewrite the "
+#~ "text."
 #~ msgstr ""
-#~ "Return ONLY one or more short comments, one per line. Do not include these "
-#~ "instructions, the context, or any explanations. Do not rewrite the text."
+#~ "Return ONLY one or more short comments, one per line. Do not include "
+#~ "these instructions, the context, or any explanations. Do not rewrite the "
+#~ "text."
 
 #, javascript-format
 #~ msgid ""
-#~ "Return ONLY the %s translation of the text below. Do not return any part of "
-#~ "it in the original language or any other language. Do not include these "
-#~ "instructions, the context, or any explanations. Do not quote the text. "
-#~ "Preserve all placeholders exactly."
+#~ "Return ONLY the %s translation of the text below. Do not return any part "
+#~ "of it in the original language or any other language. Do not include "
+#~ "these instructions, the context, or any explanations. Do not quote the "
+#~ "text. Preserve all placeholders exactly."
 #~ msgstr ""
-#~ "Return ONLY the %s translation of the text below. Do not return any part of "
-#~ "it in the original language or any other language. Do not include these "
-#~ "instructions, the context, or any explanations. Do not quote the text. "
-#~ "Preserve all placeholders exactly."
+#~ "Return ONLY the %s translation of the text below. Do not return any part "
+#~ "of it in the original language or any other language. Do not include "
+#~ "these instructions, the context, or any explanations. Do not quote the "
+#~ "text. Preserve all placeholders exactly."
 
 #~ msgid ""
 #~ "Return ONLY the translation of the text below in the language requested "
@@ -1034,15 +1087,15 @@ msgstr "Books"
 #~ "explanations. Do not quote the text. Preserve all placeholders exactly."
 
 #~ msgid ""
-#~ "Return ONLY the improved version of the text below. If the text is already "
-#~ "correct and needs no changes, return it exactly as provided. Do not include "
-#~ "these instructions, the context, or any explanations in your response. Do "
-#~ "not quote the text. Preserve all placeholders exactly."
+#~ "Return ONLY the improved version of the text below. If the text is "
+#~ "already correct and needs no changes, return it exactly as provided. Do "
+#~ "not include these instructions, the context, or any explanations in your "
+#~ "response. Do not quote the text. Preserve all placeholders exactly."
 #~ msgstr ""
-#~ "Return ONLY the improved version of the text below. If the text is already "
-#~ "correct and needs no changes, return it exactly as provided. Do not include "
-#~ "these instructions, the context, or any explanations in your response. Do "
-#~ "not quote the text. Preserve all placeholders exactly."
+#~ "Return ONLY the improved version of the text below. If the text is "
+#~ "already correct and needs no changes, return it exactly as provided. Do "
+#~ "not include these instructions, the context, or any explanations in your "
+#~ "response. Do not quote the text. Preserve all placeholders exactly."
 
 #~ msgid "TEXT TO IMPROVE:"
 #~ msgstr "TEXT TO IMPROVE:"
@@ -1051,11 +1104,11 @@ msgstr "Books"
 #~ msgstr "LLM request failed."
 
 #~ msgid ""
-#~ "The LLM returned an unexpected placeholder. Please try again with different "
-#~ "instructions."
+#~ "The LLM returned an unexpected placeholder. Please try again with "
+#~ "different instructions."
 #~ msgstr ""
-#~ "The LLM returned an unexpected placeholder. Please try again with different "
-#~ "instructions."
+#~ "The LLM returned an unexpected placeholder. Please try again with "
+#~ "different instructions."
 
 #~ msgid "Comments are not available."
 #~ msgstr "Comments are not available."
@@ -1082,11 +1135,11 @@ msgstr "Books"
 #~ msgstr "LLM document comment added."
 
 #~ msgid ""
-#~ "You are reviewing an entire document. Provide a comment about the document "
-#~ "as a whole."
+#~ "You are reviewing an entire document. Provide a comment about the "
+#~ "document as a whole."
 #~ msgstr ""
-#~ "You are reviewing an entire document. Provide a comment about the document "
-#~ "as a whole."
+#~ "You are reviewing an entire document. Provide a comment about the "
+#~ "document as a whole."
 
 #~ msgid ""
 #~ "Return ONLY your comment about the entire document. Do not include these "
@@ -1204,11 +1257,11 @@ msgstr "Books"
 #~ msgstr "LLM settings"
 
 #~ msgid ""
-#~ "Configure the API key, URL and model for your preferred LLM service. The URL"
-#~ " should point to an OpenAI-compatible chat completions endpoint."
+#~ "Configure the API key, URL and model for your preferred LLM service. The "
+#~ "URL should point to an OpenAI-compatible chat completions endpoint."
 #~ msgstr ""
-#~ "Configure the API key, URL and model for your preferred LLM service. The URL"
-#~ " should point to an OpenAI-compatible chat completions endpoint."
+#~ "Configure the API key, URL and model for your preferred LLM service. The "
+#~ "URL should point to an OpenAI-compatible chat completions endpoint."
 
 #~ msgid "API URL"
 #~ msgstr "API URL"
@@ -1256,11 +1309,11 @@ msgstr "Books"
 #~ msgstr "You are viewing a cached version of this page."
 
 #~ msgid ""
-#~ "Other users have requested to connect with you. Go to the contacts page to "
-#~ "accept their invites."
+#~ "Other users have requested to connect with you. Go to the contacts page "
+#~ "to accept their invites."
 #~ msgstr ""
-#~ "Other users have requested to connect with you. Go to the contacts page to "
-#~ "accept their invites."
+#~ "Other users have requested to connect with you. Go to the contacts page "
+#~ "to accept their invites."
 
 #~ msgid "Go to contacts"
 #~ msgstr "Go to contacts"
@@ -1348,9 +1401,11 @@ msgstr "Books"
 #~ msgstr "Copyright year"
 
 #~ msgid ""
-#~ "If the work is not in the public domain, specify the year of the copyright."
+#~ "If the work is not in the public domain, specify the year of the "
+#~ "copyright."
 #~ msgstr ""
-#~ "If the work is not in the public domain, specify the year of the copyright."
+#~ "If the work is not in the public domain, specify the year of the "
+#~ "copyright."
 
 #~ msgid "Available to read for free?"
 #~ msgstr "Available to read for free?"
@@ -1362,13 +1417,13 @@ msgstr "Books"
 #~ msgstr "License(s)"
 
 #~ msgid ""
-#~ "List any licenses the work is available under. If the license only applies "
-#~ "from a given date, please specify the date in the ISO8601 format (such as "
-#~ "\"2012-10-15\")."
+#~ "List any licenses the work is available under. If the license only "
+#~ "applies from a given date, please specify the date in the ISO8601 format "
+#~ "(such as \"2012-10-15\")."
 #~ msgstr ""
-#~ "List any licenses the work is available under. If the license only applies "
-#~ "from a given date, please specify the date in the ISO8601 format (such as "
-#~ "\"2012-10-15\")."
+#~ "List any licenses the work is available under. If the license only "
+#~ "applies from a given date, please specify the date in the ISO8601 format "
+#~ "(such as \"2012-10-15\")."
 
 #~ msgid "Disconnected"
 #~ msgstr "Disconnected"
@@ -1409,8 +1464,10 @@ msgstr "Books"
 #~ msgid "The bibliography could not be updated"
 #~ msgstr "The bibliography could not be updated"
 
-#~ msgid "You are currently offline. Please try again when you are back online."
-#~ msgstr "You are currently offline. Please try again when you are back online."
+#~ msgid ""
+#~ "You are currently offline. Please try again when you are back online."
+#~ msgstr ""
+#~ "You are currently offline. Please try again when you are back online."
 
 #~ msgid "The bibliography has been updated."
 #~ msgstr "The bibliography has been updated."
@@ -1541,10 +1598,12 @@ msgstr "Books"
 
 #~ msgid ""
 #~ "Supported formats: BibTeX/BibLaTeX, CSL-JSON, RIS, EndNote XML, EndNote "
-#~ "Tagged, Citavi XML, Citavi JSON, NBIB/PubMed, ODT citations, DOCX citations"
+#~ "Tagged, Citavi XML, Citavi JSON, NBIB/PubMed, ODT citations, DOCX "
+#~ "citations"
 #~ msgstr ""
 #~ "Supported formats: BibTeX/BibLaTeX, CSL-JSON, RIS, EndNote XML, EndNote "
-#~ "Tagged, Citavi XML, Citavi JSON, NBIB/PubMed, ODT citations, DOCX citations"
+#~ "Tagged, Citavi XML, Citavi JSON, NBIB/PubMed, ODT citations, DOCX "
+#~ "citations"
 
 #~ msgid "Bibliography Manager"
 #~ msgstr "Bibliography Manager"
@@ -1596,9 +1655,6 @@ msgstr "Books"
 
 #~ msgid "and others"
 #~ msgstr "and others"
-
-#~ msgid "Source/Editor"
-#~ msgstr "Source/Editor"
 
 #~ msgid "The template needs a title."
 #~ msgstr "The template needs a title."
@@ -1778,19 +1834,20 @@ msgstr "Books"
 #~ msgid "Templating Help"
 #~ msgstr "Templating Help"
 
-#~ msgid "The uploaded file does not appear to be a Fidus Writer Template file."
-#~ msgstr "The uploaded file does not appear to be a Fidus Writer Template file."
-
-#~ msgid "The uploaded file does not appear to be a Fidus Writer file."
-#~ msgstr "The uploaded file does not appear to be a Fidus Writer file."
+#~ msgid ""
+#~ "The uploaded file does not appear to be a Fidus Writer Template file."
+#~ msgstr ""
+#~ "The uploaded file does not appear to be a Fidus Writer Template file."
 
 #~ msgid "successfully imported."
 #~ msgstr "successfully imported."
 
 #~ msgid ""
-#~ "The uploaded file does not appear to be of the version used on this server: "
+#~ "The uploaded file does not appear to be of the version used on this "
+#~ "server: "
 #~ msgstr ""
-#~ "The uploaded file does not appear to be of the version used on this server:"
+#~ "The uploaded file does not appear to be of the version used on this "
+#~ "server:"
 
 #~ msgid "Upload FIDUSTEMPLATE"
 #~ msgstr "Upload FIDUSTEMPLATE"
@@ -2085,14 +2142,14 @@ msgstr "Books"
 
 #~ msgid ""
 #~ "This document is end-to-end encrypted. Collaborators without a personal "
-#~ "passphrase will need the document password shared with them through a secure"
-#~ " channel outside of Fidus Writer. Do not send the password through the "
-#~ "document chat."
+#~ "passphrase will need the document password shared with them through a "
+#~ "secure channel outside of Fidus Writer. Do not send the password through "
+#~ "the document chat."
 #~ msgstr ""
 #~ "This document is end-to-end encrypted. Collaborators without a personal "
-#~ "passphrase will need the document password shared with them through a secure"
-#~ " channel outside of Fidus Writer. Do not send the password through the "
-#~ "document chat."
+#~ "passphrase will need the document password shared with them through a "
+#~ "secure channel outside of Fidus Writer. Do not send the password through "
+#~ "the document chat."
 
 #~ msgid "Link copied to clipboard."
 #~ msgstr "Link copied to clipboard."
@@ -2131,7 +2188,8 @@ msgstr "Books"
 #~ msgstr "Review tracked"
 
 #~ msgid "Write with tracked changes, but not see comments and chats of others"
-#~ msgstr "Write with tracked changes, but not see comments and chats of others"
+#~ msgstr ""
+#~ "Write with tracked changes, but not see comments and chats of others"
 
 #~ msgid "Loading…"
 #~ msgstr "Loading…"
@@ -2209,13 +2267,13 @@ msgstr "Books"
 #~ msgstr "Enter the document password to include it in the link"
 
 #~ msgid ""
-#~ "If you enter the password above, it will be embedded in the link (after #). "
-#~ "Anyone with the link can open the document. Only share such links through "
-#~ "secure channels."
+#~ "If you enter the password above, it will be embedded in the link (after "
+#~ "#). Anyone with the link can open the document. Only share such links "
+#~ "through secure channels."
 #~ msgstr ""
-#~ "If you enter the password above, it will be embedded in the link (after #). "
-#~ "Anyone with the link can open the document. Only share such links through "
-#~ "secure channels."
+#~ "If you enter the password above, it will be embedded in the link (after "
+#~ "#). Anyone with the link can open the document. Only share such links "
+#~ "through secure channels."
 
 #~ msgid "Encrypted Document"
 #~ msgstr "Encrypted Document"
@@ -2324,9 +2382,6 @@ msgstr "Books"
 #~ msgid "Document data loading failed."
 #~ msgstr "Document data loading failed."
 
-#~ msgid "No documents found"
-#~ msgstr "No documents found"
-
 #~ msgid "Revisions"
 #~ msgstr "Revisions"
 
@@ -2369,24 +2424,27 @@ msgstr "Books"
 #~ "document."
 
 #~ msgid ""
-#~ "You must share the password with collaborators manually (unless they use a "
-#~ "personal passphrase)."
+#~ "You must share the password with collaborators manually (unless they use "
+#~ "a personal passphrase)."
 #~ msgstr ""
-#~ "You must share the password with collaborators manually (unless they use a "
-#~ "personal passphrase)."
+#~ "You must share the password with collaborators manually (unless they use "
+#~ "a personal passphrase)."
 
 #~ msgid "Regular documents are the default and work well for most users."
 #~ msgstr "Regular documents are the default and work well for most users."
 
-#~ msgid "Full access rights options including tracked changes and review modes."
+#~ msgid ""
+#~ "Full access rights options including tracked changes and review modes."
 #~ msgstr ""
 #~ "Full access rights options including tracked changes and review modes."
 
 #~ msgid "No risk of losing access if you forget a password."
 #~ msgstr "No risk of losing access if you forget a password."
 
-#~ msgid "Easier collaboration — no need to share passwords with collaborators."
-#~ msgstr "Easier collaboration — no need to share passwords with collaborators."
+#~ msgid ""
+#~ "Easier collaboration — no need to share passwords with collaborators."
+#~ msgstr ""
+#~ "Easier collaboration — no need to share passwords with collaborators."
 
 #~ msgid "The server can technically access the document contents."
 #~ msgstr "The server can technically access the document contents."
@@ -2401,11 +2459,11 @@ msgstr "Books"
 #~ msgstr "Set Up Personal Encryption (Optional)"
 
 #~ msgid ""
-#~ "Would you like to set up a personal passphrase now? This will allow you to "
-#~ "unlock all your encrypted documents with a single passphrase."
+#~ "Would you like to set up a personal passphrase now? This will allow you "
+#~ "to unlock all your encrypted documents with a single passphrase."
 #~ msgstr ""
-#~ "Would you like to set up a personal passphrase now? This will allow you to "
-#~ "unlock all your encrypted documents with a single passphrase."
+#~ "Would you like to set up a personal passphrase now? This will allow you "
+#~ "to unlock all your encrypted documents with a single passphrase."
 
 #~ msgid "Note:"
 #~ msgstr "Note:"
@@ -2468,11 +2526,11 @@ msgstr "Books"
 #~ msgstr "Export selected as FIDUS"
 
 #~ msgid ""
-#~ "Export the documents that have been selected as FIDUS files including their "
-#~ "templates."
+#~ "Export the documents that have been selected as FIDUS files including "
+#~ "their templates."
 #~ msgstr ""
-#~ "Export the documents that have been selected as FIDUS files including their "
-#~ "templates."
+#~ "Export the documents that have been selected as FIDUS files including "
+#~ "their templates."
 
 #~ msgid "Export selected as Slim FIDUS"
 #~ msgstr "Export selected as Slim FIDUS"
@@ -2545,11 +2603,11 @@ msgstr "Books"
 #~ msgstr "Recovery Failed"
 
 #~ msgid ""
-#~ "The recovery key you entered is incorrect, or the recovery process failed. "
-#~ "Please try again."
+#~ "The recovery key you entered is incorrect, or the recovery process "
+#~ "failed. Please try again."
 #~ msgstr ""
-#~ "The recovery key you entered is incorrect, or the recovery process failed. "
-#~ "Please try again."
+#~ "The recovery key you entered is incorrect, or the recovery process "
+#~ "failed. Please try again."
 
 #~ msgid "Retry"
 #~ msgstr "Retry"
@@ -2605,28 +2663,28 @@ msgstr "Books"
 #~ msgstr "Why am I seeing this merge dialog?"
 
 #~ msgid ""
-#~ "You are seeing this merge dialog because you were offline for a long time, "
-#~ "and the changes you made to the document while you were offline conflicted "
-#~ "with the changes made by other users. So it was not possible to merge your "
-#~ "edits in automatically."
+#~ "You are seeing this merge dialog because you were offline for a long "
+#~ "time, and the changes you made to the document while you were offline "
+#~ "conflicted with the changes made by other users. So it was not possible "
+#~ "to merge your edits in automatically."
 #~ msgstr ""
-#~ "You are seeing this merge dialog because you were offline for a long time, "
-#~ "and the changes you made to the document while you were offline conflicted "
-#~ "with the changes made by other users. So it was not possible to merge your "
-#~ "edits in automatically."
+#~ "You are seeing this merge dialog because you were offline for a long "
+#~ "time, and the changes you made to the document while you were offline "
+#~ "conflicted with the changes made by other users. So it was not possible "
+#~ "to merge your edits in automatically."
 
 #~ msgid "Am I the only one seeing this dialog?"
 #~ msgstr "Am I the only one seeing this dialog?"
 
 #~ msgid ""
 #~ "Yes, you are the only one who can see this dialog. Therefore it would be "
-#~ "great if you could ask your collaborators to stop editing the document, so "
-#~ "that once you are finished with the merge, it will not lead to more "
+#~ "great if you could ask your collaborators to stop editing the document, "
+#~ "so that once you are finished with the merge, it will not lead to more "
 #~ "conflicts."
 #~ msgstr ""
 #~ "Yes, you are the only one who can see this dialog. Therefore it would be "
-#~ "great if you could ask your collaborators to stop editing the document, so "
-#~ "that once you are finished with the merge, it will not lead to more "
+#~ "great if you could ask your collaborators to stop editing the document, "
+#~ "so that once you are finished with the merge, it will not lead to more "
 #~ "conflicts."
 
 #~ msgid ""
@@ -2647,37 +2705,39 @@ msgstr "Books"
 #~ msgstr "Why am I seeing three editors?"
 
 #~ msgid ""
-#~ "The editor on the left will show the last common version of the document. It"
-#~ " is shown for reference only. The editor in the middle is the merge editor "
-#~ "and it initially contains the document resulting from other users' edits. "
-#~ "The editor on the right is the offline editor and it contains the document "
-#~ "resulting from your changes while you were offline."
+#~ "The editor on the left will show the last common version of the document. "
+#~ "It is shown for reference only. The editor in the middle is the merge "
+#~ "editor and it initially contains the document resulting from other users' "
+#~ "edits. The editor on the right is the offline editor and it contains the "
+#~ "document resulting from your changes while you were offline."
 #~ msgstr ""
-#~ "The editor on the left will show the last common version of the document. It"
-#~ " is shown for reference only. The editor in the middle is the merge editor "
-#~ "and it initially contains the document resulting from other users' edits. "
-#~ "The editor on the right is the offline editor and it contains the document "
-#~ "resulting from your changes while you were offline."
+#~ "The editor on the left will show the last common version of the document. "
+#~ "It is shown for reference only. The editor in the middle is the merge "
+#~ "editor and it initially contains the document resulting from other users' "
+#~ "edits. The editor on the right is the offline editor and it contains the "
+#~ "document resulting from your changes while you were offline."
 
 #~ msgid "What are the green and red highlights in the editors?"
 #~ msgstr "What are the green and red highlights in the editors?"
 
 #~ msgid ""
 #~ "The editors in the middle and on the right will show content that is "
-#~ "highlighted in green. They also contain text that is highlighted in red. The"
-#~ " text marked in green corresponds to the text that was edited (added) by you"
-#~ " or other users. The text marked in red corresponds to text that was deleted"
-#~ " by either you or other users. The insertions and deletions made by other "
-#~ "users will be marked in the merge editor. The insertions and deletions made "
-#~ "by you will be marked in the offline editor on the right."
+#~ "highlighted in green. They also contain text that is highlighted in red. "
+#~ "The text marked in green corresponds to the text that was edited (added) "
+#~ "by you or other users. The text marked in red corresponds to text that "
+#~ "was deleted by either you or other users. The insertions and deletions "
+#~ "made by other users will be marked in the merge editor. The insertions "
+#~ "and deletions made by you will be marked in the offline editor on the "
+#~ "right."
 #~ msgstr ""
 #~ "The editors in the middle and on the right will show content that is "
-#~ "highlighted in green. They also contain text that is highlighted in red. The"
-#~ " text marked in green corresponds to the text that was edited (added) by you"
-#~ " or other users. The text marked in red corresponds to text that was deleted"
-#~ " by either you or other users. The insertions and deletions made by other "
-#~ "users will be marked in the merge editor. The insertions and deletions made "
-#~ "by you will be marked in the offline editor on the right."
+#~ "highlighted in green. They also contain text that is highlighted in red. "
+#~ "The text marked in green corresponds to the text that was edited (added) "
+#~ "by you or other users. The text marked in red corresponds to text that "
+#~ "was deleted by either you or other users. The insertions and deletions "
+#~ "made by other users will be marked in the merge editor. The insertions "
+#~ "and deletions made by you will be marked in the offline editor on the "
+#~ "right."
 
 #~ msgid "How do I accept or reject a particular change?"
 #~ msgstr "How do I accept or reject a particular change?"
@@ -2686,24 +2746,26 @@ msgstr "Books"
 #~ "Accepting or rejecting a change in the merge editor in the middle or the "
 #~ "offline editor on the right causes a change in the merge editor. You can "
 #~ "accept a change by directly clicking on the highlighted text. A dropdown "
-#~ "menu will appear and you can then either accept or reject the change. When "
-#~ "you click on the highlighted text, it also highlights the changes that will "
-#~ "get accepted. %(mergeImage)s As shown in the above image one can click on a "
-#~ "highlighted change, and click on accept change. On accepting a change it "
-#~ "will be reflected in the merged document editor in the middle. Rejecting a "
-#~ "change works in the same way except on reject a change the highlight of the "
-#~ "change will be lost, with it the ability to accept, reject or copy a change."
+#~ "menu will appear and you can then either accept or reject the change. "
+#~ "When you click on the highlighted text, it also highlights the changes "
+#~ "that will get accepted. %(mergeImage)s As shown in the above image one "
+#~ "can click on a highlighted change, and click on accept change. On "
+#~ "accepting a change it will be reflected in the merged document editor in "
+#~ "the middle. Rejecting a change works in the same way except on reject a "
+#~ "change the highlight of the change will be lost, with it the ability to "
+#~ "accept, reject or copy a change."
 #~ msgstr ""
 #~ "Accepting or rejecting a change in the merge editor in the middle or the "
 #~ "offline editor on the right causes a change in the merge editor. You can "
 #~ "accept a change by directly clicking on the highlighted text. A dropdown "
-#~ "menu will appear and you can then either accept or reject the change. When "
-#~ "you click on the highlighted text, it also highlights the changes that will "
-#~ "get accepted. %(mergeImage)s As shown in the above image one can click on a "
-#~ "highlighted change, and click on accept change. On accepting a change it "
-#~ "will be reflected in the merged document editor in the middle. Rejecting a "
-#~ "change works in the same way except on reject a change the highlight of the "
-#~ "change will be lost, with it the ability to accept, reject or copy a change."
+#~ "menu will appear and you can then either accept or reject the change. "
+#~ "When you click on the highlighted text, it also highlights the changes "
+#~ "that will get accepted. %(mergeImage)s As shown in the above image one "
+#~ "can click on a highlighted change, and click on accept change. On "
+#~ "accepting a change it will be reflected in the merged document editor in "
+#~ "the middle. Rejecting a change works in the same way except on reject a "
+#~ "change the highlight of the change will be lost, with it the ability to "
+#~ "accept, reject or copy a change."
 
 #~ msgid "I cannot accept a particular change. What do I do?"
 #~ msgstr "I cannot accept a particular change. What do I do?"
@@ -2711,45 +2773,47 @@ msgstr "Books"
 #~ msgid ""
 #~ "If you cannot automatically accept a change into the merge editor, do not "
 #~ "worry. You can choose to copy the change either by clicking on the copy "
-#~ "button or manually copy the change and then paste it in the merge editor in "
-#~ "the middle. It is as simple as that!"
+#~ "button or manually copy the change and then paste it in the merge editor "
+#~ "in the middle. It is as simple as that!"
 #~ msgstr ""
 #~ "If you cannot automatically accept a change into the merge editor, do not "
 #~ "worry. You can choose to copy the change either by clicking on the copy "
-#~ "button or manually copy the change and then paste it in the merge editor in "
-#~ "the middle. It is as simple as that!"
+#~ "button or manually copy the change and then paste it in the merge editor "
+#~ "in the middle. It is as simple as that!"
 
 #~ msgid "Can I edit content in all three editors?"
 #~ msgstr "Can I edit content in all three editors?"
 
 #~ msgid ""
-#~ "You can edit the content only in the merge editor in the middle. You cannot "
-#~ "edit content in the other two editors."
+#~ "You can edit the content only in the merge editor in the middle. You "
+#~ "cannot edit content in the other two editors."
 #~ msgstr ""
-#~ "You can edit the content only in the merge editor in the middle. You cannot "
-#~ "edit content in the other two editors."
+#~ "You can edit the content only in the merge editor in the middle. You "
+#~ "cannot edit content in the other two editors."
 
 #~ msgid "Does the order in which I work on merging the changes matter?"
 #~ msgstr "Does the order in which I work on merging the changes matter?"
 
-#~ msgid "It is always better to try to accept the changes in a linear fashion."
-#~ msgstr "It is always better to try to accept the changes in a linear fashion."
+#~ msgid ""
+#~ "It is always better to try to accept the changes in a linear fashion."
+#~ msgstr ""
+#~ "It is always better to try to accept the changes in a linear fashion."
 
 #~ msgid "What do I do after completing the merge?"
 #~ msgstr "What do I do after completing the merge?"
 
 #~ msgid ""
-#~ "After the merge is completed, you can click on the button 'Merge Complete' "
-#~ "which in turn will move your changes from the merge editor in the middle to "
-#~ "the main editor. Do note if other users made significant changes to the "
-#~ "document while you were merging the document, you might have to merge the "
-#~ "documents together again."
+#~ "After the merge is completed, you can click on the button 'Merge "
+#~ "Complete' which in turn will move your changes from the merge editor in "
+#~ "the middle to the main editor. Do note if other users made significant "
+#~ "changes to the document while you were merging the document, you might "
+#~ "have to merge the documents together again."
 #~ msgstr ""
-#~ "After the merge is completed, you can click on the button 'Merge Complete' "
-#~ "which in turn will move your changes from the merge editor in the middle to "
-#~ "the main editor. Do note if other users made significant changes to the "
-#~ "document while you were merging the document, you might have to merge the "
-#~ "documents together again."
+#~ "After the merge is completed, you can click on the button 'Merge "
+#~ "Complete' which in turn will move your changes from the merge editor in "
+#~ "the middle to the main editor. Do note if other users made significant "
+#~ "changes to the document while you were merging the document, you might "
+#~ "have to merge the documents together again."
 
 #~ msgid ""
 #~ "What happens if I try to complete merge without resolving all the changes?"
@@ -2758,16 +2822,18 @@ msgstr "Books"
 
 #~ msgid ""
 #~ "You will receive a warning when you try to complete a merge without "
-#~ "accepting or rejecting all the changes. You can still proceed to merge the "
-#~ "document. If you do that, all the insertions and deletions in the merge "
-#~ "editor in the middle will be accepted automatically, and all the insertions "
-#~ "and deletions in the offline editor on the right will be ignored."
+#~ "accepting or rejecting all the changes. You can still proceed to merge "
+#~ "the document. If you do that, all the insertions and deletions in the "
+#~ "merge editor in the middle will be accepted automatically, and all the "
+#~ "insertions and deletions in the offline editor on the right will be "
+#~ "ignored."
 #~ msgstr ""
 #~ "You will receive a warning when you try to complete a merge without "
-#~ "accepting or rejecting all the changes. You can still proceed to merge the "
-#~ "document. If you do that, all the insertions and deletions in the merge "
-#~ "editor in the middle will be accepted automatically, and all the insertions "
-#~ "and deletions in the offline editor on the right will be ignored."
+#~ "accepting or rejecting all the changes. You can still proceed to merge "
+#~ "the document. If you do that, all the insertions and deletions in the "
+#~ "merge editor in the middle will be accepted automatically, and all the "
+#~ "insertions and deletions in the offline editor on the right will be "
+#~ "ignored."
 
 #~ msgid ""
 #~ "One or more of the image(s) you copied could not be found on the server. "
@@ -2777,11 +2843,11 @@ msgstr "Books"
 #~ "Consider re-uploading them once the document is merged."
 
 #~ msgid ""
-#~ "One of the image(s) you copied could not be found on the server. Please try "
-#~ "uploading it again."
+#~ "One of the image(s) you copied could not be found on the server. Please "
+#~ "try uploading it again."
 #~ msgstr ""
-#~ "One of the image(s) you copied could not be found on the server. Please try "
-#~ "uploading it again."
+#~ "One of the image(s) you copied could not be found on the server. Please "
+#~ "try uploading it again."
 
 #~ msgid ""
 #~ "The document was modified substantially by other users while you were "
@@ -2793,13 +2859,13 @@ msgstr "Books"
 #~ "verify that your edits still make sense."
 
 #~ msgid ""
-#~ "An error occurred during the merge process, so we cannot save your work to "
-#~ "the server any longer, and it is downloaded to your computer instead. Please"
-#~ " consider importing it into a new document."
+#~ "An error occurred during the merge process, so we cannot save your work "
+#~ "to the server any longer, and it is downloaded to your computer instead. "
+#~ "Please consider importing it into a new document."
 #~ msgstr ""
-#~ "An error occurred during the merge process, so we cannot save your work to "
-#~ "the server any longer, and it is downloaded to your computer instead. Please"
-#~ " consider importing it into a new document."
+#~ "An error occurred during the merge process, so we cannot save your work "
+#~ "to the server any longer, and it is downloaded to your computer instead. "
+#~ "Please consider importing it into a new document."
 
 #~ msgid "Leave editor"
 #~ msgstr "Leave editor"
@@ -2860,11 +2926,11 @@ msgstr "Books"
 #~ msgstr "Could not save encrypted image"
 
 #~ msgid ""
-#~ "One of the Image(s) you copied could not be found on the server. Please try "
-#~ "uploading it again."
+#~ "One of the Image(s) you copied could not be found on the server. Please "
+#~ "try uploading it again."
 #~ msgstr ""
-#~ "One of the Image(s) you copied could not be found on the server. Please try "
-#~ "uploading it again."
+#~ "One of the Image(s) you copied could not be found on the server. Please "
+#~ "try uploading it again."
 
 #~ msgid "Insert"
 #~ msgstr "Insert"
@@ -3098,11 +3164,11 @@ msgstr "Books"
 #~ msgstr "Important:"
 
 #~ msgid ""
-#~ "This passphrase is separate from your login password. If you lose it, your "
-#~ "encrypted documents cannot be recovered."
+#~ "This passphrase is separate from your login password. If you lose it, "
+#~ "your encrypted documents cannot be recovered."
 #~ msgstr ""
-#~ "This passphrase is separate from your login password. If you lose it, your "
-#~ "encrypted documents cannot be recovered."
+#~ "This passphrase is separate from your login password. If you lose it, "
+#~ "your encrypted documents cannot be recovered."
 
 #~ msgid "Passphrase"
 #~ msgstr "Passphrase"
@@ -3193,11 +3259,11 @@ msgstr "Books"
 #~ msgstr "Recover Encryption"
 
 #~ msgid ""
-#~ "Enter your current passphrase and a new passphrase to change your encryption"
-#~ " password."
+#~ "Enter your current passphrase and a new passphrase to change your "
+#~ "encryption password."
 #~ msgstr ""
-#~ "Enter your current passphrase and a new passphrase to change your encryption"
-#~ " password."
+#~ "Enter your current passphrase and a new passphrase to change your "
+#~ "encryption password."
 
 #~ msgid "Current passphrase"
 #~ msgstr "Current passphrase"
@@ -3247,11 +3313,11 @@ msgstr "Books"
 #~ msgstr "Hide password"
 
 #~ msgid ""
-#~ "Set a password to encrypt this document. You will need this password to open"
-#~ " the document in the future."
+#~ "Set a password to encrypt this document. You will need this password to "
+#~ "open the document in the future."
 #~ msgstr ""
-#~ "Set a password to encrypt this document. You will need this password to open"
-#~ " the document in the future."
+#~ "Set a password to encrypt this document. You will need this password to "
+#~ "open the document in the future."
 
 #~ msgid ""
 #~ "Tip: Use a passphrase with multiple words, e.g. \"correct-horse-battery-"
@@ -3311,40 +3377,40 @@ msgstr "Books"
 #~ msgstr "Invalid Share Link"
 
 #~ msgid ""
-#~ "This share link has expired or is invalid. Please ask the document owner for"
-#~ " a new link."
+#~ "This share link has expired or is invalid. Please ask the document owner "
+#~ "for a new link."
 #~ msgstr ""
-#~ "This share link has expired or is invalid. Please ask the document owner for"
-#~ " a new link."
+#~ "This share link has expired or is invalid. Please ask the document owner "
+#~ "for a new link."
 
 #~ msgid ""
-#~ "Warning! Not all your changes have been saved! You could suffer data loss. "
-#~ "Attempting to reconnect..."
+#~ "Warning! Not all your changes have been saved! You could suffer data "
+#~ "loss. Attempting to reconnect..."
 #~ msgstr ""
-#~ "Warning! Not all your changes have been saved! You could suffer data loss. "
-#~ "Attempting to reconnect..."
+#~ "Warning! Not all your changes have been saved! You could suffer data "
+#~ "loss. Attempting to reconnect..."
 
 #~ msgid "Your document was out of sync and has been reset."
 #~ msgstr "Your document was out of sync and has been reset."
 
 #~ msgid ""
-#~ "Your Access rights have been modified. You now have %(accessRight)s access "
-#~ "to this document."
+#~ "Your Access rights have been modified. You now have %(accessRight)s "
+#~ "access to this document."
 #~ msgstr ""
-#~ "Your Access rights have been modified. You now have %(accessRight)s access "
-#~ "to this document."
+#~ "Your Access rights have been modified. You now have %(accessRight)s "
+#~ "access to this document."
 
 #~ msgid "Session Expired"
 #~ msgstr "Session Expired"
 
 #~ msgid ""
-#~ "Your session expired while you were offline, so we cannot save your work to "
-#~ "the server any longer, but you can download it to your computer instead. "
-#~ "Please consider importing it as a new document after logging in."
+#~ "Your session expired while you were offline, so we cannot save your work "
+#~ "to the server any longer, but you can download it to your computer "
+#~ "instead. Please consider importing it as a new document after logging in."
 #~ msgstr ""
-#~ "Your session expired while you were offline, so we cannot save your work to "
-#~ "the server any longer, but you can download it to your computer instead. "
-#~ "Please consider importing it as a new document after logging in."
+#~ "Your session expired while you were offline, so we cannot save your work "
+#~ "to the server any longer, but you can download it to your computer "
+#~ "instead. Please consider importing it as a new document after logging in."
 
 #~ msgid "Download Document"
 #~ msgstr "Download Document"
@@ -3356,22 +3422,19 @@ msgstr "Books"
 #~ msgstr "Access rights modified"
 
 #~ msgid ""
-#~ "Your access rights were modified while you were offline, so we cannot save "
-#~ "your work to the server any longer, and it is downloaded to your computer "
-#~ "instead. Please consider importing it into a new document."
+#~ "Your access rights were modified while you were offline, so we cannot "
+#~ "save your work to the server any longer, and it is downloaded to your "
+#~ "computer instead. Please consider importing it into a new document."
 #~ msgstr ""
-#~ "Your access rights were modified while you were offline, so we cannot save "
-#~ "your work to the server any longer, and it is downloaded to your computer "
-#~ "instead. Please consider importing it into a new document."
+#~ "Your access rights were modified while you were offline, so we cannot "
+#~ "save your work to the server any longer, and it is downloaded to your "
+#~ "computer instead. Please consider importing it into a new document."
 
 #~ msgid "Incorrect passphrase."
 #~ msgstr "Incorrect passphrase."
 
 #~ msgid "Recovery failed: "
 #~ msgstr "Recovery failed:"
-
-#~ msgid "E2EE is not enabled on this server."
-#~ msgstr "E2EE is not enabled on this server."
 
 #~ msgid ""
 #~ "Changes you made to the document since going offline will be lost, if you "
@@ -3638,21 +3701,21 @@ msgstr "Books"
 
 #~ msgid ""
 #~ "Your personal passphrase will still unlock this document. A new random "
-#~ "password is generated automatically. Other passphrase users will receive it "
-#~ "automatically; non-passphrase collaborators need it shared with them "
+#~ "password is generated automatically. Other passphrase users will receive "
+#~ "it automatically; non-passphrase collaborators need it shared with them "
 #~ "manually."
 #~ msgstr ""
 #~ "Your personal passphrase will still unlock this document. A new random "
-#~ "password is generated automatically. Other passphrase users will receive it "
-#~ "automatically; non-passphrase collaborators need it shared with them "
+#~ "password is generated automatically. Other passphrase users will receive "
+#~ "it automatically; non-passphrase collaborators need it shared with them "
 #~ "manually."
 
 #~ msgid ""
-#~ "Document encryption key rotated. Other passphrase users will receive the new"
-#~ " key automatically."
+#~ "Document encryption key rotated. Other passphrase users will receive the "
+#~ "new key automatically."
 #~ msgstr ""
-#~ "Document encryption key rotated. Other passphrase users will receive the new"
-#~ " key automatically."
+#~ "Document encryption key rotated. Other passphrase users will receive the "
+#~ "new key automatically."
 
 #~ msgid ""
 #~ "Document password changed. Remember to share the new password with your "
@@ -3686,11 +3749,11 @@ msgstr "Books"
 #~ msgstr "JATS"
 
 #~ msgid ""
-#~ "Export the document to a Journal Archiving and Interchange Tag Library NISO "
-#~ "JATS Version 1.2 file."
+#~ "Export the document to a Journal Archiving and Interchange Tag Library "
+#~ "NISO JATS Version 1.2 file."
 #~ msgstr ""
-#~ "Export the document to a Journal Archiving and Interchange Tag Library NISO "
-#~ "JATS Version 1.2 file."
+#~ "Export the document to a Journal Archiving and Interchange Tag Library "
+#~ "NISO JATS Version 1.2 file."
 
 #~ msgid "BITS"
 #~ msgstr "BITS"
@@ -3982,9 +4045,6 @@ msgstr "Books"
 #~ msgid "Document N̲avigator"
 #~ msgstr "Document N̲avigator"
 
-#~ msgid "Could not save document."
-#~ msgstr "Could not save document."
-
 #~ msgid "Document has been modified by another user. Please reload the page."
 #~ msgstr "Document has been modified by another user. Please reload the page."
 
@@ -4077,12 +4137,12 @@ msgstr "Books"
 
 #~ msgid ""
 #~ "Please note that there are match(es) within non-editable parts of the "
-#~ "document, these match(es) won't be replaced when using 'replace' or 'replace"
-#~ " all'"
+#~ "document, these match(es) won't be replaced when using 'replace' or "
+#~ "'replace all'"
 #~ msgstr ""
 #~ "Please note that there are match(es) within non-editable parts of the "
-#~ "document, these match(es) won't be replaced when using 'replace' or 'replace"
-#~ " all'"
+#~ "document, these match(es) won't be replaced when using 'replace' or "
+#~ "'replace all'"
 
 #~ msgid "Find"
 #~ msgstr "Find"
@@ -4128,9 +4188,6 @@ msgstr "Books"
 
 #~ msgid "Could not save Image"
 #~ msgstr "Could not save Image"
-
-#~ msgid "Could not create document"
-#~ msgstr "Could not create document"
 
 #~ msgid "Could not save "
 #~ msgstr "Could not save"
@@ -4427,24 +4484,24 @@ msgstr "Books"
 #~ msgstr "Confirm E-mail Address and Agree to Terms and Conditions"
 
 #~ msgid ""
-#~ "Please confirm that you own the email <a "
-#~ "href=\"mailto:%(email)s\">%(email)s</a>."
+#~ "Please confirm that you own the email <a href=\"mailto:%(email)s\">%"
+#~ "(email)s</a>."
 #~ msgstr ""
-#~ "Please confirm that you own the email <a "
-#~ "href=\"mailto:%(email)s\">%(email)s</a>."
+#~ "Please confirm that you own the email <a href=\"mailto:%(email)s\">%"
+#~ "(email)s</a>."
 
 #~ msgid ""
-#~ "Please confirm that you own the email <a "
-#~ "href=\"mailto:%(email)s\">%(email)s</a>, that you apply for the username "
-#~ "%(username)s, and that you have read and agree to our <a "
-#~ "href=\"/pages/terms/\" target=\"_blank\">Terms and Conditions</a> and <a "
-#~ "href=\"/pages/privacy/\" target=\"_blank\">Privacy Policy</a>."
+#~ "Please confirm that you own the email <a href=\"mailto:%(email)s\">%"
+#~ "(email)s</a>, that you apply for the username %(username)s, and that you "
+#~ "have read and agree to our <a href=\"/pages/terms/\" "
+#~ "target=\"_blank\">Terms and Conditions</a> and <a href=\"/pages/privacy/"
+#~ "\" target=\"_blank\">Privacy Policy</a>."
 #~ msgstr ""
-#~ "Please confirm that you own the email <a "
-#~ "href=\"mailto:%(email)s\">%(email)s</a>, that you apply for the username "
-#~ "%(username)s, and that you have read and agree to our <a "
-#~ "href=\"/pages/terms/\" target=\"_blank\">Terms and Conditions</a> and <a "
-#~ "href=\"/pages/privacy/\" target=\"_blank\">Privacy Policy</a>."
+#~ "Please confirm that you own the email <a href=\"mailto:%(email)s\">%"
+#~ "(email)s</a>, that you apply for the username %(username)s, and that you "
+#~ "have read and agree to our <a href=\"/pages/terms/\" "
+#~ "target=\"_blank\">Terms and Conditions</a> and <a href=\"/pages/privacy/"
+#~ "\" target=\"_blank\">Privacy Policy</a>."
 
 #~ msgid "Confirm"
 #~ msgstr "Confirm"
@@ -4457,11 +4514,11 @@ msgstr "Books"
 #~ "target=\"_blank\">Terms and Conditions</a>."
 
 #~ msgid ""
-#~ "I am aware that I am signing up for a test account and that service may be "
-#~ "ended abruptly and without notice, leaving me without my files."
+#~ "I am aware that I am signing up for a test account and that service may "
+#~ "be ended abruptly and without notice, leaving me without my files."
 #~ msgstr ""
-#~ "I am aware that I am signing up for a test account and that service may be "
-#~ "ended abruptly and without notice, leaving me without my files."
+#~ "I am aware that I am signing up for a test account and that service may "
+#~ "be ended abruptly and without notice, leaving me without my files."
 
 #~ msgid ""
 #~ "This e-mail confirmation link expired or is invalid. Please try to open "
@@ -4517,11 +4574,11 @@ msgstr "Books"
 #~ msgstr "Please contact us if you do not receive it within a few minutes."
 
 #~ msgid ""
-#~ "You have indicated that you have forgotten your password. Please enter your "
-#~ "new password in the form twice."
+#~ "You have indicated that you have forgotten your password. Please enter "
+#~ "your new password in the form twice."
 #~ msgstr ""
-#~ "You have indicated that you have forgotten your password. Please enter your "
-#~ "new password in the form twice."
+#~ "You have indicated that you have forgotten your password. Please enter "
+#~ "your new password in the form twice."
 
 #~ msgid "Create a password"
 #~ msgstr "Create a password"
@@ -4557,11 +4614,11 @@ msgstr "Books"
 #~ "send you an e-mail allowing you to reset it."
 
 #~ msgid ""
-#~ "If you have any trouble resetting your password, please <a "
-#~ "href=\"mailto:%(contactEmail)s\">contact us</a>."
+#~ "If you have any trouble resetting your password, please <a href=\"mailto:%"
+#~ "(contactEmail)s\">contact us</a>."
 #~ msgstr ""
-#~ "If you have any trouble resetting your password, please <a "
-#~ "href=\"mailto:%(contactEmail)s\">contact us</a>."
+#~ "If you have any trouble resetting your password, please <a href=\"mailto:%"
+#~ "(contactEmail)s\">contact us</a>."
 
 #~ msgid "E-mail address"
 #~ msgstr "E-mail address"
@@ -4689,11 +4746,11 @@ msgstr "Books"
 #~ msgstr "We cannot reverse an account deletion."
 
 #~ msgid ""
-#~ "Some copies of your files may temporarily be kept in our backup system, but "
-#~ "also these will disappear automatically in due time."
+#~ "Some copies of your files may temporarily be kept in our backup system, "
+#~ "but also these will disappear automatically in due time."
 #~ msgstr ""
-#~ "Some copies of your files may temporarily be kept in our backup system, but "
-#~ "also these will disappear automatically in due time."
+#~ "Some copies of your files may temporarily be kept in our backup system, "
+#~ "but also these will disappear automatically in due time."
 
 #~ msgid "Enter the new E-mail address"
 #~ msgstr "Enter the new E-mail address"
@@ -4762,11 +4819,11 @@ msgstr "Books"
 #~ msgstr "Type @ in the editor to insert a citation or cross-reference:"
 
 #~ msgid ""
-#~ "Citation: @entry_key – optional suffix: @entry_key[prefix][locator]. Textual"
-#~ " citation: @@entry_key. Multiple sources: @key1;key2"
+#~ "Citation: @entry_key – optional suffix: @entry_key[prefix][locator]. "
+#~ "Textual citation: @@entry_key. Multiple sources: @key1;key2"
 #~ msgstr ""
-#~ "Citation: @entry_key – optional suffix: @entry_key[prefix][locator]. Textual"
-#~ " citation: @@entry_key. Multiple sources: @key1;key2"
+#~ "Citation: @entry_key – optional suffix: @entry_key[prefix][locator]. "
+#~ "Textual citation: @@entry_key. Multiple sources: @key1;key2"
 
 #~ msgid "Cross-reference: @#target-id"
 #~ msgstr "Cross-reference: @#target-id"
@@ -4793,8 +4850,12 @@ msgstr "Books"
 #~ msgid "Signup"
 #~ msgstr "Signup"
 
-#~ msgid "Already have an account? Then please <a href=\"/\" title=\"Login\">login</a>."
-#~ msgstr "Already have an account? Then please <a href=\"/\" title=\"Login\">login</a>."
+#~ msgid ""
+#~ "Already have an account? Then please <a href=\"/\" title=\"Login\">login</"
+#~ "a>."
+#~ msgstr ""
+#~ "Already have an account? Then please <a href=\"/\" title=\"Login\">login</"
+#~ "a>."
 
 #~ msgid "Choose your username"
 #~ msgstr "Choose your username"
@@ -4822,11 +4883,11 @@ msgstr "Books"
 #~ msgstr "Set Up Two-Factor Authentication"
 
 #~ msgid ""
-#~ "Scan this QR code with your authenticator app (Google Authenticator, Authy, "
-#~ "etc.)"
+#~ "Scan this QR code with your authenticator app (Google Authenticator, "
+#~ "Authy, etc.)"
 #~ msgstr ""
-#~ "Scan this QR code with your authenticator app (Google Authenticator, Authy, "
-#~ "etc.)"
+#~ "Scan this QR code with your authenticator app (Google Authenticator, "
+#~ "Authy, etc.)"
 
 #~ msgid "Enter the 6-digit code from your authenticator app to verify:"
 #~ msgstr "Enter the 6-digit code from your authenticator app to verify:"
@@ -4838,11 +4899,11 @@ msgstr "Books"
 #~ msgstr "Disable Two-Factor Authentication"
 
 #~ msgid ""
-#~ "Are you sure you want to disable two-factor authentication? This will reduce"
-#~ " the security of your account."
+#~ "Are you sure you want to disable two-factor authentication? This will "
+#~ "reduce the security of your account."
 #~ msgstr ""
-#~ "Are you sure you want to disable two-factor authentication? This will reduce"
-#~ " the security of your account."
+#~ "Are you sure you want to disable two-factor authentication? This will "
+#~ "reduce the security of your account."
 
 #~ msgid "Enter the 6-digit code from your authenticator app:"
 #~ msgstr "Enter the 6-digit code from your authenticator app:"

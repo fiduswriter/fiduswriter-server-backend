@@ -1,4 +1,5 @@
 import os
+import shutil
 import time
 from tempfile import mkdtemp
 
@@ -28,7 +29,8 @@ class BibliographyOverviewTest(SeleniumHelper, ChannelsLiveServerTestCase):
     @classmethod
     def tearDownClass(cls):
         cls.driver.quit()
-        os.rmdir(cls.download_dir)
+        # The export download leaves a file in the directory.
+        shutil.rmtree(cls.download_dir, ignore_errors=True)
         super().tearDownClass()
 
     def setUp(self):

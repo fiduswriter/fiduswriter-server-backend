@@ -46,6 +46,24 @@ class PreloginTest(SeleniumHelper, ChannelsLiveServerTestCase):
         )
         self.assertEqual(h3.text, "B. Collecting personal information")
 
+    def test_signup_page(self):
+        """The signup page uses the Design 5 card layout."""
+        self.driver.get(self.base_url + "/account/sign-up/")
+        WebDriverWait(self.driver, self.wait_time).until(
+            EC.presence_of_element_located((By.ID, "id-username"))
+        )
+        self.assertEqual(
+            self.driver.find_element(
+                By.CSS_SELECTOR, "h1.fw-login-title"
+            ).text,
+            "Sign up",
+        )
+        self.assertTrue(
+            self.driver.find_element(
+                By.CSS_SELECTOR, ".fw-login-window .fw-login-fields"
+            )
+        )
+
     def test_language_switch(self):
         driver = self.driver
         driver.get(self.base_url + "/")

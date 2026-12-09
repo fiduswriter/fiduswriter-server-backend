@@ -11,6 +11,7 @@ urlpatterns = [
         views.get_documentlist_extra,
         name="get_documentlist_extra",
     ),
+    re_path("^folderlist/$", views.get_folderlist, name="get_folderlist"),
     re_path("^get_ws_base/$", views.get_ws_base, name="get_ws_base"),
     re_path("^get_doc_styles/$", views.get_doc_styles, name="get_doc_styles"),
     re_path("^get_doc_data/$", views.get_doc_data, name="get_doc_data"),

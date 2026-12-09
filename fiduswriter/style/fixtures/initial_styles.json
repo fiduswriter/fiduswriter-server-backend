@@ -311,5 +311,243 @@
 			"filename": "SourceSansPro-Regular.woff",
 			"style": 5
 		}
+	},
+	{
+		"model": "style.documentstyle",
+		"pk": 28,
+		"fields": {
+			"title": "The Timeless Classic",
+			"slug": "timeless-classic",
+			"contents": "@font-face {font-family: 'Noticia Text';\r\nfont-style: normal;\r\nfont-weight: 400;\r\nsrc: local('Noticia Text'), url(NoticiaText-Regular.woff) format('woff');}\r\n\r\n@font-face {font-family: 'Noticia Text';\r\nfont-style: italic;\r\nfont-weight: 400;\r\nsrc: local('Noticia Text'), url(NoticiaText-Italic.woff) format('woff');}\r\n\r\n@font-face {font-family: 'Noticia Text';\r\nfont-style: normal;\r\nfont-weight: 700;\r\nsrc: local('Noticia Text'), url(NoticiaText-Bold_2.woff) format('woff');}\r\n\r\n@font-face {font-family: 'Noticia Text';\r\nfont-style: italic;\r\nfont-weight: 700;\r\nsrc: local('Noticia Text'), url(NoticiaText-BoldItalic.woff) format('woff');}\r\n\r\n@font-face {font-family: 'Cardo';\r\nfont-style: normal;\r\nfont-weight: 400;\r\nsrc: local('Cardo'), url(Cardo-Regular.woff) format('woff');}\r\n\r\n@font-face {font-family: 'Cardo';\r\nfont-style: italic;\r\nfont-weight: 400;\r\nsrc: local('Cardo'), url(Cardo-Italic.woff) format('woff');}\r\n\r\n@font-face {font-family: 'Cardo';\r\nfont-style: normal;\r\nfont-weight: 700;\r\nsrc: local('Cardo'), url(Cardo-Bold.woff) format('woff');}\r\n\n.user-contents {\n    font-family: 'Cardo', serif;\n    font-weight: 400;\n    font-size: 1.2em;\n    word-wrap: break-word;\n}\n\n.doc-authors,\n.doc-keywords {\n    line-height: 1.6em;\n}\n\n.doc-title {\n    font-family: 'Noticia Text', sans-serif;\n    font-size: 48px;\n    font-weight: 700;\n}\n\n.doc-subtitle {\n    font-family: 'Noticia Text', sans-serif;\n    font-size: 40px;\n    font-weight: 900;\n}\n\n.doc-abstract {\n    margin-left: 50px;\n    margin-right: 50px;\n}\n\n.doc-part.metadata {\n    margin-bottom: 20px;\n}\n\n.pagination-footnote:before,\n.pagination-footnote > * > *:first-child:before {\n    font-family: 'Cardo', serif;\n    font-weight: 700;\n    font-size: 9px;\n    text-align: left;\n    font-style: normal;\n    vertical-align: super;\n    line-height: 0;\n}\n\n.pagination-footnote > * > *:first-child:before {\n    margin-right: 5px;\n}\n\n.pagination-footnote > * > * {\n    font-family: 'Cardo', serif;\n    font-weight: 400;\n    font-size: 12px;\n    line-height: 1.35em;\n}\n\n.pagination-pagenumber {\n    font-family: 'Noticia Text', sans-serif;\n    font-size: 12px;\n    font-weight: 400;\n    text-align: center !important;\n    line-height: 30px;\n    right: auto !important;\n    left: 50% !important;\n    width: 60px;\n    height: 30px;\n    background-color: #f3f3f3;\n    -webkit-border-radius: 15px;\n    border-radius: 15px;\n    vertical-align: middle;\n    margin-left: -25px;\n}\n\n.pagination-footnotes {\n    margin-top: 25px;\n}\n\n.user-contents h1,\n.user-contents h2,\n.user-contents h3,\n.user-contents h4,\n.user-contents h5,\n.user-contents h6,\n.user-contents p,\n.user-contents blockquote,\n.user-contents code,\n.user-contents ol,\n.user-contents ul {\n    margin-bottom: 35px;\n}\n\n.user-contents h1,\n.user-contents h2,\n.user-contents h3,\n.user-contents h4,\n.user-contents h5,\n.user-contents h6 {\n    font-family: 'Noticia Text', sans-serif;\n    font-weight: 400;\n    line-height: 1.35em;\n    text-align: left;\n}\n\n.user-contents h1 {\n    font-size: 28px;\n}\n\n.user-contents h2 {\n    font-size: 26px;\n}\n\n.user-contents h3 {\n    font-size: 24px;\n}\n\n.user-contents h4 {\n    font-size: 22px;\n}\n\n.user-contents h5 {\n    font-size: 20px;\n}\n\n.user-contents h6 {\n    font-size: 18px;\n}\n\n.user-contents p,\n.user-contents ol li,\n.user-contents ul li {\n    font-size: 18px;\n    line-height: 1.5em;\n}\n\n.user-contents strong {\n    font-weight: 700;\n}\n\n.user-contents em {\n    font-style: italic;\n}\n\n.user-contents ul,\n.user-contents ol {\n    padding-left: 15px;\n}\n\n.user-contents ul {\n    list-style: disc;\n}\n\n.user-contents ol {\n    list-style: decimal;\n}\n\n.user-contents blockquote {\n    font-style: italic;\n    margin-left: 50px;\n    font-size: 18px;\n    line-height: 1.5em;\n}\n\n.user-contents code {\n    display: block;\n    font-family: \"JetBrains Mono\", \"DejaVu Sans Mono\", monospace;\n    font-size: 13px;\n    line-height: 1.75em;\n}\n\n.doc-bibliography p {\n    font-size: 14px;\n    margin-bottom: 18px;\n}\n\n.equation {\n    font-size: 80%;\n}\n\n.pagination-contents-container {\n    bottom: 120px;\n    top: 80px;\n    height: auto;\n}\n\n@page {@bottom-center {font-family: 'Noticia Text', sans-serif; font-weight: 400;}}\n",
+			"document_template": 1
+		}
+	},
+	{
+		"model": "style.documentstyle",
+		"pk": 29,
+		"fields": {
+			"title": "The Modern Standard",
+			"slug": "modern-standard",
+			"contents": "@font-face {font-family: 'Source Sans Pro';\r\nfont-style: normal;\r\nfont-weight: 400;\r\nsrc: local('Source Sans Pro'), url(SourceSansPro-Regular.woff) format('woff');}\r\n\r\n@font-face {font-family: 'Source Sans Pro';\r\nfont-style: normal;\r\nfont-weight: 700;\r\nsrc: local('Source Sans Pro'), url(SourceSansPro-Bold.woff) format('woff');}\r\n\r\n@font-face {font-family: 'Crimson Text';\r\nfont-style: normal;\r\nfont-weight: 400;\r\nsrc: local('Crimson Text'), url(CrimsonText-Roman.woff) format('woff');}\r\n\r\n@font-face {font-family: 'Crimson Text';\r\nfont-style: italic;\r\nfont-weight: 400;\r\nsrc: local('Crimson Text'), url(CrimsonText-Italic.woff) format('woff');}\r\n\r\n@font-face {font-family: 'Crimson Text';\r\nfont-style: normal;\r\nfont-weight: 700;\r\nsrc: local('Crimson Text'), url(CrimsonText-Bold.woff) format('woff');}\r\n\r\n@font-face {font-family: 'Crimson Text';\r\nfont-style: italic;\r\nfont-weight: 700;\r\nsrc: local('Crimson Text'), url(CrimsonText-BoldItalic.woff) format('woff');}\r\n\n.user-contents {\n    font-family: 'Crimson Text', serif;\n    font-weight: 400;\n    font-size: 1.2em;\n    word-wrap: break-word;\n}\n\n.doc-authors,\n.doc-keywords {\n    line-height: 1.6em;\n}\n\n.doc-title {\n    font-family: 'Source Sans Pro', sans-serif;\n    font-size: 48px;\n    font-weight: 700;\n}\n\n.doc-subtitle {\n    font-family: 'Source Sans Pro', sans-serif;\n    font-size: 40px;\n    font-weight: 900;\n}\n\n.doc-abstract {\n    margin-left: 50px;\n    margin-right: 50px;\n}\n\n.doc-part.metadata {\n    margin-bottom: 20px;\n}\n\n.pagination-footnote:before,\n.pagination-footnote > * > *:first-child:before {\n    font-family: 'Crimson Text', serif;\n    font-weight: 700;\n    font-size: 9px;\n    text-align: left;\n    font-style: normal;\n    vertical-align: super;\n    line-height: 0;\n}\n\n.pagination-footnote > * > *:first-child:before {\n    margin-right: 5px;\n}\n\n.pagination-footnote > * > * {\n    font-family: 'Crimson Text', serif;\n    font-weight: 400;\n    font-size: 12px;\n    line-height: 1.35em;\n}\n\n.pagination-pagenumber {\n    font-family: 'Source Sans Pro', sans-serif;\n    font-size: 12px;\n    font-weight: 400;\n    text-align: center !important;\n    line-height: 30px;\n    right: auto !important;\n    left: 50% !important;\n    width: 60px;\n    height: 30px;\n    background-color: #f3f3f3;\n    -webkit-border-radius: 15px;\n    border-radius: 15px;\n    vertical-align: middle;\n    margin-left: -25px;\n}\n\n.pagination-footnotes {\n    margin-top: 25px;\n}\n\n.user-contents h1,\n.user-contents h2,\n.user-contents h3,\n.user-contents h4,\n.user-contents h5,\n.user-contents h6,\n.user-contents p,\n.user-contents blockquote,\n.user-contents code,\n.user-contents ol,\n.user-contents ul {\n    margin-bottom: 35px;\n}\n\n.user-contents h1,\n.user-contents h2,\n.user-contents h3,\n.user-contents h4,\n.user-contents h5,\n.user-contents h6 {\n    font-family: 'Source Sans Pro', sans-serif;\n    font-weight: 400;\n    line-height: 1.35em;\n    text-align: left;\n}\n\n.user-contents h1 {\n    font-size: 28px;\n}\n\n.user-contents h2 {\n    font-size: 26px;\n}\n\n.user-contents h3 {\n    font-size: 24px;\n}\n\n.user-contents h4 {\n    font-size: 22px;\n}\n\n.user-contents h5 {\n    font-size: 20px;\n}\n\n.user-contents h6 {\n    font-size: 18px;\n}\n\n.user-contents p,\n.user-contents ol li,\n.user-contents ul li {\n    font-size: 18px;\n    line-height: 1.5em;\n}\n\n.user-contents strong {\n    font-weight: 700;\n}\n\n.user-contents em {\n    font-style: italic;\n}\n\n.user-contents ul,\n.user-contents ol {\n    padding-left: 15px;\n}\n\n.user-contents ul {\n    list-style: disc;\n}\n\n.user-contents ol {\n    list-style: decimal;\n}\n\n.user-contents blockquote {\n    font-style: italic;\n    margin-left: 50px;\n    font-size: 18px;\n    line-height: 1.5em;\n}\n\n.user-contents code {\n    display: block;\n    font-family: \"JetBrains Mono\", \"DejaVu Sans Mono\", monospace;\n    font-size: 13px;\n    line-height: 1.75em;\n}\n\n.doc-bibliography p {\n    font-size: 14px;\n    margin-bottom: 18px;\n}\n\n.equation {\n    font-size: 80%;\n}\n\n.pagination-contents-container {\n    bottom: 120px;\n    top: 80px;\n    height: auto;\n}\n\n@page {@bottom-center {font-family: 'Source Sans Pro', sans-serif; font-weight: 400;}}\n",
+			"document_template": 1
+		}
+	},
+	{
+		"model": "style.documentstyle",
+		"pk": 30,
+		"fields": {
+			"title": "The Literary Statement",
+			"slug": "literary-statement",
+			"contents": "@font-face {font-family: 'Lobster 1.4';\r\nfont-style: normal;\r\nfont-weight: 400;\r\nsrc: local('Lobster 1.4'), url(Lobster-1.4.woff) format('woff');}\r\n\r\n@font-face {font-family: 'Noticia Text';\r\nfont-style: normal;\r\nfont-weight: 400;\r\nsrc: local('Noticia Text'), url(NoticiaText-Regular.woff) format('woff');}\r\n\r\n@font-face {font-family: 'Noticia Text';\r\nfont-style: italic;\r\nfont-weight: 400;\r\nsrc: local('Noticia Text'), url(NoticiaText-Italic.woff) format('woff');}\r\n\r\n@font-face {font-family: 'Noticia Text';\r\nfont-style: normal;\r\nfont-weight: 700;\r\nsrc: local('Noticia Text'), url(NoticiaText-Bold_2.woff) format('woff');}\r\n\r\n@font-face {font-family: 'Noticia Text';\r\nfont-style: italic;\r\nfont-weight: 700;\r\nsrc: local('Noticia Text'), url(NoticiaText-BoldItalic.woff) format('woff');}\r\n\n.user-contents {\n    font-family: 'Noticia Text', serif;\n    font-weight: 400;\n    font-size: 1.2em;\n    word-wrap: break-word;\n}\n\n.doc-authors,\n.doc-keywords {\n    line-height: 1.6em;\n}\n\n.doc-title {\n    font-family: 'Lobster 1.4', sans-serif;\n    font-size: 48px;\n    font-weight: 700;\n}\n\n.doc-subtitle {\n    font-family: 'Lobster 1.4', sans-serif;\n    font-size: 40px;\n    font-weight: 900;\n}\n\n.doc-abstract {\n    margin-left: 50px;\n    margin-right: 50px;\n}\n\n.doc-part.metadata {\n    margin-bottom: 20px;\n}\n\n.pagination-footnote:before,\n.pagination-footnote > * > *:first-child:before {\n    font-family: 'Noticia Text', serif;\n    font-weight: 700;\n    font-size: 9px;\n    text-align: left;\n    font-style: normal;\n    vertical-align: super;\n    line-height: 0;\n}\n\n.pagination-footnote > * > *:first-child:before {\n    margin-right: 5px;\n}\n\n.pagination-footnote > * > * {\n    font-family: 'Noticia Text', serif;\n    font-weight: 400;\n    font-size: 12px;\n    line-height: 1.35em;\n}\n\n.pagination-pagenumber {\n    font-family: 'Lobster 1.4', sans-serif;\n    font-size: 12px;\n    font-weight: 400;\n    text-align: center !important;\n    line-height: 30px;\n    right: auto !important;\n    left: 50% !important;\n    width: 60px;\n    height: 30px;\n    background-color: #f3f3f3;\n    -webkit-border-radius: 15px;\n    border-radius: 15px;\n    vertical-align: middle;\n    margin-left: -25px;\n}\n\n.pagination-footnotes {\n    margin-top: 25px;\n}\n\n.user-contents h1,\n.user-contents h2,\n.user-contents h3,\n.user-contents h4,\n.user-contents h5,\n.user-contents h6,\n.user-contents p,\n.user-contents blockquote,\n.user-contents code,\n.user-contents ol,\n.user-contents ul {\n    margin-bottom: 35px;\n}\n\n.user-contents h1,\n.user-contents h2,\n.user-contents h3,\n.user-contents h4,\n.user-contents h5,\n.user-contents h6 {\n    font-family: 'Lobster 1.4', sans-serif;\n    font-weight: 400;\n    line-height: 1.35em;\n    text-align: left;\n}\n\n.user-contents h1 {\n    font-size: 28px;\n}\n\n.user-contents h2 {\n    font-size: 26px;\n}\n\n.user-contents h3 {\n    font-size: 24px;\n}\n\n.user-contents h4 {\n    font-size: 22px;\n}\n\n.user-contents h5 {\n    font-size: 20px;\n}\n\n.user-contents h6 {\n    font-size: 18px;\n}\n\n.user-contents p,\n.user-contents ol li,\n.user-contents ul li {\n    font-size: 18px;\n    line-height: 1.5em;\n}\n\n.user-contents strong {\n    font-weight: 700;\n}\n\n.user-contents em {\n    font-style: italic;\n}\n\n.user-contents ul,\n.user-contents ol {\n    padding-left: 15px;\n}\n\n.user-contents ul {\n    list-style: disc;\n}\n\n.user-contents ol {\n    list-style: decimal;\n}\n\n.user-contents blockquote {\n    font-style: italic;\n    margin-left: 50px;\n    font-size: 18px;\n    line-height: 1.5em;\n}\n\n.user-contents code {\n    display: block;\n    font-family: \"JetBrains Mono\", \"DejaVu Sans Mono\", monospace;\n    font-size: 13px;\n    line-height: 1.75em;\n}\n\n.doc-bibliography p {\n    font-size: 14px;\n    margin-bottom: 18px;\n}\n\n.equation {\n    font-size: 80%;\n}\n\n.pagination-contents-container {\n    bottom: 120px;\n    top: 80px;\n    height: auto;\n}\n\n@page {@bottom-center {font-family: 'Lobster 1.4', sans-serif; font-weight: 400;}}\n",
+			"document_template": 1
+		}
+	},
+	{
+		"model": "style.documentstyle",
+		"pk": 31,
+		"fields": {
+			"title": "The Clean Non-Fiction Layout",
+			"slug": "clean-non-fiction-layout",
+			"contents": "@font-face {font-family: 'Open Sans';\r\nfont-style: normal;\r\nfont-weight: 400;\r\nsrc: local('Open Sans'), url(OpenSans-Regular.woff) format('woff');}\r\n\r\n@font-face {font-family: 'Open Sans';\r\nfont-style: normal;\r\nfont-weight: 700;\r\nsrc: local('Open Sans'), url(OpenSans-Bold.woff) format('woff');}\r\n\r\n@font-face {font-family: 'Source Sans Pro';\r\nfont-style: normal;\r\nfont-weight: 400;\r\nsrc: local('Source Sans Pro'), url(SourceSansPro-Regular.woff) format('woff');}\r\n\r\n@font-face {font-family: 'Source Sans Pro';\r\nfont-style: normal;\r\nfont-weight: 700;\r\nsrc: local('Source Sans Pro'), url(SourceSansPro-Bold.woff) format('woff');}\r\n\n.user-contents {\n    font-family: 'Source Sans Pro', serif;\n    font-weight: 400;\n    font-size: 1.2em;\n    word-wrap: break-word;\n}\n\n.doc-authors,\n.doc-keywords {\n    line-height: 1.6em;\n}\n\n.doc-title {\n    font-family: 'Open Sans', sans-serif;\n    font-size: 48px;\n    font-weight: 700;\n}\n\n.doc-subtitle {\n    font-family: 'Open Sans', sans-serif;\n    font-size: 40px;\n    font-weight: 900;\n}\n\n.doc-abstract {\n    margin-left: 50px;\n    margin-right: 50px;\n}\n\n.doc-part.metadata {\n    margin-bottom: 20px;\n}\n\n.pagination-footnote:before,\n.pagination-footnote > * > *:first-child:before {\n    font-family: 'Source Sans Pro', serif;\n    font-weight: 700;\n    font-size: 9px;\n    text-align: left;\n    font-style: normal;\n    vertical-align: super;\n    line-height: 0;\n}\n\n.pagination-footnote > * > *:first-child:before {\n    margin-right: 5px;\n}\n\n.pagination-footnote > * > * {\n    font-family: 'Source Sans Pro', serif;\n    font-weight: 400;\n    font-size: 12px;\n    line-height: 1.35em;\n}\n\n.pagination-pagenumber {\n    font-family: 'Open Sans', sans-serif;\n    font-size: 12px;\n    font-weight: 400;\n    text-align: center !important;\n    line-height: 30px;\n    right: auto !important;\n    left: 50% !important;\n    width: 60px;\n    height: 30px;\n    background-color: #f3f3f3;\n    -webkit-border-radius: 15px;\n    border-radius: 15px;\n    vertical-align: middle;\n    margin-left: -25px;\n}\n\n.pagination-footnotes {\n    margin-top: 25px;\n}\n\n.user-contents h1,\n.user-contents h2,\n.user-contents h3,\n.user-contents h4,\n.user-contents h5,\n.user-contents h6,\n.user-contents p,\n.user-contents blockquote,\n.user-contents code,\n.user-contents ol,\n.user-contents ul {\n    margin-bottom: 35px;\n}\n\n.user-contents h1,\n.user-contents h2,\n.user-contents h3,\n.user-contents h4,\n.user-contents h5,\n.user-contents h6 {\n    font-family: 'Open Sans', sans-serif;\n    font-weight: 400;\n    line-height: 1.35em;\n    text-align: left;\n}\n\n.user-contents h1 {\n    font-size: 28px;\n}\n\n.user-contents h2 {\n    font-size: 26px;\n}\n\n.user-contents h3 {\n    font-size: 24px;\n}\n\n.user-contents h4 {\n    font-size: 22px;\n}\n\n.user-contents h5 {\n    font-size: 20px;\n}\n\n.user-contents h6 {\n    font-size: 18px;\n}\n\n.user-contents p,\n.user-contents ol li,\n.user-contents ul li {\n    font-size: 18px;\n    line-height: 1.5em;\n}\n\n.user-contents strong {\n    font-weight: 700;\n}\n\n.user-contents em {\n    font-style: italic;\n}\n\n.user-contents ul,\n.user-contents ol {\n    padding-left: 15px;\n}\n\n.user-contents ul {\n    list-style: disc;\n}\n\n.user-contents ol {\n    list-style: decimal;\n}\n\n.user-contents blockquote {\n    font-style: italic;\n    margin-left: 50px;\n    font-size: 18px;\n    line-height: 1.5em;\n}\n\n.user-contents code {\n    display: block;\n    font-family: \"JetBrains Mono\", \"DejaVu Sans Mono\", monospace;\n    font-size: 13px;\n    line-height: 1.75em;\n}\n\n.doc-bibliography p {\n    font-size: 14px;\n    margin-bottom: 18px;\n}\n\n.equation {\n    font-size: 80%;\n}\n\n.pagination-contents-container {\n    bottom: 120px;\n    top: 80px;\n    height: auto;\n}\n\n@page {@bottom-center {font-family: 'Open Sans', sans-serif; font-weight: 400;}}\n",
+			"document_template": 1
+		}
+	},
+	{
+		"model": "style.documentstylefile",
+		"pk": 28,
+		"fields": {
+			"file": "style-files/NoticiaText-Regular.woff",
+			"filename": "NoticiaText-Regular.woff",
+			"style": 28
+		}
+	},
+	{
+		"model": "style.documentstylefile",
+		"pk": 29,
+		"fields": {
+			"file": "style-files/NoticiaText-Italic.woff",
+			"filename": "NoticiaText-Italic.woff",
+			"style": 28
+		}
+	},
+	{
+		"model": "style.documentstylefile",
+		"pk": 30,
+		"fields": {
+			"file": "style-files/NoticiaText-Bold_2.woff",
+			"filename": "NoticiaText-Bold_2.woff",
+			"style": 28
+		}
+	},
+	{
+		"model": "style.documentstylefile",
+		"pk": 31,
+		"fields": {
+			"file": "style-files/NoticiaText-BoldItalic.woff",
+			"filename": "NoticiaText-BoldItalic.woff",
+			"style": 28
+		}
+	},
+	{
+		"model": "style.documentstylefile",
+		"pk": 32,
+		"fields": {
+			"file": "style-files/Cardo-Regular.woff",
+			"filename": "Cardo-Regular.woff",
+			"style": 28
+		}
+	},
+	{
+		"model": "style.documentstylefile",
+		"pk": 33,
+		"fields": {
+			"file": "style-files/Cardo-Italic.woff",
+			"filename": "Cardo-Italic.woff",
+			"style": 28
+		}
+	},
+	{
+		"model": "style.documentstylefile",
+		"pk": 34,
+		"fields": {
+			"file": "style-files/Cardo-Bold.woff",
+			"filename": "Cardo-Bold.woff",
+			"style": 28
+		}
+	},
+	{
+		"model": "style.documentstylefile",
+		"pk": 35,
+		"fields": {
+			"file": "style-files/SourceSansPro-Regular.woff",
+			"filename": "SourceSansPro-Regular.woff",
+			"style": 29
+		}
+	},
+	{
+		"model": "style.documentstylefile",
+		"pk": 36,
+		"fields": {
+			"file": "style-files/SourceSansPro-Bold.woff",
+			"filename": "SourceSansPro-Bold.woff",
+			"style": 29
+		}
+	},
+	{
+		"model": "style.documentstylefile",
+		"pk": 37,
+		"fields": {
+			"file": "style-files/CrimsonText-Roman.woff",
+			"filename": "CrimsonText-Roman.woff",
+			"style": 29
+		}
+	},
+	{
+		"model": "style.documentstylefile",
+		"pk": 38,
+		"fields": {
+			"file": "style-files/CrimsonText-Italic.woff",
+			"filename": "CrimsonText-Italic.woff",
+			"style": 29
+		}
+	},
+	{
+		"model": "style.documentstylefile",
+		"pk": 39,
+		"fields": {
+			"file": "style-files/CrimsonText-Bold.woff",
+			"filename": "CrimsonText-Bold.woff",
+			"style": 29
+		}
+	},
+	{
+		"model": "style.documentstylefile",
+		"pk": 40,
+		"fields": {
+			"file": "style-files/CrimsonText-BoldItalic.woff",
+			"filename": "CrimsonText-BoldItalic.woff",
+			"style": 29
+		}
+	},
+	{
+		"model": "style.documentstylefile",
+		"pk": 41,
+		"fields": {
+			"file": "style-files/Lobster-1.4.woff",
+			"filename": "Lobster-1.4.woff",
+			"style": 30
+		}
+	},
+	{
+		"model": "style.documentstylefile",
+		"pk": 42,
+		"fields": {
+			"file": "style-files/NoticiaText-Regular.woff",
+			"filename": "NoticiaText-Regular.woff",
+			"style": 30
+		}
+	},
+	{
+		"model": "style.documentstylefile",
+		"pk": 43,
+		"fields": {
+			"file": "style-files/NoticiaText-Italic.woff",
+			"filename": "NoticiaText-Italic.woff",
+			"style": 30
+		}
+	},
+	{
+		"model": "style.documentstylefile",
+		"pk": 44,
+		"fields": {
+			"file": "style-files/NoticiaText-Bold_2.woff",
+			"filename": "NoticiaText-Bold_2.woff",
+			"style": 30
+		}
+	},
+	{
+		"model": "style.documentstylefile",
+		"pk": 45,
+		"fields": {
+			"file": "style-files/NoticiaText-BoldItalic.woff",
+			"filename": "NoticiaText-BoldItalic.woff",
+			"style": 30
+		}
+	},
+	{
+		"model": "style.documentstylefile",
+		"pk": 46,
+		"fields": {
+			"file": "style-files/OpenSans-Regular.woff",
+			"filename": "OpenSans-Regular.woff",
+			"style": 31
+		}
+	},
+	{
+		"model": "style.documentstylefile",
+		"pk": 47,
+		"fields": {
+			"file": "style-files/OpenSans-Bold.woff",
+			"filename": "OpenSans-Bold.woff",
+			"style": 31
+		}
+	},
+	{
+		"model": "style.documentstylefile",
+		"pk": 48,
+		"fields": {
+			"file": "style-files/SourceSansPro-Regular.woff",
+			"filename": "SourceSansPro-Regular.woff",
+			"style": 31
+		}
+	},
+	{
+		"model": "style.documentstylefile",
+		"pk": 49,
+		"fields": {
+			"file": "style-files/SourceSansPro-Bold.woff",
+			"filename": "SourceSansPro-Bold.woff",
+			"style": 31
+		}
 	}
 ]

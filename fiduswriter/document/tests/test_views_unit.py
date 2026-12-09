@@ -1959,3 +1959,57 @@ class AuditTrailDocumentTest(TestCase):
                 new_state__revision_id=revision.id,
             ).exists()
         )
+
+
+class FolderListViewTest(TestCase):
+    """The folder list of the "Select folder" dialog.
+
+    Folders are virtual: they are derived from the paths of the documents the
+    user can see.
+    """
+
+    def setUp(self):
+        self.client = Client()
+        self.user = User.objects.create_user(
+            username="folderuser", password="pass"
+        )
+        self.client.force_login(self.user)
+        self.template = DocumentTemplate.objects.create(
+            title="Default Template", content={}
+        )
+
+    def create_document(self, title, path, owner=None):
+        return Document.objects.create(
+            title=title,
+            content={"type": "doc", "content": []},
+            owner=owner or self.user,
+            template=self.template,
+            path=path,
+        )
+
+    def test_folders_are_derived_from_the_document_paths(self):
+        self.create_document("First", "/a/")
+        self.create_document("Second", "/a/b/")
+
+        response = json_post(self.client, "/api/document/folderlist/", {})
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertEqual(data["folders"], ["/a/", "/a/b/"])
+        self.assertEqual(len(data["documents"]), 2)
+
+    def test_the_root_is_not_a_folder(self):
+        self.create_document("First", "/")
+        response = json_post(self.client, "/api/document/folderlist/", {})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["folders"], [])
+
+    def test_other_users_documents_are_not_listed(self):
+        other = User.objects.create_user(username="otheruser", password="pass")
+        self.create_document("Mine", "/mine/")
+        self.create_document("Theirs", "/theirs/", owner=other)
+
+        response = json_post(self.client, "/api/document/folderlist/", {})
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertEqual(data["folders"], ["/mine/"])
+        self.assertEqual(len(data["documents"]), 1)

@@ -266,15 +266,15 @@ class Command(BaseCommand):
 
         # ---- run makemessages before translation to extract fresh strings ----
         if not options["no_makemessages"]:
-            makemessages_kwargs = {}
-            if not options["no_symlinks"]:
-                makemessages_kwargs["symlinks"] = True
             self.stdout.write(
                 self.style.NOTICE(
                     "\n--- Running makemessages (pre-translation) ---"
                 )
             )
-            call_command("makemessages", **makemessages_kwargs)
+            self._run_makemessages(
+                plugin_locale_dirs,
+                follow_symlinks=not options["no_symlinks"],
+            )
             self.stdout.write(
                 self.style.SUCCESS("--- makemessages completed ---")
             )
@@ -394,18 +394,62 @@ class Command(BaseCommand):
 
         # ---- run makemessages after translation to fix formatting ----
         if not options["no_makemessages"]:
-            makemessages_kwargs = {}
-            if not options["no_symlinks"]:
-                makemessages_kwargs["symlinks"] = True
             self.stdout.write(
                 self.style.NOTICE(
                     "\n--- Running makemessages (post-translation) ---"
                 )
             )
-            call_command("makemessages", **makemessages_kwargs)
+            self._run_makemessages(
+                plugin_locale_dirs,
+                follow_symlinks=not options["no_symlinks"],
+            )
             self.stdout.write(
                 self.style.SUCCESS("--- makemessages completed ---")
             )
+
+    def _run_makemessages(self, plugin_locale_dirs, follow_symlinks=True):
+        """Extract the translatable strings of the main app and the plugins.
+
+        Django's ``makemessages`` only scans ``.js`` files for the
+        ``djangojs`` domain. The plugins ship their frontend sources as
+        TypeScript (``<plugin>/assets/js/modules/<plugin>/*.ts``), so their
+        msgids would never appear in the catalogue. Each plugin is therefore
+        extracted separately with ``--extension=ts`` on top of the default
+        run.
+        """
+        makemessages_kwargs = {}
+        if follow_symlinks:
+            makemessages_kwargs["symlinks"] = True
+        call_command("makemessages", **makemessages_kwargs)
+
+        # The plugins' TypeScript sources live next to their locale
+        # directory. Run makemessages inside the plugin directory so that the
+        # ".ts" files are picked up and written to the plugin's own
+        # djangojs catalogue.
+        for locale_dir in plugin_locale_dirs:
+            plugin_dir = os.path.dirname(locale_dir)
+            if not any(
+                filename.endswith(".ts")
+                for _, _, filenames in os.walk(plugin_dir)
+                for filename in filenames
+            ):
+                continue
+            self.stdout.write(
+                self.style.NOTICE(
+                    f"\n--- Extracting TypeScript strings of {plugin_dir} ---"
+                )
+            )
+            cwd = os.getcwd()
+            try:
+                os.chdir(plugin_dir)
+                call_command(
+                    "makemessages",
+                    domain="djangojs",
+                    extension=["ts", "js"],
+                    **makemessages_kwargs,
+                )
+            finally:
+                os.chdir(cwd)
 
     def get_target_lang(self, lang):
         """Map locale code to translator language code."""

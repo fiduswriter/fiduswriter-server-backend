@@ -230,3 +230,66 @@ class ExportTemplateViewsTest(TestCase):
         self.assertFalse(
             ExportTemplate.objects.filter(id=other_et.id).exists()
         )
+
+
+# ---------------------------------------------------------------------------
+# The Design-5 document style presets
+# ---------------------------------------------------------------------------
+
+
+class DocumentStylePresetTest(TestCase):
+    """The four document style presets of the Design-5 document style board."""
+
+    def setUp(self):
+        # The presets are attached to the shared (userless) template.
+        self.template = DocumentTemplate.objects.create(
+            title="Standard Article", user=None, content={}
+        )
+
+    def run_migration(self):
+        """Run the migration the way an existing installation would."""
+        import importlib
+
+        from django.apps import apps
+
+        migration = importlib.import_module(
+            "style.migrations.0005_document_style_presets"
+        )
+
+        migration.add_presets(apps, None)
+
+    def test_presets_are_created_for_existing_installations(self):
+        """The migration creates the four presets."""
+        from style.presets import PRESETS
+
+        self.run_migration()
+        template = DocumentTemplate.objects.filter(user=None).first()
+        self.assertIsNotNone(template)
+        for preset in PRESETS:
+            style = DocumentStyle.objects.filter(
+                document_template=template, slug=preset["slug"]
+            ).first()
+            self.assertIsNotNone(style, preset["slug"])
+            self.assertEqual(style.title, preset["title"])
+            # The style has a CSS body and its font files.
+            self.assertIn("@font-face", style.contents)
+            self.assertIn(".user-contents", style.contents)
+            self.assertTrue(style.documentstylefile_set.exists())
+
+    def test_the_presets_use_the_fonts_of_their_files(self):
+        """Every font file a preset refers to is registered."""
+        import re
+
+        from style.presets import PRESETS
+
+        self.run_migration()
+        template = DocumentTemplate.objects.filter(user=None).first()
+        for preset in PRESETS:
+            style = DocumentStyle.objects.get(
+                document_template=template, slug=preset["slug"]
+            )
+            referenced = set(re.findall(r"url\(([^)]+)\)", style.contents))
+            registered = set(
+                style.documentstylefile_set.values_list("filename", flat=True)
+            )
+            self.assertEqual(referenced, registered)

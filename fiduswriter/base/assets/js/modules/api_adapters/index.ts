@@ -217,6 +217,13 @@ export class DjangoDocumentApi implements DocumentApi {
             token ? {id, token} : {id}
         ).then(({json, status}) => ({json, status}))
     }
+
+    getFolderList(): Promise<{json: unknown; status: number}> {
+        return postJson("/api/document/folderlist/").then(({json, status}) => ({
+            json,
+            status
+        }))
+    }
 }
 
 // ---- ImageApi ----
@@ -232,6 +239,12 @@ export class DjangoImageApi implements ImageApi {
         files?: PostFiles
     ): Promise<SaveImageResponse> {
         return postJson("/api/usermedia/save/", data, files).then(
+            ({json}) => json as SaveImageResponse
+        )
+    }
+
+    renameImage(id: number, title: string): Promise<SaveImageResponse> {
+        return postJson("/api/usermedia/save/", {id, title}).then(
             ({json}) => json as SaveImageResponse
         )
     }

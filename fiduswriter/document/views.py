@@ -527,6 +527,41 @@ def save_access_rights(request):
 @login_required
 @ajax_required
 @require_POST
+def get_folderlist(request):
+    """The folders and documents available to the current user.
+
+    Folders are virtual: they are derived from the paths of the documents the
+    user can see. Nothing is stored, so a folder without documents does not
+    exist.
+    """
+    response = {}
+    status = 200
+    folders = set()
+    documents = []
+    for document in documents_list(request):
+        path = document["path"] or "/"
+        if not path.endswith("/"):
+            path = path + "/"
+        parts = [part for part in path.split("/") if part]
+        for index in range(len(parts)):
+            folders.add("/" + "/".join(parts[: index + 1]) + "/")
+        documents.append(
+            {
+                "id": document["id"],
+                "title": document["title"],
+                "path": path,
+                "is_owner": document["is_owner"],
+                "owner": document["owner"],
+            }
+        )
+    response["folders"] = sorted(folders)
+    response["documents"] = documents
+    return JsonResponse(response, status=status)
+
+
+@login_required
+@ajax_required
+@require_POST
 def get_documentlist(request):
     response = {}
     status = 200
