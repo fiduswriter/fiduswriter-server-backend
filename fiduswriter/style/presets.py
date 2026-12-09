@@ -68,7 +68,7 @@ PRESETS = [
     },
     {
         "title": "The Clean Non-Fiction Layout",
-        "slug": "clean-non-fiction-layout",
+        "slug": "clean-nonfiction",
         "display": "Open Sans",
         "text": "Source Sans Pro",
     },
