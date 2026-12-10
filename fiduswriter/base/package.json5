@@ -48,16 +48,16 @@
         // fwtoolkit keeps its runtime settings in module state, so the bundle
         // must contain exactly one instance of it.
         overrides: {
-            fwtoolkit: "^1.1.4"
+            fwtoolkit: "^1.1.5"
         }
     },
     dependencies: {
         "@fiduswriter/frontend": "^0.1.102",
-        "fwtoolkit": "^1.1.4",
+        "fwtoolkit": "^1.1.5",
         // Remaining dependencies are listed here to ensure they are hoisted to
         // to the top as static files need to be copied from them (see above)
         "@fiduswriter/editor": "^0.2.82",
-        "@fiduswriter/bibliography-manager": "^0.1.43",
+        "@fiduswriter/bibliography-manager": "^0.1.44",
         "@fiduswriter/image-manager": "^0.1.33",
         "@fiduswriter/document-template-editor": "^0.1.28",
         "@fiduswriter/document": "^0.3.44",
