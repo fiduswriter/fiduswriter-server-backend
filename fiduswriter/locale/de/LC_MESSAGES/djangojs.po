@@ -5620,3 +5620,9 @@ msgstr "Bücher"
 
 #~ msgid "HTML (old)"
 #~ msgstr "HTML (alt)"
+
+msgid "Drag to reorder"
+msgstr "Zum Sortieren ziehen"
+
+msgid "Open source document"
+msgstr "Quelldokument öffnen"

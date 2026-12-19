@@ -630,6 +630,10 @@ export const bookChapterListTemplate = ({
     documentList: DocumentListEntry[]
 }) => {
     let partCounter = 1
+    // Hoisted out of the template literals so xgettext extracts them
+    // (gettext nested in backticks is skipped by makemessages).
+    const dragToReorderTitle = gettext("Drag to reorder")
+    const openSourceTitle = gettext("Open source document")
     return book.chapters
         .slice()
         .sort((a: Chapter, b: Chapter) => a.number - b.number)
@@ -651,7 +655,7 @@ export const bookChapterListTemplate = ({
                 <span class="fw-inline">
                     ${
                         book.rights === "write"
-                            ? `<span class="book-chapter-grip" style="cursor: grab; margin-right: 6px;" title="${gettext("Drag to reorder")}"><i class="fas fa-grip-vertical"></i></span>`
+                            ? `<span class="book-chapter-grip" style="cursor: grab; margin-right: 6px;" title="${dragToReorderTitle}"><i class="fas fa-grip-vertical"></i></span>`
                             : ""
                     }
                     ${doc ? "" : '<i class="fas fa-minus-circle"></i>'}
@@ -679,7 +683,7 @@ export const bookChapterListTemplate = ({
                                   chapter.text
                               }" data-id="${
                                   chapter.text
-                              }" title="${gettext("Open source document")}">
+                              }" title="${openSourceTitle}">
                                 <i class="fas fa-external-link-alt"></i>
                             </a>`
                             : ""
