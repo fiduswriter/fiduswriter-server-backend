@@ -215,6 +215,10 @@ STATIC_URL = "/static/"
 STATICFILES_DIRS = (
     os.path.join(PROJECT_PATH, "static-transpile"),
     os.path.join(PROJECT_PATH, "static-libs"),
+    # The main app's JS entry points live in assets/js; expose the parent so
+    # the staticfiles finders (which look for a "js/" dir) discover the
+    # "app" entry for transpile.
+    os.path.join(PROJECT_PATH, "base", "assets"),
 )
 
 LOGIN_URL = "/"
