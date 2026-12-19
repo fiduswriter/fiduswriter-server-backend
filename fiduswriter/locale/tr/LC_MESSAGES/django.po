@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-25 16:22+0000\n"
+"POT-Creation-Date: 2026-12-19 07:07+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -148,8 +148,8 @@ msgid ""
 "This system will go offline for scheduled maintenance in 30 minutes. All "
 "your work will be saved automatically and we will be back shortly."
 msgstr ""
-"Bu sistem 30 dakika içinde planlı bakım nedeniyle çevrimdışı duruma geçecek. "
-"Tüm çalışmalarınız otomatik olarak kaydedilecek ve kısa süre içinde geri "
+"Bu sistem 30 dakika içinde planlı bakım nedeniyle çevrimdışı duruma geçecek."
+" Tüm çalışmalarınız otomatik olarak kaydedilecek ve kısa süre içinde geri "
 "döneceğiz."
 
 #: base/templates/admin/console.html:42
@@ -177,16 +177,16 @@ msgstr "Üzgünüz ama bu sayfa bulunamadı."
 msgid "The all in one solution for collaborative academic writing."
 msgstr "İşbirliğine dayalı akademik yazılar için hepsi bir arada çözüm."
 
-#: base/templates/app.html:98
+#: base/templates/app.html:100
 msgid "JavaScript disabled"
 msgstr "JavaScript devre dışı bırakıldı"
 
-#: base/templates/app.html:99
+#: base/templates/app.html:101
 msgid "Fidus Writer requires you to enable JavaScript."
 msgstr "Fidus Writer, JavaScript'i etkinleştirmenizi gerektirir."
 
 #: book/emails.py:18 document/emails.py:18 document/emails.py:236
-#: document/views.py:1346
+#: document/views.py:1381
 msgid "Untitled"
 msgstr "İsimsiz"
 
@@ -194,35 +194,31 @@ msgstr "İsimsiz"
 #, python-format
 msgid ""
 "Hey %(collaborator_name)s,\n"
-"%(owner)s has changed your access rights to %(rights)s on the book "
-"'%(book_title)s'. \n"
+"%(owner)s has changed your access rights to %(rights)s on the book '%(book_title)s'. \n"
 "See books: %(link)s"
 msgstr ""
 "Merhaba %(collaborator_name)s,\n"
-"%(owner)s, '%(book_title)s' kitabındaki erişim haklarınızı %(rights)s olarak "
-"değiştirdi. \n"
+"%(owner)s, '%(book_title)s' kitabındaki erişim haklarınızı %(rights)s olarak değiştirdi. \n"
 "Kitaplara bakın: %(link)s"
 
 #: book/emails.py:32
 #, python-format
 msgid ""
-"<p>Hey %(collaborator_name)s,<br>%(owner)s has changed your access rights to "
-"%(rights)s on the book '%(book_title)s'.</p>"
+"<p>Hey %(collaborator_name)s,<br>%(owner)s has changed your access rights to"
+" %(rights)s on the book '%(book_title)s'.</p>"
 msgstr ""
-"<p>Merhaba %(collaborator_name)s,<br>%(owner)s, '%(book_title)s' kitabındaki "
-"erişim haklarınızı %(rights)s olarak değiştirdi.</p>"
+"<p>Merhaba %(collaborator_name)s,<br>%(owner)s, '%(book_title)s' kitabındaki"
+" erişim haklarınızı %(rights)s olarak değiştirdi.</p>"
 
 #: book/emails.py:43
 #, python-format
 msgid ""
 "Hey %(collaborator_name)s,\n"
-"%(owner)s has shared the book '%(book_title)s' with you and given you "
-"%(rights)s access rights. \n"
+"%(owner)s has shared the book '%(book_title)s' with you and given you %(rights)s access rights. \n"
 "Open book: %(link)s"
 msgstr ""
 "Merhaba %(collaborator_name)s,\n"
-"%(owner)s, '%(book_title)s' kitabını sizinle paylaştı ve size %(rights)s "
-"erişim hakları verdi. \n"
+"%(owner)s, '%(book_title)s' kitabını sizinle paylaştı ve size %(rights)s erişim hakları verdi. \n"
 "Kitabı aç: %(link)s"
 
 #: book/emails.py:55
@@ -287,20 +283,18 @@ msgstr "Seçilen belge şablonlarını çoğalt"
 #, python-format
 msgid ""
 "Hey %(collaborator_name)s,\n"
-"%(owner)s has changed your access rights to %(rights)s on the document "
-"'%(document_title)s'. \n"
+"%(owner)s has changed your access rights to %(rights)s on the document '%(document_title)s'. \n"
 "Open the document: %(link)s"
 msgstr ""
 "Merhaba %(collaborator_name)s,\n"
-"%(owner)s, '%(document_title)s' belgesindeki erişim haklarınızı %(rights)s "
-"olarak değiştirdi. \n"
+"%(owner)s, '%(document_title)s' belgesindeki erişim haklarınızı %(rights)s olarak değiştirdi. \n"
 "Belgeyi açın: %(link)s"
 
 #: document/emails.py:32
 #, python-format
 msgid ""
-"<p>Hey %(collaborator_name)s,<br>%(owner)s has changed your access rights to "
-"%(rights)s on the document '%(document_title)s'.</p>"
+"<p>Hey %(collaborator_name)s,<br>%(owner)s has changed your access rights to"
+" %(rights)s on the document '%(document_title)s'.</p>"
 msgstr ""
 "<p>Merhaba %(collaborator_name)s,<br>%(owner)s, '%(document_title)s' "
 "belgesindeki erişim haklarınızı %(rights)s olarak değiştirdi.</p>"
@@ -309,13 +303,11 @@ msgstr ""
 #, python-format
 msgid ""
 "Hey %(collaborator_name)s,\n"
-"%(owner)s has shared the document '%(document_title)s' with you and given "
-"you %(rights)s access rights. \n"
+"%(owner)s has shared the document '%(document_title)s' with you and given you %(rights)s access rights. \n"
 "Open document: %(link)s"
 msgstr ""
 "Merhaba %(collaborator_name)s,\n"
-"%(owner)s, '%(document_title)s' belgesini sizinle paylaştı ve size "
-"%(rights)s erişim haklarını verdi. \n"
+"%(owner)s, '%(document_title)s' belgesini sizinle paylaştı ve size %(rights)s erişim haklarını verdi. \n"
 "Belgeyi aç: %(link)s"
 
 #: document/emails.py:55
@@ -348,8 +340,7 @@ msgstr "Paylaşılan belge: %(document_title)s"
 #, python-format
 msgid ""
 "Hey %(collaborator_name)s,\n"
-"%(commentator)s has mentioned you in a comment in the document "
-"'%(document)s':\n"
+"%(commentator)s has mentioned you in a comment in the document '%(document)s':\n"
 "\n"
 "%(comment_text)s\n"
 "\n"
@@ -365,8 +356,8 @@ msgstr ""
 #: document/emails.py:136
 #, python-format
 msgid ""
-"Hey %(collaborator_name)s,<br>%(commentator)s has mentioned you in a comment "
-"in the document '%(document_title)s'."
+"Hey %(collaborator_name)s,<br>%(commentator)s has mentioned you in a comment"
+" in the document '%(document_title)s'."
 msgstr ""
 "Merhaba %(collaborator_name)s,<br>%(commentator)s, '%(document_title)s' "
 "belgesindeki bir yorumda sizden bahsetti."
@@ -380,8 +371,7 @@ msgstr "Yorum yap : %(document_title)s"
 #, python-format
 msgid ""
 "Hey %(collaborator_name)s,\n"
-"%(commentator)s has assigned you to a comment in the document "
-"'%(document)s':\n"
+"%(commentator)s has assigned you to a comment in the document '%(document)s':\n"
 "\n"
 "%(comment_text)s\n"
 "\n"
@@ -427,20 +417,18 @@ msgstr "Yorum"
 #, python-format
 msgid ""
 "Hey %(owner_name)s,\n"
-"%(requester_name)s has requested %(rights)s access to the document "
-"'%(document_title)s'. \n"
+"%(requester_name)s has requested %(rights)s access to the document '%(document_title)s'. \n"
 "Open the document to grant access: %(link)s"
 msgstr ""
 "Merhaba %(owner_name)s,\n"
-"%(requester_name)s, '%(document_title)s' belgesine %(rights)s erişimi "
-"istedi. \n"
+"%(requester_name)s, '%(document_title)s' belgesine %(rights)s erişimi istedi. \n"
 "Erişim izni vermek için belgeyi açın: %(link)s"
 
 #: document/emails.py:251
 #, python-format
 msgid ""
-"<p>Hey %(owner_name)s,<br>%(requester_name)s has requested %(rights)s access "
-"to the document '%(document_title)s'.</p>"
+"<p>Hey %(owner_name)s,<br>%(requester_name)s has requested %(rights)s access"
+" to the document '%(document_title)s'.</p>"
 msgstr ""
 "<p>Merhaba %(owner_name)s,<br>%(requester_name)s, '%(document_title)s' "
 "belgesine %(rights)s erişimi istedi.</p>"
@@ -479,31 +467,28 @@ msgstr "Bakım"
 #: document/templates/admin/document/maintenance.html:25
 msgid ""
 "\n"
-"            Before and after upgrading Fidus Writer, you should update all "
-"the documents\n"
-"            of all users to the newest document version. Only do this if you "
-"know that\n"
+"            Before and after upgrading Fidus Writer, you should update all the documents\n"
+"            of all users to the newest document version. Only do this if you know that\n"
 "            no user is currently editing any document!\n"
 "            "
 msgstr ""
 "\n"
 "Fidus Writer'ı yükseltmeden önce ve sonra tüm belgeleri güncellemelisiniz\n"
-"            tüm kullanıcıların en yeni belge sürümüne aktarılmasını sağlar. "
-"Bunu ancak bunu biliyorsanız yapın\n"
+"            tüm kullanıcıların en yeni belge sürümüne aktarılmasını sağlar. Bunu ancak bunu biliyorsanız yapın\n"
 "            şu anda hiçbir kullanıcı herhangi bir belgeyi düzenlemiyor!"
 
 #: document/templates/admin/document/maintenance.html:33
 msgid "Update all documents (DANGER!)"
 msgstr "Tüm belgeleri güncelleyin (TEHLİKE!)"
 
-#: document/views.py:1334
+#: document/views.py:1369
 msgid ""
 "This document is end-to-end encrypted. Open it in Fidus Writer to read the "
 "comment."
 msgstr ""
 "Bu belge uçtan uca şifrelenmiştir. Yorumu okumak için Fidus Writer'da açın."
 
-#: document/views.py:2281 user_template_manager/views.py:110
+#: document/views.py:2316 user_template_manager/views.py:112
 msgid "Missing template title."
 msgstr "Şablon başlığı eksik."
 
@@ -531,8 +516,8 @@ msgstr ""
 #: user/emails.py:19
 #, python-format
 msgid ""
-"<p>Hey %(email)s,<br> %(sender)s has invited you to connect on Fidus Writer."
-"</p>"
+"<p>Hey %(email)s,<br> %(sender)s has invited you to connect on Fidus "
+"Writer.</p>"
 msgstr ""
 "<p>Merhaba %(email)s,<br> %(sender)s sizi Fidus Writer'a bağlanmaya davet "
 "etti.</p>"
@@ -552,12 +537,10 @@ msgstr "Fidus Yazarı iletişim daveti"
 #: user/emails.py:53
 #, python-format
 msgid ""
-"Hey %(recipient_name)s, %(sender_name)s has declined your invite to connect "
-"on Fidus Writer. \n"
+"Hey %(recipient_name)s, %(sender_name)s has declined your invite to connect on Fidus Writer. \n"
 "See your list of contacts here: %(link)s"
 msgstr ""
-"Merhaba %(recipient_name)s, %(sender_name)s, Fidus Writer'a bağlanma "
-"davetinizi reddetti. \n"
+"Merhaba %(recipient_name)s, %(sender_name)s, Fidus Writer'a bağlanma davetinizi reddetti. \n"
 "Kişi listenizi burada görebilirsiniz: %(link)s"
 
 #: user/emails.py:62
@@ -584,12 +567,10 @@ msgstr "Fidus Yazar daveti reddedildi"
 #: user/emails.py:95
 #, python-format
 msgid ""
-"Hey %(recipient_name)s, %(sender_name)s has accepted your invite to connect "
-"on Fidus Writer. \n"
+"Hey %(recipient_name)s, %(sender_name)s has accepted your invite to connect on Fidus Writer. \n"
 "See your list of contacts here: %(link)s"
 msgstr ""
-"Merhaba %(recipient_name)s, %(sender_name)s, Fidus Writer'a bağlanma "
-"davetinizi kabul etti. \n"
+"Merhaba %(recipient_name)s, %(sender_name)s, Fidus Writer'a bağlanma davetinizi kabul etti. \n"
 "Kişi listenizi burada görebilirsiniz: %(link)s"
 
 #: user/emails.py:104
@@ -619,7 +600,8 @@ msgstr "Arayüz dili tercihi"
 
 #: user/models.py:75
 msgid "User preferences (e.g., encryption dialog dismissal)"
-msgstr "Kullanıcı tercihleri ​​(ör. şifreleme iletişim kutusunun reddedilmesi)"
+msgstr ""
+"Kullanıcı tercihleri ​​(ör. şifreleme iletişim kutusunun reddedilmesi)"
 
 #: user/models.py:86
 msgid "Can login as another user"
@@ -648,7 +630,8 @@ msgstr ""
 #, python-format
 msgid "To confirm this is correct, go to <a href=\"%(url)s\">%(url)s</a>."
 msgstr ""
-"Bunun doğru olduğunu onaylamak için <a href=\"%(url)s\">%(url)s</a>'ye gidin."
+"Bunun doğru olduğunu onaylamak için <a href=\"%(url)s\">%(url)s</a>'ye "
+"gidin."
 
 #: user/templates/account/email/email_confirmation_message.html:20
 #: user/templates/account/email/password_reset_key_message.html:26
@@ -677,15 +660,15 @@ msgstr ""
 msgid "In case you forgot, your username is %(username)s."
 msgstr "Unuttuysanız kullanıcı adınız %(username)s."
 
-#: user/views.py:78
+#: user/views.py:80
 msgid "Your old password was entered incorrectly. Please enter it again."
 msgstr "Eski şifreniz yanlış girildi. Lütfen tekrar girin."
 
-#: user/views.py:82
+#: user/views.py:84
 msgid "The two password fields didn't match."
 msgstr "İki şifre alanı eşleşmedi."
 
-#: user/views.py:728
+#: user/views.py:733
 msgid "Code is invalid"
 msgstr "Kod geçersiz"
 
@@ -705,15 +688,15 @@ msgstr "Hiçbir dosya yüklenmedi"
 #~ "been submitted to be published. You or another editor need to approve it "
 #~ "before it will be made accessible to the general public."
 #~ msgstr ""
-#~ "yayımlanmak üzere teslim edildi. Genel kullanıma sunulmadan önce sizin "
-#~ "veya başka bir editörün bunu onaylaması gerekir."
+#~ "yayımlanmak üzere teslim edildi. Genel kullanıma sunulmadan önce sizin veya "
+#~ "başka bir editörün bunu onaylaması gerekir."
 
 #~ msgid ""
 #~ "been submitted to be published. You or another editor need to approve it "
 #~ "before it will be made accessible to the general public.</p>"
 #~ msgstr ""
-#~ "yayımlanmak üzere teslim edildi. Genel kullanıma sunulmadan önce sizin "
-#~ "veya başka bir editörün bunu onaylaması gerekir.</p>"
+#~ "yayımlanmak üzere teslim edildi. Genel kullanıma sunulmadan önce sizin veya "
+#~ "başka bir editörün bunu onaylaması gerekir.</p>"
 
 #~ msgid "Access the Document"
 #~ msgstr "Belgeye Erişim"
@@ -723,8 +706,7 @@ msgstr "Hiçbir dosya yüklenmedi"
 #~ "can be published. Please resubmit it once you are done. "
 #~ msgstr ""
 #~ "gözden geçirildi. Yayınlanmadan önce sizin veya başka bir yazarın bazı "
-#~ "şeyleri değiştirmeniz gerekiyor. Lütfen işiniz bittiğinde tekrar "
-#~ "gönderin. "
+#~ "şeyleri değiştirmeniz gerekiyor. Lütfen işiniz bittiğinde tekrar gönderin. "
 
 #~ msgid ""
 #~ "been reviewed. You or another author need to change some things before it "

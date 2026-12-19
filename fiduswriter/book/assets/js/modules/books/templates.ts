@@ -649,6 +649,11 @@ export const bookChapterListTemplate = ({
                         : ""
                 }>
                 <span class="fw-inline">
+                    ${
+                        book.rights === "write"
+                            ? `<span class="book-chapter-grip" style="cursor: grab; margin-right: 6px;" title="${gettext("Drag to reorder")}"><i class="fas fa-grip-vertical"></i></span>`
+                            : ""
+                    }
                     ${doc ? "" : '<i class="fas fa-minus-circle"></i>'}
                     ${doc && doc.e2ee ? `<i class="fas fa-lock e2ee-chapter-icon" title="${gettext("Encrypted document")}"></i>` : ""}
                     ${
@@ -667,6 +672,17 @@ export const bookChapterListTemplate = ({
                                 ? doc.title
                                 : gettext("Untitled")
                             : gettext("No access")
+                    }
+                    ${
+                        doc
+                            ? `<a class="open-chapter-document fw-link-text" href="/document/${
+                                  chapter.text
+                              }" data-id="${
+                                  chapter.text
+                              }" title="${gettext("Open source document")}">
+                                <i class="fas fa-external-link-alt"></i>
+                            </a>`
+                            : ""
                     }
                 </span>
             </td>
@@ -736,5 +752,9 @@ export const deleteFolderCell = ({
          '<i class="fa fa-trash-alt"></i>
  </span>`
 
-export const dateCell = ({date}: {date: number}) =>
-    `<span class="fw-date">${localizeDate(date * 1000, "sortable-date")}</span>`
+// Design 5 (board 31): date and time. The sortable data keeps the column
+// sortable by timestamp, like the documents overview.
+export const dateCell = ({date}: {date: number}) => ({
+    data: localizeDate(date * 1000, "sortable-date"),
+    text: localizeDate(date * 1000, "minutes")
+})

@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Fidus Writer backend\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-25 16:22+0000\n"
+"POT-Creation-Date: 2026-12-19 07:07+0000\n"
 "PO-Revision-Date: 2025-05-03 10:00+0900\n"
 "Last-Translator: Johannes Wilm <johannes@fiduswriter.org>\n"
 "Language-Team: <johannes@fiduswriter.org>\n"
@@ -169,16 +169,16 @@ msgstr "申し訳ありませんが、このページは見つかりませんで
 msgid "The all in one solution for collaborative academic writing."
 msgstr "共同で学術論文を執筆するためのオールインワン ソリューション。"
 
-#: base/templates/app.html:98
+#: base/templates/app.html:100
 msgid "JavaScript disabled"
 msgstr "JavaScriptが無効です"
 
-#: base/templates/app.html:99
+#: base/templates/app.html:101
 msgid "Fidus Writer requires you to enable JavaScript."
 msgstr "Fidus Writer では JavaScript を有効にする必要があります。"
 
 #: book/emails.py:18 document/emails.py:18 document/emails.py:236
-#: document/views.py:1346
+#: document/views.py:1381
 msgid "Untitled"
 msgstr "無題"
 
@@ -473,13 +473,13 @@ msgstr ""
 msgid "Update all documents (DANGER!)"
 msgstr "すべての文書を更新します (危険!)"
 
-#: document/views.py:1334
+#: document/views.py:1369
 msgid ""
 "This document is end-to-end encrypted. Open it in Fidus Writer to read the "
 "comment."
 msgstr "この文書はエンドツーエンドで暗号化されています。 Fidus Writer で開いてコメントを読んでください。"
 
-#: document/views.py:2281 user_template_manager/views.py:110
+#: document/views.py:2316 user_template_manager/views.py:112
 msgid "Missing template title."
 msgstr "テンプレートのタイトルがありません。"
 
@@ -642,15 +642,15 @@ msgstr "パスワードのリセットを要求していない場合は、無視
 msgid "In case you forgot, your username is %(username)s."
 msgstr "忘れた場合に備えて、あなたのユーザー名は %(username)s です。"
 
-#: user/views.py:78
+#: user/views.py:80
 msgid "Your old password was entered incorrectly. Please enter it again."
 msgstr "古いパスワードが間違って入力されました。もう一度入力してください。"
 
-#: user/views.py:82
+#: user/views.py:84
 msgid "The two password fields didn't match."
 msgstr "2 つのパスワード フィールドが一致しませんでした。"
 
-#: user/views.py:728
+#: user/views.py:733
 msgid "Code is invalid"
 msgstr "コードが無効です"
 

@@ -99,6 +99,11 @@ if "django_otp" in settings.INSTALLED_APPS:
             name="two_factor_disable",
         ),
         re_path(
+            "^two-factor/recovery-codes/$",
+            views.two_factor_recovery_codes,
+            name="two_factor_recovery_codes",
+        ),
+        re_path(
             "^two-factor/status/$",
             views.two_factor_status,
             name="two_factor_status",

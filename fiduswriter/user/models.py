@@ -241,3 +241,26 @@ class UserInvite(models.Model):
 
     def __str__(self):
         return f"{self.to or self.username} by {self.by}"
+
+
+class RecoveryCode(models.Model):
+    """A single-use backup code for two-factor authentication.
+
+    Generated when a TOTP device is confirmed; the plaintext is shown to the
+    user once and only the hash is stored. A code is consumed on use.
+    """
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="recovery_codes"
+    )
+    code_hash = models.CharField(max_length=128)
+    used = models.BooleanField(default=False)
+    created = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        indexes = [
+            models.Index(fields=["user", "used"], name="user_recove_user_id_a205ef_idx"),
+        ]
+
+    def __str__(self):
+        return f"Recovery code for {self.user}"

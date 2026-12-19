@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Fidus Writer backend\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-25 16:22+0000\n"
+"POT-Creation-Date: 2026-12-19 07:07+0000\n"
 "PO-Revision-Date: 2025-05-03 10:00+0200\n"
 "Last-Translator: Johannes Wilm <johannes@fiduswriter.org>\n"
 "Language-Team: <johannes@fiduswriter.org>\n"
@@ -173,16 +173,16 @@ msgstr "Vi beklager, men denne siden ble ikke funnet."
 msgid "The all in one solution for collaborative academic writing."
 msgstr "Alt-i-ett-løsningen for samarbeidende akademisk skriving."
 
-#: base/templates/app.html:98
+#: base/templates/app.html:100
 msgid "JavaScript disabled"
 msgstr "JavaScript er deaktivert"
 
-#: base/templates/app.html:99
+#: base/templates/app.html:101
 msgid "Fidus Writer requires you to enable JavaScript."
 msgstr "Fidus Writer krever at du aktiverer JavaScript."
 
 #: book/emails.py:18 document/emails.py:18 document/emails.py:236
-#: document/views.py:1346
+#: document/views.py:1381
 msgid "Untitled"
 msgstr "Uten tittel"
 
@@ -190,20 +190,18 @@ msgstr "Uten tittel"
 #, python-format
 msgid ""
 "Hey %(collaborator_name)s,\n"
-"%(owner)s has changed your access rights to %(rights)s on the book "
-"'%(book_title)s'. \n"
+"%(owner)s has changed your access rights to %(rights)s on the book '%(book_title)s'. \n"
 "See books: %(link)s"
 msgstr ""
 "Hei %(collaborator_name)s,\n"
-"%(owner)s har endret tilgangsrettighetene dine til %(rights)s på boken "
-"'%(book_title)s'. \n"
+"%(owner)s har endret tilgangsrettighetene dine til %(rights)s på boken '%(book_title)s'. \n"
 "Se bøker: %(link)s"
 
 #: book/emails.py:32
 #, python-format
 msgid ""
-"<p>Hey %(collaborator_name)s,<br>%(owner)s has changed your access rights to "
-"%(rights)s on the book '%(book_title)s'.</p>"
+"<p>Hey %(collaborator_name)s,<br>%(owner)s has changed your access rights to"
+" %(rights)s on the book '%(book_title)s'.</p>"
 msgstr ""
 "<p>Hei, %(collaborator_name)s,<br>%(owner)s har endret tilgangsrettighetene "
 "dine til %(rights)s på boken '%(book_title)s'.</p>"
@@ -212,13 +210,11 @@ msgstr ""
 #, python-format
 msgid ""
 "Hey %(collaborator_name)s,\n"
-"%(owner)s has shared the book '%(book_title)s' with you and given you "
-"%(rights)s access rights. \n"
+"%(owner)s has shared the book '%(book_title)s' with you and given you %(rights)s access rights. \n"
 "Open book: %(link)s"
 msgstr ""
 "Hei %(collaborator_name)s,\n"
-"%(owner)s har delt boken '%(book_title)s' med deg og gitt deg %(rights)s "
-"tilgangsrettigheter. \n"
+"%(owner)s har delt boken '%(book_title)s' med deg og gitt deg %(rights)s tilgangsrettigheter. \n"
 "Åpen bok: %(link)s"
 
 #: book/emails.py:55
@@ -283,20 +279,18 @@ msgstr "Dupliser valgte dokumentmaler"
 #, python-format
 msgid ""
 "Hey %(collaborator_name)s,\n"
-"%(owner)s has changed your access rights to %(rights)s on the document "
-"'%(document_title)s'. \n"
+"%(owner)s has changed your access rights to %(rights)s on the document '%(document_title)s'. \n"
 "Open the document: %(link)s"
 msgstr ""
 "Hei %(collaborator_name)s,\n"
-"%(owner)s har endret tilgangsrettighetene dine til %(rights)s på dokumentet "
-"'%(document_title)s'. \n"
+"%(owner)s har endret tilgangsrettighetene dine til %(rights)s på dokumentet '%(document_title)s'. \n"
 "Åpne dokumentet: %(link)s"
 
 #: document/emails.py:32
 #, python-format
 msgid ""
-"<p>Hey %(collaborator_name)s,<br>%(owner)s has changed your access rights to "
-"%(rights)s on the document '%(document_title)s'.</p>"
+"<p>Hey %(collaborator_name)s,<br>%(owner)s has changed your access rights to"
+" %(rights)s on the document '%(document_title)s'.</p>"
 msgstr ""
 "<p>Hei %(collaborator_name)s,<br>%(owner)s har endret tilgangsrettighetene "
 "dine til %(rights)s på dokumentet '%(document_title)s'.</p>"
@@ -305,13 +299,11 @@ msgstr ""
 #, python-format
 msgid ""
 "Hey %(collaborator_name)s,\n"
-"%(owner)s has shared the document '%(document_title)s' with you and given "
-"you %(rights)s access rights. \n"
+"%(owner)s has shared the document '%(document_title)s' with you and given you %(rights)s access rights. \n"
 "Open document: %(link)s"
 msgstr ""
 "Hei %(collaborator_name)s,\n"
-"%(owner)s har delt dokumentet '%(document_title)s' med deg og gitt deg "
-"%(rights)s tilgangsrettigheter. \n"
+"%(owner)s har delt dokumentet '%(document_title)s' med deg og gitt deg %(rights)s tilgangsrettigheter. \n"
 "Åpne dokument: %(link)s"
 
 #: document/emails.py:55
@@ -344,8 +336,7 @@ msgstr "Dokument delt: %(document_title)s"
 #, python-format
 msgid ""
 "Hey %(collaborator_name)s,\n"
-"%(commentator)s has mentioned you in a comment in the document "
-"'%(document)s':\n"
+"%(commentator)s has mentioned you in a comment in the document '%(document)s':\n"
 "\n"
 "%(comment_text)s\n"
 "\n"
@@ -361,11 +352,11 @@ msgstr ""
 #: document/emails.py:136
 #, python-format
 msgid ""
-"Hey %(collaborator_name)s,<br>%(commentator)s has mentioned you in a comment "
-"in the document '%(document_title)s'."
+"Hey %(collaborator_name)s,<br>%(commentator)s has mentioned you in a comment"
+" in the document '%(document_title)s'."
 msgstr ""
-"Hei %(collaborator_name)s,<br>%(commentator)s har nevnt deg i en kommentar i "
-"dokumentet '%(document_title)s'."
+"Hei %(collaborator_name)s,<br>%(commentator)s har nevnt deg i en kommentar i"
+" dokumentet '%(document_title)s'."
 
 #: document/emails.py:143
 #, python-format
@@ -376,8 +367,7 @@ msgstr "Kommentar til : %(document_title)s"
 #, python-format
 msgid ""
 "Hey %(collaborator_name)s,\n"
-"%(commentator)s has assigned you to a comment in the document "
-"'%(document)s':\n"
+"%(commentator)s has assigned you to a comment in the document '%(document)s':\n"
 "\n"
 "%(comment_text)s\n"
 "\n"
@@ -396,8 +386,8 @@ msgid ""
 "Hey %(collaborator_name)s,<br>%(commentator)s has assigned you to a comment "
 "in the document '%(document_title)s'."
 msgstr ""
-"Hei %(collaborator_name)s,<br>%(commentator)s har tildelt deg en kommentar i "
-"dokumentet '%(document_title)s'."
+"Hei %(collaborator_name)s,<br>%(commentator)s har tildelt deg en kommentar i"
+" dokumentet '%(document_title)s'."
 
 #: document/emails.py:166
 #, python-format
@@ -423,20 +413,18 @@ msgstr "Kommentar"
 #, python-format
 msgid ""
 "Hey %(owner_name)s,\n"
-"%(requester_name)s has requested %(rights)s access to the document "
-"'%(document_title)s'. \n"
+"%(requester_name)s has requested %(rights)s access to the document '%(document_title)s'. \n"
 "Open the document to grant access: %(link)s"
 msgstr ""
 "Hei %(owner_name)s,\n"
-"%(requester_name)s har bedt om %(rights)s tilgang til dokumentet "
-"'%(document_title)s'. \n"
+"%(requester_name)s har bedt om %(rights)s tilgang til dokumentet '%(document_title)s'. \n"
 "Åpne dokumentet for å gi tilgang: %(link)s"
 
 #: document/emails.py:251
 #, python-format
 msgid ""
-"<p>Hey %(owner_name)s,<br>%(requester_name)s has requested %(rights)s access "
-"to the document '%(document_title)s'.</p>"
+"<p>Hey %(owner_name)s,<br>%(requester_name)s has requested %(rights)s access"
+" to the document '%(document_title)s'.</p>"
 msgstr ""
 "<p>Hei %(owner_name)s,<br>%(requester_name)s har bedt om %(rights)s tilgang "
 "til dokumentet '%(document_title)s'.</p>"
@@ -475,24 +463,21 @@ msgstr "Vedlikehold"
 #: document/templates/admin/document/maintenance.html:25
 msgid ""
 "\n"
-"            Before and after upgrading Fidus Writer, you should update all "
-"the documents\n"
-"            of all users to the newest document version. Only do this if you "
-"know that\n"
+"            Before and after upgrading Fidus Writer, you should update all the documents\n"
+"            of all users to the newest document version. Only do this if you know that\n"
 "            no user is currently editing any document!\n"
 "            "
 msgstr ""
 "\n"
 "Før og etter oppgradering av Fidus Writer bør du oppdatere alle dokumentene\n"
-"            av alle brukere til den nyeste dokumentversjonen. Gjør dette "
-"bare hvis du vet det\n"
+"            av alle brukere til den nyeste dokumentversjonen. Gjør dette bare hvis du vet det\n"
 "            ingen bruker redigerer noe dokument for øyeblikket!"
 
 #: document/templates/admin/document/maintenance.html:33
 msgid "Update all documents (DANGER!)"
 msgstr "Oppdater alle dokumenter (FARE!)"
 
-#: document/views.py:1334
+#: document/views.py:1369
 msgid ""
 "This document is end-to-end encrypted. Open it in Fidus Writer to read the "
 "comment."
@@ -500,7 +485,7 @@ msgstr ""
 "Dette dokumentet er ende-til-ende-kryptert. Åpne den i Fidus Writer for å "
 "lese kommentaren."
 
-#: document/views.py:2281 user_template_manager/views.py:110
+#: document/views.py:2316 user_template_manager/views.py:112
 msgid "Missing template title."
 msgstr "Mangler maltittel."
 
@@ -528,8 +513,8 @@ msgstr ""
 #: user/emails.py:19
 #, python-format
 msgid ""
-"<p>Hey %(email)s,<br> %(sender)s has invited you to connect on Fidus Writer."
-"</p>"
+"<p>Hey %(email)s,<br> %(sender)s has invited you to connect on Fidus "
+"Writer.</p>"
 msgstr ""
 "<p>Hei %(email)s,<br> %(sender)s har invitert deg til å koble til på Fidus "
 "Writer.</p>"
@@ -549,12 +534,10 @@ msgstr "Fidus Writer kontaktinvitasjon"
 #: user/emails.py:53
 #, python-format
 msgid ""
-"Hey %(recipient_name)s, %(sender_name)s has declined your invite to connect "
-"on Fidus Writer. \n"
+"Hey %(recipient_name)s, %(sender_name)s has declined your invite to connect on Fidus Writer. \n"
 "See your list of contacts here: %(link)s"
 msgstr ""
-"Hei %(recipient_name)s, %(sender_name)s har avslått invitasjonen din til å "
-"koble til på Fidus Writer. \n"
+"Hei %(recipient_name)s, %(sender_name)s har avslått invitasjonen din til å koble til på Fidus Writer. \n"
 "Se listen over kontakter her: %(link)s"
 
 #: user/emails.py:62
@@ -581,12 +564,10 @@ msgstr "Fidus Writer-invitasjon ble avslått"
 #: user/emails.py:95
 #, python-format
 msgid ""
-"Hey %(recipient_name)s, %(sender_name)s has accepted your invite to connect "
-"on Fidus Writer. \n"
+"Hey %(recipient_name)s, %(sender_name)s has accepted your invite to connect on Fidus Writer. \n"
 "See your list of contacts here: %(link)s"
 msgstr ""
-"Hei %(recipient_name)s, %(sender_name)s har godtatt invitasjonen din til å "
-"koble til på Fidus Writer. \n"
+"Hei %(recipient_name)s, %(sender_name)s har godtatt invitasjonen din til å koble til på Fidus Writer. \n"
 "Se listen over kontakter her: %(link)s"
 
 #: user/emails.py:104
@@ -638,8 +619,8 @@ msgid ""
 "You are receiving this e-mail because user %(user_display)s has given yours "
 "as an e-mail address to connect their account."
 msgstr ""
-"Du mottar denne e-posten fordi brukeren %(user_display)s har gitt din som en "
-"e-postadresse for å koble til kontoen sin."
+"Du mottar denne e-posten fordi brukeren %(user_display)s har gitt din som en"
+" e-postadresse for å koble til kontoen sin."
 
 #: user/templates/account/email/email_confirmation_message.html:16
 #, python-format
@@ -666,24 +647,25 @@ msgid ""
 "It can be safely ignored if you did not request a password reset. Click the "
 "link below to reset your password."
 msgstr ""
-"Det kan trygt ignoreres hvis du ikke ba om tilbakestilling av passord. Klikk "
-"på lenken nedenfor for å tilbakestille passordet ditt."
+"Det kan trygt ignoreres hvis du ikke ba om tilbakestilling av passord. Klikk"
+" på lenken nedenfor for å tilbakestille passordet ditt."
 
 #: user/templates/account/email/password_reset_key_message.html:21
 #, python-format
 msgid "In case you forgot, your username is %(username)s."
 msgstr "Hvis du har glemt det, er brukernavnet ditt %(username)s."
 
-#: user/views.py:78
+#: user/views.py:80
 msgid "Your old password was entered incorrectly. Please enter it again."
 msgstr ""
-"Det gamle passordet ditt ble skrevet inn feil. Vennligst skriv den inn igjen."
+"Det gamle passordet ditt ble skrevet inn feil. Vennligst skriv den inn "
+"igjen."
 
-#: user/views.py:82
+#: user/views.py:84
 msgid "The two password fields didn't match."
 msgstr "De to passordfeltene stemte ikke."
 
-#: user/views.py:728
+#: user/views.py:733
 msgid "Code is invalid"
 msgstr "Koden er ugyldig"
 
@@ -703,15 +685,15 @@ msgstr "Ingen fil lastet opp"
 #~ "been submitted to be published. You or another editor need to approve it "
 #~ "before it will be made accessible to the general public."
 #~ msgstr ""
-#~ "blitt sendt til publisering. Du eller en annen redaktør må godkjenne den "
-#~ "før den gjøres tilgjengelig for allmennheten."
+#~ "blitt sendt til publisering. Du eller en annen redaktør må godkjenne den før"
+#~ " den gjøres tilgjengelig for allmennheten."
 
 #~ msgid ""
 #~ "been submitted to be published. You or another editor need to approve it "
 #~ "before it will be made accessible to the general public.</p>"
 #~ msgstr ""
-#~ "blitt sendt til publisering. Du eller en annen redaktør må godkjenne den "
-#~ "før den blir tilgjengelig for allmennheten.</p>"
+#~ "blitt sendt til publisering. Du eller en annen redaktør må godkjenne den før"
+#~ " den blir tilgjengelig for allmennheten.</p>"
 
 #~ msgid "Access the Document"
 #~ msgstr "Få tilgang til dokumentet"
@@ -799,8 +781,8 @@ msgstr "Ingen fil lastet opp"
 #~ "Please enter your new password twice so we can verify you typed it in "
 #~ "correctly."
 #~ msgstr ""
-#~ "Skriv inn det nye passordet ditt to ganger slik at vi kan bekrefte at du "
-#~ "har skrevet det riktig."
+#~ "Skriv inn det nye passordet ditt to ganger slik at vi kan bekrefte at du har"
+#~ " skrevet det riktig."
 
 #~ msgid "New password:"
 #~ msgstr "Nytt passord:"

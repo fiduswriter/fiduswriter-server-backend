@@ -1,5 +1,7 @@
 from base.json_util import json
 import base64
+import hashlib
+import secrets
 from importlib import import_module
 
 from django.http import JsonResponse, HttpRequest
@@ -33,7 +35,7 @@ from base.views import apply_language_cookie
 from .forms import UserForm, FidusLoginForm
 from document.models import AccessRight
 from document.models import DocumentEncryptionKey
-from .models import UserInvite, UserEncryptionKey
+from .models import UserInvite, UserEncryptionKey, RecoveryCode
 from .helpers import Avatars
 from . import emails
 
@@ -718,8 +720,11 @@ class FidusLoginView(JsonFormMixin, LoginView):
                     if verified_device:
                         twofactor = self.request.JSON.get("twofactor")
                         if twofactor:
-                            if verified_device.verify_token(twofactor):
-                                # User has verified their device, continue normally
+                            if verified_device.verify_token(
+                                twofactor
+                            ) or _consume_recovery_code(user, twofactor):
+                                # User has verified their device (or used a
+                                # recovery code), continue normally
                                 form_response = super().form_valid(form)
                                 location = form_response["Location"]
                             else:
@@ -769,6 +774,40 @@ class FidusLoginView(JsonFormMixin, LoginView):
 @login_required
 @ajax_required
 @require_POST
+def _hash_recovery_code(code):
+    return hashlib.sha256(code.encode("utf-8")).hexdigest()
+
+
+def _generate_recovery_codes(user, count=10):
+    """Replace the user's recovery codes with a fresh set.
+
+    Returns the plaintext codes (shown to the user once); only their hashes
+    are stored.
+    """
+    RecoveryCode.objects.filter(user=user).delete()
+    codes = []
+    for _ in range(count):
+        code = f"{secrets.token_hex(4)}-{secrets.token_hex(4)}"
+        codes.append(code)
+        RecoveryCode.objects.create(
+            user=user, code_hash=_hash_recovery_code(code)
+        )
+    return codes
+
+
+def _consume_recovery_code(user, code):
+    """Mark a recovery code as used if it matches. Returns True on success."""
+    code_hash = _hash_recovery_code(code.strip())
+    recovery = RecoveryCode.objects.filter(
+        user=user, code_hash=code_hash, used=False
+    ).first()
+    if recovery:
+        recovery.used = True
+        recovery.save()
+        return True
+    return False
+
+
 def two_factor_setup(request):
     """
     Setup a new TOTP device for the user.
@@ -858,10 +897,14 @@ def two_factor_verify(request):
             id=device.id  # Don't delete the one we just confirmed
         ).delete()
 
+        # Generate one-time backup codes for this account.
+        recovery_codes = _generate_recovery_codes(request.user)
+
         return JsonResponse(
             {
                 "status": "success",
                 "message": "Two-factor authentication has been enabled successfully.",
+                "recovery_codes": recovery_codes,
             }
         )
     else:
@@ -872,6 +915,30 @@ def two_factor_verify(request):
             },
             status=400,
         )
+
+
+@login_required
+@ajax_required
+@require_POST
+def two_factor_recovery_codes(request):
+    """
+    Regenerate the user's two-factor backup codes.
+
+    Requires the account password. Returns the new plaintext codes (shown
+    to the user once); the previous set is discarded.
+    """
+    password = request.JSON.get("password", "")
+    if not password or not request.user.check_password(password):
+        return JsonResponse(
+            {"status": "error", "message": "Invalid password."}, status=400
+        )
+    recovery_codes = _generate_recovery_codes(request.user)
+    return JsonResponse(
+        {
+            "status": "success",
+            "recovery_codes": recovery_codes,
+        }
+    )
 
 
 @login_required
@@ -934,8 +1001,9 @@ def two_factor_disable(request):
             status=403,
         )
 
-    # Delete all TOTP devices for this user
+    # Delete all TOTP devices and recovery codes for this user
     TOTPDevice.objects.filter(user=request.user).delete()
+    RecoveryCode.objects.filter(user=request.user).delete()
 
     # Expire all sessions of this user except the current one
     current_session_key = (

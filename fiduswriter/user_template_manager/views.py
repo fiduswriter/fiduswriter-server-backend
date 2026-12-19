@@ -1,3 +1,4 @@
+import time
 from copy import deepcopy
 
 from django.http import JsonResponse
@@ -60,14 +61,15 @@ def list(request):
     doc_templates = DocumentTemplate.objects.filter(
         Q(user=request.user) | Q(user=None)
     )
-    date_format = "%Y-%m-%d"
+    # Epoch seconds so the frontend can render date and time (design 5,
+    # board 60) and sort by the timestamp.
     response["document_templates"] = [
         {
             "id": obj.id,
             "title": obj.title,
             "is_owner": (obj.user is not None),
-            "added": obj.added.strftime(date_format),
-            "updated": obj.updated.strftime(date_format),
+            "added": time.mktime(obj.added.utctimetuple()),
+            "updated": time.mktime(obj.updated.utctimetuple()),
         }
         for obj in doc_templates
     ]
@@ -129,9 +131,8 @@ def create(request):
     )
     response["id"] = template.id
     response["title"] = template.title
-    date_format = "%Y-%m-%d"
-    response["added"] = template.added.strftime(date_format)
-    response["updated"] = template.updated.strftime(date_format)
+    response["added"] = time.mktime(template.added.utctimetuple())
+    response["updated"] = time.mktime(template.updated.utctimetuple())
     files = request.FILES.getlist("files[]")
     for style in document_styles:
         doc_style = DocumentStyle.objects.create(

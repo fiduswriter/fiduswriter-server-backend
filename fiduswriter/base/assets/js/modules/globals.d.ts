@@ -59,3 +59,40 @@ function staticUrl(path: string): string
 declare module "*/index.js" {
     export const plugins: import("@fiduswriter/frontend/app").PluginList
 }
+
+/**
+ * sortablejs does not ship its own types; the book app's chapter
+ * reordering uses it.
+ */
+declare module "sortablejs" {
+    export interface SortableEvent extends Event {
+        item: HTMLElement
+        to: HTMLElement
+        from: HTMLElement
+        oldIndex: number | undefined
+        newIndex: number | undefined
+    }
+
+    export interface SortableOptions {
+        group?:
+            string | {name?: string; pull?: boolean | "clone"; put?: boolean}
+        sort?: boolean
+        handle?: string
+        animation?: number
+        onAdd?: (event: SortableEvent) => void
+        onUpdate?: (event: SortableEvent) => void
+        onRemove?: (event: SortableEvent) => void
+        onStart?: (event: SortableEvent) => void
+        onEnd?: (event: SortableEvent) => void
+        [key: string]: unknown
+    }
+
+    export default class Sortable {
+        constructor(element: HTMLElement | null, options?: SortableOptions)
+        static create(
+            element: HTMLElement | null,
+            options?: SortableOptions
+        ): Sortable
+        destroy(): void
+    }
+}

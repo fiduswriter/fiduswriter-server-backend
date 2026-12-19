@@ -2327,9 +2327,8 @@ def create_template_admin(request):
     )
     response["id"] = template.id
     response["title"] = template.title
-    date_format = "%Y-%m-%d"
-    response["added"] = template.added.strftime(date_format)
-    response["updated"] = template.updated.strftime(date_format)
+    response["added"] = time.mktime(template.added.utctimetuple())
+    response["updated"] = time.mktime(template.updated.utctimetuple())
     files = request.FILES.getlist("files[]")
     for style in document_styles:
         doc_style = DocumentStyle.objects.create(

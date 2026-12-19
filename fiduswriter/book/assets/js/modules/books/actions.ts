@@ -23,6 +23,7 @@ import {
     postJson
 } from "fwtoolkit"
 import type {DialogButtonSpec} from "fwtoolkit"
+import sortable from "sortablejs"
 import {createBookImporterBackend} from "./adapters/book-importer-backend"
 import {
     generateE2EEOptions,
@@ -700,6 +701,40 @@ export class BookActions {
                         })
                 })
             })
+
+        // Design 5 (boards 34/35): chapters are reordered by dragging their
+        // grip. The tbody persists across re-renders, so one instance is
+        // enough; onEnd renumbers the chapters to match the new order.
+        const chapterListEl =
+            dialog.dialogEl.querySelector<HTMLElement>("#book-chapter-list")
+        if (chapterListEl && book.rights === "write") {
+            new sortable(chapterListEl, {
+                handle: ".book-chapter-grip",
+                animation: 150,
+                onEnd: () => {
+                    const order = Array.from(
+                        chapterListEl.querySelectorAll("tr")
+                    ).map(tr =>
+                        Number.parseInt(
+                            (tr.querySelector("td") as HTMLElement).dataset
+                                .id as string
+                        )
+                    )
+                    order.forEach((chapterId, index) => {
+                        const chapter = book.chapters.find(
+                            ch => ch.text === chapterId
+                        )
+                        if (chapter) {
+                            chapter.number = index + 1
+                        }
+                    })
+                    chapterListEl.innerHTML = bookChapterListTemplate({
+                        book,
+                        documentList: this.bookOverview.documentList
+                    })
+                }
+            })
+        }
 
         dialog.dialogEl.addEventListener("click", event => {
             const el: {target?: HTMLElement} = {}

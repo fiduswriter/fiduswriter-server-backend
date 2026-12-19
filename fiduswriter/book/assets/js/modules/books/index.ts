@@ -427,8 +427,8 @@ export class BookOverview {
                     <i class="fas fa-folder"></i>
                     <span>${escapeText(subdir)}</span>
                 </a>`,
-                `<span class="fw-date">${dateCell({date: book.added})}</span>`,
-                `<span class="fw-date">${dateCell({date: book.updated})}</span>`,
+                dateCell({date: book.added}),
+                dateCell({date: book.updated}),
                 "",
                 "",
                 ownedIds.length ? deleteFolderCell({subdir, ids: ownedIds}) : ""
@@ -455,8 +455,8 @@ export class BookOverview {
                     ${shortFileTitle(book.title, book.path)}
                 </span>
             </span>`,
-            `<span class="fw-date">${dateCell({date: book.added})}</span>`,
-            `<span class="fw-date">${dateCell({date: book.updated})}</span>`,
+            dateCell({date: book.added}),
+            dateCell({date: book.updated}),
             `<span>${avatarTemplate({
                 user: {
                     name: book.owner.name,
