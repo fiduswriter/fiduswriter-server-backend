@@ -217,3 +217,12 @@ table {
 .underline {
     text-decoration: underline;
 }
+
+/* Design 5: link text and link-style icons on the overview use brand green. */
+.fw-link-text {
+    color: var(--fw-brand);
+}
+
+.fw-link-text:hover {
+    color: var(--fw-brand-hover);
+}

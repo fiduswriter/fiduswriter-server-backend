@@ -87,7 +87,11 @@ module.exports = {
                 test: /\.js$/,
                 use: ["source-map-loader"],
                 enforce: "pre",
-                exclude: [/citeproc-plus/]
+                // @mathjax/mathjax-newcm-font ships prebuilt files whose
+                // source maps reference sources that are not included in the
+                // package (e.g. ts/*.ts), which makes source-map-loader warn
+                // for every file.
+                exclude: [/@mathjax[\\/]mathjax-newcm-font/]
             },
             {
                 test: /\.(gz)$/,
