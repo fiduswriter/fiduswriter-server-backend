@@ -2,7 +2,7 @@ import {postJson} from "fwtoolkit"
 import {initSettings} from "fwtoolkit/settings"
 import {DocumentEditorAdmin} from "./modules/document_admin/document_admin.ts"
 
-import {djangoApiConnectors} from "../../base/assets/js/modules/api_adapters/index.ts"
+import {djangoApiConnectors} from "./modules/api_adapters/index.ts"
 
 window.settings.gettext = window.gettext
 window.settings.staticUrl = window.staticUrl
