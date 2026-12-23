@@ -52,7 +52,7 @@
         }
     },
     dependencies: {
-        "@fiduswriter/frontend": "^0.1.108",
+        "@fiduswriter/frontend": "^0.1.109",
         "fwtoolkit": "^1.1.10",
         // Remaining dependencies are listed here to ensure they are hoisted to
         // to the top as static files need to be copied from them (see above)
