@@ -220,9 +220,9 @@ table {
 
 /* Design 5: link text and link-style icons on the overview use brand green. */
 .fw-link-text {
-    color: var(--fw-brand);
+    color: var(--fw-brand-text, #256f2f);
 }
 
 .fw-link-text:hover {
-    color: var(--fw-brand-hover);
+    color: var(--fw-brand-text-hover, #1b5e20);
 }
