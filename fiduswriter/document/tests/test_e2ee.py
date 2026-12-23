@@ -838,10 +838,8 @@ class E2EEAccessRightsTest(SeleniumHelper, ChannelsLiveServerTestCase):
             EC.presence_of_element_located((By.ID, "access-rights-dialog"))
         )
 
-        # Switch to "Share link" tab
-        self.driver.find_element(
-            By.CSS_SELECTOR, ".fw-tabs-nav .fw-tab-link:nth-child(2)"
-        ).click()
+        # Switch to the "Share link" mode
+        self.driver.find_element(By.ID, "ar-mode-sharelink").click()
         time.sleep(0.5)
 
         # Click "Create new share link"
@@ -1865,28 +1863,29 @@ class E2EEPersonalPassphraseTest(SeleniumHelper, ChannelsLiveServerTestCase):
             EC.presence_of_element_located((By.ID, "access-rights-dialog"))
         )
 
-        # Click on C in contacts list
+        # Click on C in contacts list (checking the row shares with C)
         WebDriverWait(self.driver, self.wait_time).until(
-            EC.presence_of_element_located(
-                (By.CSS_SELECTOR, f".fw-checkable-td[data-id='{user_c.id}']")
+            EC.element_to_be_clickable(
+                (
+                    By.CSS_SELECTOR,
+                    f"#share-contact .fw-ar-row[data-id='{user_c.id}'] .fw-ar-name-label",
+                )
             )
         ).click()
 
         # Click on D in contacts list
         WebDriverWait(self.driver, self.wait_time).until(
-            EC.presence_of_element_located(
-                (By.CSS_SELECTOR, f".fw-checkable-td[data-id='{user_d.id}']")
+            EC.element_to_be_clickable(
+                (
+                    By.CSS_SELECTOR,
+                    f"#share-contact .fw-ar-row[data-id='{user_d.id}'] .fw-ar-name-label",
+                )
             )
         ).click()
 
-        # Click Add button to add selected contacts to collaborators
-        self.driver.find_element(By.ID, "add-share-contact").click()
-        time.sleep(0.5)
-
         # Click Submit
         self.driver.find_element(
-            By.CSS_SELECTOR,
-            "#access-rights-dialog ~ .fw-dialog-buttonpane .fw-dark",
+            By.CSS_SELECTOR, "#access-rights-submit"
         ).click()
 
         # Wait for "Share Document Password" dialog to appear (for D)
@@ -1942,10 +1941,8 @@ class E2EEPersonalPassphraseTest(SeleniumHelper, ChannelsLiveServerTestCase):
             EC.presence_of_element_located((By.ID, "access-rights-dialog"))
         )
 
-        # Switch to Share link tab
-        self.driver.find_element(
-            By.CSS_SELECTOR, ".fw-tabs-nav .fw-tab-link:nth-child(2)"
-        ).click()
+        # Switch to the "Share link" mode
+        self.driver.find_element(By.ID, "ar-mode-sharelink").click()
         time.sleep(0.5)
 
         # Click Create new share link
@@ -1994,8 +1991,7 @@ class E2EEPersonalPassphraseTest(SeleniumHelper, ChannelsLiveServerTestCase):
 
         # Close share dialog
         self.driver.find_element(
-            By.CSS_SELECTOR,
-            "#access-rights-dialog ~ .fw-dialog-buttonpane .fw-light",
+            By.CSS_SELECTOR, ".fw-dialog-titlebar-close"
         ).click()
         time.sleep(0.5)
 

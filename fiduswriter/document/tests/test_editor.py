@@ -663,6 +663,11 @@ class EditorTest(SeleniumHelper, ChannelsLiveServerTestCase):
         ActionChains(self.driver).send_keys(Keys.TAB).send_keys(
             Keys.RETURN
         ).perform()
+        WebDriverWait(self.driver, self.wait_time).until(
+            lambda driver: not driver.find_elements(
+                By.ID, "new-contact-user-string"
+            )
+        )
         self.driver.find_element(
             By.CSS_SELECTOR, ".fw-dialog .fw-add-button"
         ).click()
@@ -673,6 +678,11 @@ class EditorTest(SeleniumHelper, ChannelsLiveServerTestCase):
         ActionChains(self.driver).send_keys(Keys.TAB).send_keys(
             Keys.RETURN
         ).perform()
+        WebDriverWait(self.driver, self.wait_time).until(
+            lambda driver: not driver.find_elements(
+                By.ID, "new-contact-user-string"
+            )
+        )
         self.driver.find_element(
             By.CSS_SELECTOR, ".fw-dialog .fw-add-button"
         ).click()
@@ -687,24 +697,24 @@ class EditorTest(SeleniumHelper, ChannelsLiveServerTestCase):
             EC.element_to_be_clickable(
                 (
                     By.CSS_SELECTOR,
-                    ".fw-collaborator-tr .fa-solid.fa-caret-down",
+                    ".fw-collaborator-tr .fw-ar-right-btn",
                 )
             )
         ).click()
         self.driver.find_element(
             By.XPATH, '//*[normalize-space()="Write"]'
         ).click()
-        self.driver.find_element(By.CSS_SELECTOR, "#my-contacts").click()
+        self.driver.find_element(By.CSS_SELECTOR, ".fw-dialog-title").click()
         self.driver.find_element(
-            By.CSS_SELECTOR, "tr:nth-child(3) .fa-solid.fa-caret-down"
+            By.CSS_SELECTOR, ".fw-ar-row:nth-child(3) .fw-ar-right-btn"
         ).click()
         self.driver.find_element(
             By.XPATH, '//*[normalize-space()="Write"]'
         ).click()
-        self.driver.find_element(By.CSS_SELECTOR, "#my-contacts").click()
+        self.driver.find_element(By.CSS_SELECTOR, ".fw-dialog-title").click()
         time.sleep(2)
         self.driver.find_element(
-            By.CSS_SELECTOR, ".fw-dialog .fw-dark"
+            By.CSS_SELECTOR, "#access-rights-submit"
         ).click()
         outbox = get_outbox(MAIL_STORAGE_NAME)
         # We keep track of the invitation email to open it later.
@@ -731,28 +741,28 @@ class EditorTest(SeleniumHelper, ChannelsLiveServerTestCase):
             self.driver,
             (
                 By.CSS_SELECTOR,
-                "tr:nth-child(3) .fa-solid.fa-caret-down.edit-right",
+                ".fw-ar-row:nth-child(3) .fw-ar-right-btn",
             ),
         )
         WebDriverWait(self.driver, self.wait_time).until(
             EC.element_to_be_clickable((By.CSS_SELECTOR, "li[title=Read]"))
         ).click()
-        self.driver.find_element(By.CSS_SELECTOR, "#my-contacts").click()
+        self.driver.find_element(By.CSS_SELECTOR, ".fw-dialog-title").click()
         # Upgrade the read rights to write rights for user7
         self.driver.find_element(
             By.CSS_SELECTOR,
-            "tr:nth-child(6) .fa-solid.fa-caret-down.edit-right",
+            ".fw-ar-row:nth-child(6) .fw-ar-right-btn",
         ).click()
         WebDriverWait(self.driver, self.wait_time).until(
             EC.element_to_be_clickable((By.CSS_SELECTOR, "li[title=Write]"))
         ).click()
         WebDriverWait(self.driver, self.wait_time).until(
             EC.presence_of_element_located(
-                (By.CSS_SELECTOR, "tr:nth-child(6) i.icon-access-write")
+                (By.CSS_SELECTOR, ".fw-ar-row:nth-child(6) i.icon-access-write")
             )
         )
         self.driver.find_element(
-            By.CSS_SELECTOR, ".fw-dialog .fw-dark"
+            By.CSS_SELECTOR, "#access-rights-submit"
         ).click()
         outbox = get_outbox(MAIL_STORAGE_NAME)
         # We keep track of the invitation email to open it later.
@@ -869,14 +879,13 @@ class EditorTest(SeleniumHelper, ChannelsLiveServerTestCase):
         self.driver.find_element(
             By.CSS_SELECTOR, "li:nth-child(1) > .fw-pulldown-item"
         ).click()
-        # Find and click the delete button for the user (not userinvite) collaborator
-        # The collaborator row has id="collaborator-user-2" for user Yeti2
+        # Revoke the access rights of Yeti2 by unchecking their row
         self.driver.find_element(
             By.CSS_SELECTOR,
-            f"#collaborator-user-{yeti2_user.id} .delete-collaborator",
+            f"#collaborator-user-{yeti2_user.id} .fw-ar-name-label",
         ).click()
         self.driver.find_element(
-            By.CSS_SELECTOR, ".fw-dialog .fw-dark"
+            By.CSS_SELECTOR, "#access-rights-submit"
         ).click()
         self.driver.find_element(By.ID, "close-document-top").click()
         WebDriverWait(self.driver, self.wait_time).until(
@@ -904,7 +913,9 @@ class EditorTest(SeleniumHelper, ChannelsLiveServerTestCase):
             By.XPATH, '//*[normalize-space()="Log out"]'
         ).click()
         # Third user signs up
-        self.driver.find_element(By.CSS_SELECTOR, 'a[title="Sign up"]').click()
+        WebDriverWait(self.driver, self.wait_time).until(
+            EC.element_to_be_clickable((By.ID, "fw-login-signup"))
+        ).click()
         self.driver.find_element(By.ID, "id-username").send_keys("Yeti3")
         self.driver.find_element(By.ID, "id-password1").send_keys(
             "TestPassword123!"
@@ -1063,14 +1074,13 @@ class EditorTest(SeleniumHelper, ChannelsLiveServerTestCase):
             By.CSS_SELECTOR, "li:nth-child(1) > .fw-pulldown-item"
         ).click()
         self.driver.find_element(
-            By.CSS_SELECTOR, "#my-contacts > table > tbody > tr > td"
+            By.CSS_SELECTOR, "#share-contact .fw-ar-row:nth-child(1) .fw-ar-name-label"
         ).click()
-        self.driver.find_element(By.ID, "add-share-contact").click()
         WebDriverWait(self.driver, self.wait_time).until(
             EC.element_to_be_clickable(
                 (
                     By.CSS_SELECTOR,
-                    ".fw-collaborator-tr .fa-solid.fa-caret-down",
+                    ".fw-collaborator-tr .fw-ar-right-btn",
                 )
             )
         ).click()
@@ -1079,7 +1089,7 @@ class EditorTest(SeleniumHelper, ChannelsLiveServerTestCase):
         ).click()
         time.sleep(1)
         self.driver.find_element(
-            By.CSS_SELECTOR, ".fw-dialog .fw-dark"
+            By.CSS_SELECTOR, "#access-rights-submit"
         ).click()
         # Tag user 1 in comment
         self.driver.find_element(By.CSS_SELECTOR, ".doc-body").click()
@@ -1119,7 +1129,9 @@ class EditorTest(SeleniumHelper, ChannelsLiveServerTestCase):
         # was in the invitation email (this should work)
         invitation_link = self.find_urls(user4_invitation_email)[0]
         self.driver.get(invitation_link)
-        self.driver.find_element(By.CSS_SELECTOR, 'a[title="Sign up"]').click()
+        WebDriverWait(self.driver, self.wait_time).until(
+            EC.element_to_be_clickable((By.ID, "fw-login-signup"))
+        ).click()
         self.driver.find_element(By.ID, "id-username").send_keys("Yeti4")
         self.driver.find_element(By.ID, "id-password1").send_keys(
             "TestPassword123!"
@@ -1327,14 +1339,14 @@ class EditorTest(SeleniumHelper, ChannelsLiveServerTestCase):
         # Downgrade the write rights to read rights for user 3
         self.driver.find_element(
             By.CSS_SELECTOR,
-            "tr:nth-child(1) .fa-solid.fa-caret-down.edit-right",
+            ".fw-ar-row:nth-child(1) .fw-ar-right-btn",
         ).click()
         self.driver.find_element(
             By.XPATH, '//*[normalize-space()="Read"]'
         ).click()
-        self.driver.find_element(By.CSS_SELECTOR, "#my-contacts").click()
+        self.driver.find_element(By.CSS_SELECTOR, ".fw-dialog-title").click()
         submit_button = self.driver.find_element(
-            By.CSS_SELECTOR, ".fw-dialog-buttonpane .fw-dark"
+            By.CSS_SELECTOR, "#document-settings-submit"
         )
         self.driver.execute_script("arguments[0].click();", submit_button)
         # Wait for the settings dialog and any menu overlay to disappear
