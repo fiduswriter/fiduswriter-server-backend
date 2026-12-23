@@ -298,10 +298,6 @@ def _handle_automatic_key_sharing(document, user):
     return True
 
 
-@login_required
-@ajax_required
-@require_POST
-@transaction.atomic
 def holder_type_id_matches_user(holder_type):
     return holder_type.app_label == "user" and holder_type.model == "user"
 
@@ -397,6 +393,10 @@ def _access_right_snapshot(document_id):
     ]
 
 
+@login_required
+@ajax_required
+@require_POST
+@transaction.atomic
 def save_access_rights(request):
     User = get_user_model()
     response = {}
