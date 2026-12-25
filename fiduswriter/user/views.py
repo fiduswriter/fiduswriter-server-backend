@@ -771,9 +771,6 @@ class FidusLoginView(JsonFormMixin, LoginView):
 # Two-factor authentication views
 
 
-@login_required
-@ajax_required
-@require_POST
 def _hash_recovery_code(code):
     return hashlib.sha256(code.encode("utf-8")).hexdigest()
 
@@ -786,7 +783,7 @@ def _generate_recovery_codes(user, count=10):
     """
     RecoveryCode.objects.filter(user=user).delete()
     codes = []
-    for _ in range(count):
+    for _index in range(count):
         code = f"{secrets.token_hex(4)}-{secrets.token_hex(4)}"
         codes.append(code)
         RecoveryCode.objects.create(
@@ -808,6 +805,9 @@ def _consume_recovery_code(user, code):
     return False
 
 
+@login_required
+@ajax_required
+@require_POST
 def two_factor_setup(request):
     """
     Setup a new TOTP device for the user.
