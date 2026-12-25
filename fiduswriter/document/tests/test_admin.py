@@ -1,5 +1,6 @@
 import time
 import os
+import shutil
 import sys
 from tempfile import mkdtemp
 
@@ -34,9 +35,11 @@ class AdminTest(SeleniumHelper, ChannelsLiveServerTestCase):
 
     @classmethod
     def tearDownClass(cls):
-        cls.driver.quit()
-        os.rmdir(cls.download_dir)
-        super().tearDownClass()
+        try:
+            cls.driver.quit()
+            shutil.rmtree(cls.download_dir, ignore_errors=True)
+        finally:
+            super().tearDownClass()
 
     def setUp(self):
         self.base_url = self.live_server_url
@@ -187,16 +190,23 @@ class AdminTest(SeleniumHelper, ChannelsLiveServerTestCase):
         ).send_keys(
             "special-article"
         ).perform()
+        # Open the "Document structure" tab so the part cards are rendered.
+        self.driver.find_element(
+            By.XPATH,
+            '//*[@role="tab"][normalize-space()="Document structure"]',
+        ).click()
+        time.sleep(1)
         # Open the "Configure" panel of the body richtext card. Cards are
         # found by the id they carry rather than by position so the test does
         # not depend on the card order in the (card-based) structure editor.
-        body_card = self.driver.find_element(
-            By.XPATH,
-            (
-                "//div[contains(@class,'doc-part-block')]"
-                "[.//input[contains(@class,'id') and @value='body']]"
-            ),
+        body_card = self.driver.execute_script(
+            """
+            const inp = Array.from(document.querySelectorAll('input.id'))
+                .find(i => i.value === 'body' || i.getAttribute('value') === 'body');
+            return inp ? inp.closest('.doc-part-block') : null;
+        """
         )
+        self.assertIsNotNone(body_card)
         self.driver.execute_script(
             "arguments[0].scrollIntoView({block: 'center'});", body_card
         )
@@ -204,12 +214,24 @@ class AdminTest(SeleniumHelper, ChannelsLiveServerTestCase):
         # Reveal the Configure panel (equivalent to using the card's ellipsis
         # menu, but avoids depending on menu positioning in the test).
         self.driver.execute_script(
-            "arguments[0].querySelector('.attrs').classList.remove('hidden');",
+            "arguments[0].querySelectorAll('.attrs')"
+            ".forEach(a => a.classList.remove('hidden'));",
             body_card,
         )
-        initial_para = body_card.find_element(
-            By.CSS_SELECTOR,
-            ".attrs .initial .ProseMirror p",
+        WebDriverWait(self.driver, self.wait_time).until(
+            lambda d: any(
+                el.is_displayed()
+                for el in body_card.find_elements(
+                    By.CSS_SELECTOR, ".attrs .initial .ProseMirror"
+                )
+            )
+        )
+        initial_para = next(
+            el
+            for el in body_card.find_elements(
+                By.CSS_SELECTOR, ".attrs .initial .ProseMirror"
+            )
+            if el.is_displayed()
         )
         self.driver.execute_script(
             "arguments[0].scrollIntoView({block: 'center'});", initial_para
@@ -217,9 +239,12 @@ class AdminTest(SeleniumHelper, ChannelsLiveServerTestCase):
         time.sleep(0.5)
         initial_para.click()
         ActionChains(self.driver).send_keys("Initial body").perform()
-        instructions_para = body_card.find_element(
-            By.CSS_SELECTOR,
-            ".attrs .instructions .ProseMirror p",
+        instructions_para = next(
+            el
+            for el in body_card.find_elements(
+                By.CSS_SELECTOR, ".attrs .instructions .ProseMirror"
+            )
+            if el.is_displayed()
         )
         self.driver.execute_script(
             "arguments[0].scrollIntoView({block: 'center'});",
@@ -228,11 +253,14 @@ class AdminTest(SeleniumHelper, ChannelsLiveServerTestCase):
         time.sleep(0.5)
         instructions_para.click()
         ActionChains(self.driver).send_keys("Body instructions").perform()
-        self.driver.find_element(By.ID, "id_user").click()
+        from selenium.webdriver.support.ui import Select as _Select
+
+        _Select(self.driver.find_element(By.ID, "id_user")).select_by_index(2)
+        # Modify a document style (lives on the Settings/value tab)
         self.driver.find_element(
-            By.CSS_SELECTOR, "#id_user > option:nth-child(3)"
+            By.XPATH, '//*[@role="tab"][normalize-space()="Settings/value"]'
         ).click()
-        # Modify a document style
+        time.sleep(1)
         document_style_elements = self.driver.find_elements(
             By.CSS_SELECTOR, ".document-style"
         )
@@ -353,12 +381,28 @@ class AdminTest(SeleniumHelper, ChannelsLiveServerTestCase):
         upload_template_element.click()
         WebDriverWait(self.driver, self.wait_time).until(
             EC.presence_of_element_located(
-                (By.CSS_SELECTOR, ".fw-media-file-input")
+                (
+                    By.CSS_SELECTOR,
+                    '.fw-dialog[aria-describedby="export-template-dialog"] .fw-media-file-input',
+                )
             )
         ).send_keys(os.path.join(self.download_dir, et_file))
-        self.driver.find_element(
-            By.CSS_SELECTOR, ".fw-dialog .fw-dark"
-        ).click()
+        WebDriverWait(self.driver, self.wait_time).until(
+            lambda d: os.path.basename(et_file)
+            in d.find_element(
+                By.CSS_SELECTOR,
+                '.fw-dialog[aria-describedby="export-template-dialog"] .export-template-file',
+            ).text
+        )
+        self.click_dialog_button("Save", dialog_id="export-template-dialog")
+        WebDriverWait(self.driver, self.wait_time).until(
+            EC.invisibility_of_element_located(
+                (
+                    By.CSS_SELECTOR,
+                    '.fw-dialog[aria-describedby="export-template-dialog"]',
+                )
+            )
+        )
         len_export_templates = WebDriverWait(
             self.driver, self.wait_time
         ).until(
@@ -464,11 +508,9 @@ class AdminTest(SeleniumHelper, ChannelsLiveServerTestCase):
             By.XPATH,
             '//*[contains(@class, "fw-content-menu-item")][normalize-space()="Write"]',
         ).click()
-        self.driver.find_element(
-            By.CSS_SELECTOR, ".fw-dialog .fw-dark"
-        ).click()
+        self.click_dialog_button("Submit")
         WebDriverWait(self.driver, self.wait_time).until(
-            EC.invisibility_of_element_located((By.CSS_SELECTOR, ".ui-dialog"))
+            EC.invisibility_of_element_located((By.CSS_SELECTOR, ".fw-dialog"))
         )
         WebDriverWait(self.driver, self.wait_time).until(
             EC.element_to_be_clickable((By.ID, "close-document-top"))
@@ -501,12 +543,16 @@ class AdminTest(SeleniumHelper, ChannelsLiveServerTestCase):
             EC.invisibility_of_element_located((By.CSS_SELECTOR, ".fw-dialog"))
         )
         # Navigate back to the documents overview.
-        self.driver.get(f"{self.base_url}/")
-        WebDriverWait(self.driver, self.wait_time * 2).until(
-            EC.element_to_be_clickable(
-                (By.CSS_SELECTOR, "a[href='/document/1']")
+        self.driver.get(f"{self.base_url}/documents/")
+        doc_link = WebDriverWait(self.driver, self.wait_time * 2).until(
+            EC.presence_of_element_located(
+                (
+                    By.CSS_SELECTOR,
+                    ".fw-contents tbody tr a.fw-data-table-title",
+                )
             )
-        ).click()
+        )
+        self.driver.execute_script("arguments[0].click();", doc_link)
         body_text = (
             WebDriverWait(self.driver, self.wait_time)
             .until(EC.element_to_be_clickable((By.CSS_SELECTOR, ".doc-body")))
@@ -517,10 +563,12 @@ class AdminTest(SeleniumHelper, ChannelsLiveServerTestCase):
             self.driver.find_element(By.CSS_SELECTOR, ".margin-box.help").text,
             "Body instructions",
         )
-        self.driver.find_element(By.CSS_SELECTOR, ".doc-body").click()
-        ActionChains(self.driver).send_keys(Keys.BACKSPACE).send_keys(
+        self.driver.find_element(By.CSS_SELECTOR, ".doc-body p").click()
+        ActionChains(self.driver).send_keys(Keys.END).send_keys(
             Keys.BACKSPACE
         ).send_keys(Keys.BACKSPACE).send_keys(Keys.BACKSPACE).send_keys(
+            Keys.BACKSPACE
+        ).send_keys(
             "text"
         ).perform()
         WebDriverWait(self.driver, self.wait_time).until(
@@ -533,10 +581,7 @@ class AdminTest(SeleniumHelper, ChannelsLiveServerTestCase):
         self.driver.find_element(
             By.CSS_SELECTOR, ".header-menu:nth-child(1) > .header-nav-item"
         ).click()
-        self.driver.find_element(
-            By.XPATH,
-            '//*[contains(@class, "fw-pulldown-item") and normalize-space()="Create copy"]',
-        ).click()
+        self.click_menu_item("Create copy")
         WebDriverWait(self.driver, self.wait_time).until(
             EC.staleness_of(old_body)
         )
@@ -564,19 +609,18 @@ class AdminTest(SeleniumHelper, ChannelsLiveServerTestCase):
         self.driver.find_element(
             By.CSS_SELECTOR, ".header-menu:nth-child(1) > .header-nav-item"
         ).click()
-        self.driver.find_element(
-            By.XPATH,
-            '//*[contains(@class, "fw-pulldown-item") and normalize-space()="Create copy as ..."]',
-        ).click()
-        self.driver.find_element(
-            By.CSS_SELECTOR, ".fw-dialog select.fw-button"
-        ).click()
-        self.driver.find_element(
-            By.CSS_SELECTOR, "option[value='standard-article']"
-        ).click()
-        self.driver.find_element(
-            By.CSS_SELECTOR, ".fw-dialog button.fw-dark"
-        ).click()
+        self.click_menu_item("Create copy as ...")
+        WebDriverWait(self.driver, self.wait_time).until(
+            EC.presence_of_element_located(
+                (By.CSS_SELECTOR, ".fw-dialog select.fw-button")
+            )
+        )
+        _Select(
+            self.driver.find_element(
+                By.CSS_SELECTOR, ".fw-dialog select.fw-button"
+            )
+        ).select_by_value("standard-article")
+        self.click_dialog_button("Copy")
         WebDriverWait(self.driver, self.wait_time).until(
             EC.staleness_of(old_body)
         )

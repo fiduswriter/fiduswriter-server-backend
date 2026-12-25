@@ -36,8 +36,10 @@ class PasteTemplateFilterTest(SeleniumHelper, ChannelsLiveServerTestCase):
 
     @classmethod
     def tearDownClass(cls):
-        cls.driver.quit()
-        super().tearDownClass()
+        try:
+            cls.driver.quit()
+        finally:
+            super().tearDownClass()
 
     def setUp(self):
         self.base_url = self.live_server_url

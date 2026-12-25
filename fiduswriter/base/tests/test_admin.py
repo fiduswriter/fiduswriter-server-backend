@@ -25,9 +25,11 @@ class AdminTest(SeleniumHelper, ChannelsLiveServerTestCase):
 
     @classmethod
     def tearDownClass(cls):
-        cls.driver.quit()
-        cls.driver2.quit()
-        super().tearDownClass()
+        try:
+            cls.driver.quit()
+            cls.driver2.quit()
+        finally:
+            super().tearDownClass()
 
     def setUp(self):
         self.admin = self.create_user(
@@ -64,6 +66,7 @@ class AdminTest(SeleniumHelper, ChannelsLiveServerTestCase):
         WebDriverWait(self.driver, self.wait_time).until(
             EC.presence_of_element_located((By.CSS_SELECTOR, ".fw-dialog"))
         )
+
         # The admin console window covers this one, and Chrome freezes
         # rendering (CSS animations included) for occluded windows. Raise the
         # window, and let the dialog's entry animation run to its end state

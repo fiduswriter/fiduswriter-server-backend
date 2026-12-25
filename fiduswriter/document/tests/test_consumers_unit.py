@@ -483,7 +483,9 @@ class CommentOnlyRightsTest(TransactionTestCase):
                     "content": [
                         {
                             "type": "paragraph",
-                            "content": [{"type": "text", "text": "Hello world"}],
+                            "content": [
+                                {"type": "text", "text": "Hello world"}
+                            ],
                         }
                     ],
                 },
@@ -549,7 +551,9 @@ class CommentOnlyRightsTest(TransactionTestCase):
             await self._drain_until(guest, "access_right")
             start_version = self.doc.version
             # First comment.
-            await guest.send_json_to(comment_diff(2, "r1", start_version, "c1"))
+            await guest.send_json_to(
+                comment_diff(2, "r1", start_version, "c1")
+            )
             confirm = await self._drain_until(guest, "confirm_diff")
             self.assertEqual(confirm["rid"], "r1")
             # Second comment — the client has confirmed the first diff

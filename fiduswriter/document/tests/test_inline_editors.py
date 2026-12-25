@@ -79,12 +79,14 @@ class InlineEditorsTest(SeleniumHelper, ChannelsLiveServerTestCase):
 
     @classmethod
     def tearDownClass(cls):
-        cls.driver.quit()
-        super().tearDownClass()
+        try:
+            cls.driver.quit()
 
-    # ─────────────────────────────────────────────────────────────────────────
-    # Per-test setup / teardown
-    # ─────────────────────────────────────────────────────────────────────────
+        # ─────────────────────────────────────────────────────────────────────────
+        # Per-test setup / teardown
+        # ─────────────────────────────────────────────────────────────────────────
+        finally:
+            super().tearDownClass()
 
     def setUp(self):
         self.base_url = self.live_server_url

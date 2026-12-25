@@ -1,5 +1,6 @@
 import time
 import os
+import shutil
 import sys
 from tempfile import mkdtemp
 from urllib.parse import urlparse
@@ -37,9 +38,11 @@ class BookTest(SeleniumHelper, ChannelsLiveServerTestCase):
 
     @classmethod
     def tearDownClass(cls):
-        cls.driver.quit()
-        os.rmdir(cls.download_dir)
-        super().tearDownClass()
+        try:
+            cls.driver.quit()
+            shutil.rmtree(cls.download_dir, ignore_errors=True)
+        finally:
+            super().tearDownClass()
 
     def setUp(self):
         self.user = self.create_user(
@@ -110,8 +113,13 @@ class BookTest(SeleniumHelper, ChannelsLiveServerTestCase):
         WebDriverWait(self.driver, self.wait_time).until(
             EC.element_to_be_clickable((By.ID, "preferences-btn"))
         ).click()
-        self.driver.find_element(
-            By.XPATH, '//*[normalize-space()="Contacts"]'
+        WebDriverWait(self.driver, self.wait_time).until(
+            EC.element_to_be_clickable(
+                (
+                    By.XPATH,
+                    '//li[contains(@class, "fw-content-menu-item")][contains(normalize-space(.), "Contacts")]',
+                )
+            )
         ).click()
         self.assertEqual(
             len(
@@ -235,14 +243,7 @@ class BookTest(SeleniumHelper, ChannelsLiveServerTestCase):
                 (By.CSS_SELECTOR, ".alerts-success.fw-visible")
             )
         )
-        WebDriverWait(self.driver, self.wait_time).until(
-            EC.element_to_be_clickable(
-                (
-                    By.XPATH,
-                    '(//div[contains(@class,"fw-dialog")])[last()]//button[contains(@class,"fw-dark") and normalize-space()="Submit"]',
-                )
-            )
-        ).click()
+        self.click_dialog_button("Submit")
         time.sleep(1)
         self.assertEqual(
             len(self.driver.find_elements(By.CSS_SELECTOR, ".book-title")), 1
@@ -295,14 +296,7 @@ class BookTest(SeleniumHelper, ChannelsLiveServerTestCase):
             By.CSS_SELECTOR, "#input-odt-template"
         ).send_keys(odt_path)
         time.sleep(1)
-        WebDriverWait(self.driver, self.wait_time).until(
-            EC.element_to_be_clickable(
-                (
-                    By.XPATH,
-                    '(//div[contains(@class,"fw-dialog")])[last()]//button[contains(@class,"fw-dark") and normalize-space()="Submit"]',
-                )
-            )
-        ).click()
+        self.click_dialog_button("Submit")
         time.sleep(1)
 
         # Add access rights for user 2 (write) + 3 (read)
@@ -323,14 +317,7 @@ class BookTest(SeleniumHelper, ChannelsLiveServerTestCase):
         self.driver.find_element(
             By.XPATH, '//*[normalize-space()="Write"]'
         ).click()
-        WebDriverWait(self.driver, self.wait_time).until(
-            EC.element_to_be_clickable(
-                (
-                    By.XPATH,
-                    '(//div[contains(@class,"fw-dialog")])[last()]//button[contains(@class,"fw-dark") and normalize-space()="Submit"]',
-                )
-            )
-        ).click()
+        self.click_dialog_button("Submit")
         time.sleep(1)
         # Check that access rights are listed
         self.driver.refresh()
@@ -450,14 +437,7 @@ class BookTest(SeleniumHelper, ChannelsLiveServerTestCase):
             By.CSS_SELECTOR,
             ".fw-ar-container:nth-child(3) tr:nth-child(2) .book-sort-up",
         ).click()
-        WebDriverWait(self.driver, self.wait_time).until(
-            EC.element_to_be_clickable(
-                (
-                    By.XPATH,
-                    '(//div[contains(@class,"fw-dialog")])[last()]//button[contains(@class,"fw-dark") and normalize-space()="Submit"]',
-                )
-            )
-        ).click()
+        self.click_dialog_button("Submit")
         time.sleep(1)
         self.assertEqual(
             self.driver.find_element(By.CSS_SELECTOR, ".book-title").text,
@@ -662,14 +642,7 @@ class BookTest(SeleniumHelper, ChannelsLiveServerTestCase):
         self.driver.find_element(By.CSS_SELECTOR, "#book-title").send_keys(
             "Book 1"
         )
-        WebDriverWait(self.driver, self.wait_time).until(
-            EC.element_to_be_clickable(
-                (
-                    By.XPATH,
-                    '(//div[contains(@class,"fw-dialog")])[last()]//button[contains(@class,"fw-dark") and normalize-space()="Submit"]',
-                )
-            )
-        ).click()
+        self.click_dialog_button("Submit")
         time.sleep(1)
         self.assertEqual(
             len(
@@ -721,14 +694,7 @@ class BookTest(SeleniumHelper, ChannelsLiveServerTestCase):
         self.driver.find_element(By.CSS_SELECTOR, "#book-title").send_keys(
             "Book 2"
         )
-        WebDriverWait(self.driver, self.wait_time).until(
-            EC.element_to_be_clickable(
-                (
-                    By.XPATH,
-                    '(//div[contains(@class,"fw-dialog")])[last()]//button[contains(@class,"fw-dark") and normalize-space()="Submit"]',
-                )
-            )
-        ).click()
+        self.click_dialog_button("Submit")
         time.sleep(1)
         trs = self.driver.find_elements(
             By.CSS_SELECTOR, ".fw-contents tbody tr .fw-data-table-title"
@@ -1030,6 +996,18 @@ class BookTest(SeleniumHelper, ChannelsLiveServerTestCase):
         self.driver.find_element(
             By.CSS_SELECTOR, "#perform-sanity-check-button"
         ).click()
+        WebDriverWait(self.driver, self.wait_time).until(
+            lambda d: len(
+                [
+                    e
+                    for e in d.find_elements(
+                        By.CSS_SELECTOR, "#sanity-check-output li"
+                    )
+                    if e.get_attribute("textContent").strip()
+                ]
+            )
+            >= 5
+        )
         warnings = self.driver.find_elements(
             By.CSS_SELECTOR, "#sanity-check-output li"
         )

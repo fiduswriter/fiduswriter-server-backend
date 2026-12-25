@@ -1,11 +1,13 @@
 import re
 import os
 import time
+import threading
 from urllib3.exceptions import MaxRetryError, ReadTimeoutError
 from selenium.common.exceptions import (
     ElementClickInterceptedException,
     ElementNotInteractableException,
     TimeoutException,
+    StaleElementReferenceException,
     WebDriverException,
 )
 from selenium.webdriver.support.wait import WebDriverWait
@@ -62,6 +64,163 @@ class SeleniumHelper:
         ).save()
 
         return user
+
+    def close_top_dialog(self, driver=None):
+        """Close the topmost visible dialog via its titlebar close button."""
+        drv = driver if driver is not None else self.driver
+
+        def find_btn(d):
+            dlg = [
+                x
+                for x in d.find_elements(By.CSS_SELECTOR, ".fw-dialog")
+                if x.is_displayed()
+            ]
+            if not dlg:
+                return False
+            btn = dlg[-1].find_elements(
+                By.CSS_SELECTOR, ".fw-dialog-titlebar-close"
+            )
+            if btn:
+                d.execute_script("arguments[0].click();", btn[-1])
+            return bool(btn)
+
+        return WebDriverWait(drv, getattr(self, "wait_time", 20)).until(
+            find_btn
+        )
+
+    def click_css_js(self, selector, driver=None, timeout=None):
+        """Wait for a visible CSS element and click it via JavaScript.
+
+        Useful for controls inside margin boxes or dropdowns that can be
+        overlapped by floating bars (e.g. the chat input) or animated panels.
+        """
+        drv = driver if driver is not None else self.driver
+        wait_time = (
+            timeout if timeout is not None else getattr(self, "wait_time", 20)
+        )
+        el = WebDriverWait(drv, wait_time).until(
+            EC.visibility_of_element_located((By.CSS_SELECTOR, selector))
+        )
+        drv.execute_script("arguments[0].click();", el)
+        return el
+
+    def click_menu_item(self, label, driver=None, timeout=None, exact=True):
+        """Click a pulldown/content-menu item matching its text label.
+
+        Uses CSS + JS click so menu position and overlays do not interfere.
+        """
+        drv = driver if driver is not None else self.driver
+        wait_time = (
+            timeout if timeout is not None else getattr(self, "wait_time", 20)
+        )
+        deadline = time.monotonic() + wait_time
+        implicit = drv.timeouts.implicit_wait
+        drv.implicitly_wait(0.2)
+        selectors = (
+            '[class~="fw-content-menu-item"], [class~="content-menu-item"], '
+            '[class~="fw-pulldown-item"], [role="menuitem"]'
+        )
+        try:
+            while True:
+                try:
+                    for el in drv.find_elements(By.CSS_SELECTOR, selectors):
+                        txt = (el.get_attribute("innerText") or "").strip()
+                        match = txt == label if exact else label in txt
+                        if match and el.is_displayed():
+                            try:
+                                el.click()
+                            except (
+                                ElementClickInterceptedException,
+                                ElementNotInteractableException,
+                                StaleElementReferenceException,
+                            ):
+                                drv.execute_script("arguments[0].click();", el)
+                            return
+                except (
+                    StaleElementReferenceException,
+                    ElementClickInterceptedException,
+                ):
+                    pass
+                if time.monotonic() >= deadline:
+                    raise TimeoutException(
+                        f"Menu item {label!r} not found in {wait_time}s"
+                    )
+                time.sleep(0.2)
+        finally:
+            drv.implicitly_wait(implicit)
+
+    def click_dialog_button(
+        self, label, driver=None, timeout=None, dialog_id=None
+    ):
+        """Click a button by exact label in a dialog.
+
+        Without dialog_id, picks the topmost visible dialog (highest
+        z-index). Clicks via JavaScript so overlapping dialogs cannot
+        intercept the click, and retries on stale elements while dialogs
+        open, close or re-render.
+        """
+        drv = driver if driver is not None else self.driver
+        wait_time = (
+            timeout if timeout is not None else getattr(self, "wait_time", 20)
+        )
+        deadline = time.monotonic() + wait_time
+        implicit = drv.timeouts.implicit_wait
+        drv.implicitly_wait(0.2)
+        dlg_css = (
+            f'.fw-dialog[aria-describedby="{dialog_id}"]'
+            if dialog_id
+            else ".fw-dialog"
+        )
+        try:
+            while True:
+                try:
+                    dialogs = [
+                        d
+                        for d in drv.find_elements(By.CSS_SELECTOR, dlg_css)
+                        if d.is_displayed()
+                    ]
+                    if dialogs and not dialog_id:
+                        import re as _re
+
+                        def z_index(el):
+                            try:
+                                m = _re.search(
+                                    r"z-index:\s*(\d+)",
+                                    el.get_attribute("style") or "",
+                                )
+                                return int(m.group(1)) if m else 0
+                            except Exception:
+                                return 0
+
+                        dialogs.sort(key=z_index, reverse=True)
+                    for dlg in dialogs:
+                        buttons = [
+                            b
+                            for b in dlg.find_elements(
+                                By.CSS_SELECTOR, "button"
+                            )
+                            if (b.get_attribute("innerText") or "").strip()
+                            == label
+                            and b.is_displayed()
+                            and b.is_enabled()
+                        ]
+                        if buttons:
+                            drv.execute_script(
+                                "arguments[0].click();", buttons[0]
+                            )
+                            return
+                except (
+                    StaleElementReferenceException,
+                    ElementClickInterceptedException,
+                ):
+                    pass
+                if time.monotonic() >= deadline:
+                    raise TimeoutException(
+                        f"Dialog button {label!r} not found in {wait_time}s"
+                    )
+                time.sleep(0.2)
+        finally:
+            drv.implicitly_wait(implicit)
 
     # drive browser
     def login_user(self, user, driver, client):
@@ -213,6 +372,11 @@ class SeleniumHelper:
         options.add_argument("--safebrowsing-disable-extension-blacklist")
         options.add_argument("--window-size=1920,1080")
         options.add_argument("--disable-background-timer-throttling")
+        # Disable CSS entry animations (dialogs use an opacity 0 -> 1 fade
+        # animation). In headless Chrome the animation clock can stall at
+        # opacity 0 between WebDriver commands, which makes Selenium report
+        # elements as invisible even though they are rendered on screen.
+        options.add_argument("--force-prefers-reduced-motion")
         options.add_argument("--disable-backgrounding-occluded-windows")
         options.add_argument("--disable-renderer-backgrounding")
         options.add_argument("--disable-gpu")
@@ -389,3 +553,34 @@ class SeleniumHelper:
             driver.get("data:,")
         except (MaxRetryError, ReadTimeoutError, WebDriverException):
             pass
+
+
+class BrowserThread(threading.Thread):
+    """A thread for parallel browser actions that propagates exceptions on join().
+
+    Unlike forked multiprocessing.Process children, threads do not share open
+    chromedriver TCP sockets with the parent process and exceptions raised in
+    the worker are re-raised in the joining thread instead of being lost in a
+    child process exit code.
+    """
+
+    def __init__(self, target=None, args=(), kwargs=None, **rest):
+        super().__init__(daemon=True, **rest)
+        self._target_fn = target
+        self._args = tuple(args or ())
+        self._kwargs = dict(kwargs or {})
+        self._exc = None
+
+    def run(self):
+        if self._target_fn is not None:
+            try:
+                self._target_fn(*self._args, **self._kwargs)
+            except BaseException as exc:  # noqa: BLE001 - re-raised in join()
+                self._exc = exc
+
+    def join(self, timeout=None):
+        super().join(timeout)
+        if self._exc is not None and not self.is_alive():
+            exc = self._exc
+            self._exc = None
+            raise exc

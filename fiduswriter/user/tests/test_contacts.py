@@ -1,10 +1,8 @@
 import time
 
 from selenium.webdriver.common.by import By
-from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support.wait import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
-from selenium.webdriver.common.action_chains import ActionChains
 
 from testing.live_server import ChannelsLiveServerTestCase
 from testing.selenium_helper import SeleniumHelper
@@ -27,8 +25,10 @@ class ContactsTest(SeleniumHelper, ChannelsLiveServerTestCase):
 
     @classmethod
     def tearDownClass(cls):
-        cls.driver.quit()
-        super().tearDownClass()
+        try:
+            cls.driver.quit()
+        finally:
+            super().tearDownClass()
 
     def setUp(self):
         self.base_url = self.live_server_url
@@ -71,12 +71,18 @@ class ContactsTest(SeleniumHelper, ChannelsLiveServerTestCase):
         self.driver.find_element(By.ID, "new-contact-user-string").send_keys(
             "contact1@snowman.com"
         )
-        ActionChains(self.driver).send_keys(Keys.TAB).send_keys(
-            Keys.RETURN
-        ).perform()
-        self.driver.find_element(
-            By.CSS_SELECTOR, ".fw-dialog .fw-dark"
-        ).click()
+        self.click_dialog_button("Submit")
+        # Close the share dialog (the contact dialog closed on success),
+        # then close the document.
+        close_buttons = self.driver.find_elements(
+            By.XPATH,
+            (
+                '(//div[contains(@class, "fw-dialog")])[last()]'
+                '//button[contains(@class, "fw-dialog-titlebar-close")]'
+            ),
+        )
+        if close_buttons:
+            close_buttons[-1].click()
         # Close document
         self.driver.find_element(
             By.CSS_SELECTOR, "#close-document-top i.fa-times"
@@ -85,8 +91,14 @@ class ContactsTest(SeleniumHelper, ChannelsLiveServerTestCase):
         WebDriverWait(self.driver, self.wait_time).until(
             EC.element_to_be_clickable((By.ID, "preferences-btn"))
         ).click()
-        self.driver.find_element(
-            By.XPATH, '//*[normalize-space()="Contacts"]'
+        WebDriverWait(self.driver, self.wait_time).until(
+            EC.element_to_be_clickable(
+                (
+                    By.XPATH,
+                    '//*[contains(@class, "fw-content-menu-item")]'
+                    '[contains(normalize-space(.), "Contacts")]',
+                )
+            )
         ).click()
         self.assertEqual(
             len(
@@ -102,7 +114,7 @@ class ContactsTest(SeleniumHelper, ChannelsLiveServerTestCase):
         self.driver.find_element(By.ID, "new-contact-user-string").send_keys(
             "contact2@snowman.com"
         )
-        self.driver.find_element(By.CSS_SELECTOR, "button.fw-dark").click()
+        self.click_dialog_button("Submit")
         time.sleep(1)
         self.assertEqual(
             len(
@@ -116,7 +128,7 @@ class ContactsTest(SeleniumHelper, ChannelsLiveServerTestCase):
         self.driver.find_element(
             By.CSS_SELECTOR, ".delete-single-contact"
         ).click()
-        self.driver.find_element(By.CSS_SELECTOR, "button.fw-dark").click()
+        self.click_dialog_button("Delete")
         time.sleep(1)
         self.assertEqual(
             len(
@@ -133,7 +145,7 @@ class ContactsTest(SeleniumHelper, ChannelsLiveServerTestCase):
         self.driver.find_element(
             By.CSS_SELECTOR, "li[title='Delete selected contacts.']"
         ).click()
-        self.driver.find_element(By.CSS_SELECTOR, "button.fw-dark").click()
+        self.click_dialog_button("Delete")
         time.sleep(1)
         self.assertEqual(
             len(

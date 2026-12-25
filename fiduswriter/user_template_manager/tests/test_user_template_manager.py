@@ -1,4 +1,5 @@
 import os
+import shutil
 from tempfile import mkdtemp
 
 from selenium.webdriver.common.by import By
@@ -23,9 +24,11 @@ class UserTemplateManagerTest(SeleniumHelper, ChannelsLiveServerTestCase):
 
     @classmethod
     def tearDownClass(cls):
-        cls.driver.quit()
-        os.rmdir(cls.download_dir)
-        super().tearDownClass()
+        try:
+            cls.driver.quit()
+            shutil.rmtree(cls.download_dir, ignore_errors=True)
+        finally:
+            super().tearDownClass()
 
     def setUp(self):
         self.base_url = self.live_server_url
@@ -50,14 +53,25 @@ class UserTemplateManagerTest(SeleniumHelper, ChannelsLiveServerTestCase):
             By.CSS_SELECTOR, ".fw-contents tbody tr .fw-data-table-title a"
         )
         self.assertEqual(len(editable_templates), 0)
-        self.driver.find_element(
-            By.CSS_SELECTOR, ".entry-select + label"
-        ).click()
+        self.driver.execute_script(
+            "arguments[0].click();",
+            self.driver.find_element(
+                By.CSS_SELECTOR, ".fw-data-table tbody input.entry-select"
+            ),
+        )
+        WebDriverWait(self.driver, self.wait_time).until(
+            lambda d: d.find_element(
+                By.CSS_SELECTOR, ".fw-data-table tbody input.entry-select"
+            ).is_selected()
+        )
         # Try to delete the default template - should fail
         self.driver.find_element(By.CSS_SELECTOR, ".dt-bulk-dropdown").click()
-        self.driver.find_element(
-            By.CSS_SELECTOR, 'li.content-menu-item[data-index="0"]'
-        ).click()
+        delete_item = WebDriverWait(self.driver, self.wait_time).until(
+            EC.element_to_be_clickable(
+                (By.CSS_SELECTOR, 'li.content-menu-item[data-index="0"]')
+            )
+        )
+        delete_item.click()
         alert_element = WebDriverWait(self.driver, self.wait_time).until(
             EC.visibility_of_element_located((By.CLASS_NAME, "alerts-error"))
         )
@@ -68,8 +82,10 @@ class UserTemplateManagerTest(SeleniumHelper, ChannelsLiveServerTestCase):
         self.assertEqual(alert_element.is_displayed(), True)
         # Duplicate default template
         self.driver.find_element(By.CSS_SELECTOR, ".dt-bulk-dropdown").click()
-        self.driver.find_element(
-            By.CSS_SELECTOR, 'li.content-menu-item[data-index="1"]'
+        WebDriverWait(self.driver, self.wait_time).until(
+            EC.element_to_be_clickable(
+                (By.CSS_SELECTOR, 'li.content-menu-item[data-index="1"]')
+            )
         ).click()
         # Wait for the duplicate to appear in the table
         WebDriverWait(self.driver, self.wait_time).until(
@@ -87,20 +103,26 @@ class UserTemplateManagerTest(SeleniumHelper, ChannelsLiveServerTestCase):
         self.assertEqual(len(editable_templates), 1)
         # Enter copied template and modify title
         editable_templates[0].click()
-        title_field = self.driver.find_element(By.CSS_SELECTOR, "input.title")
+        title_field = self.driver.find_element(
+            By.CSS_SELECTOR, ".title-id input.title"
+        )
         title_field.send_keys(" COPY")
         import_id_field = self.driver.find_element(
             By.CSS_SELECTOR, "input.import-id"
         )
         import_id_field.send_keys("-1")
-        self.driver.find_element(By.CSS_SELECTOR, "button.save").click()
+        self.driver.find_element(
+            By.CSS_SELECTOR, 'button[data-action-id="save"]'
+        ).click()
         alert_element = WebDriverWait(self.driver, self.wait_time).until(
             EC.visibility_of_element_located((By.CLASS_NAME, "alerts-info"))
         )
         self.assertEqual(alert_element.is_displayed(), True)
         self.driver.refresh()
         # Download the file
-        self.driver.find_element(By.CSS_SELECTOR, "button.download").click()
+        self.driver.find_element(
+            By.CSS_SELECTOR, 'button[data-action-id="download"]'
+        ).click()
         alert_element = WebDriverWait(self.driver, self.wait_time).until(
             EC.visibility_of_element_located((By.CLASS_NAME, "alerts-info"))
         )
@@ -154,13 +176,9 @@ class UserTemplateManagerTest(SeleniumHelper, ChannelsLiveServerTestCase):
             By.CSS_SELECTOR, ".export-templates button"
         )
         self.assertEqual(len(export_template_buttons), 3)
-        self.driver.find_element(
-            By.XPATH, '//*[normalize-space()="Close"]'
-        ).click()
+        self.driver.find_element(By.CSS_SELECTOR, "button.close").click()
         # Create file based on copied template
-        self.driver.find_element(
-            By.XPATH, '//*[normalize-space()="Documents"]'
-        ).click()
+        self.driver.get(self.base_url + "/documents/")
         # Wait for the document overview to fully load (dropdown only appears
         # after template data has been fetched and multipleNewDocumentMenuItem
         # has been called), then open it
@@ -189,112 +207,148 @@ class UserTemplateManagerTest(SeleniumHelper, ChannelsLiveServerTestCase):
         self.driver.find_element(By.CSS_SELECTOR, ".doc-title").send_keys(
             "Article"
         )
+
+        def wait_for_new_fidus(before_files):
+            WebDriverWait(self.driver, self.wait_time).until(
+                lambda _: [
+                    f
+                    for f in set(os.listdir(self.download_dir)) - before_files
+                    if f.endswith(".fidus") and not f.endswith(".crdownload")
+                ]
+            )
+            new_files = sorted(
+                f
+                for f in set(os.listdir(self.download_dir)) - before_files
+                if f.endswith(".fidus") and not f.endswith(".crdownload")
+            )
+            return os.path.join(self.download_dir, new_files[0])
+
         # Export full
+        before = set(os.listdir(self.download_dir))
         self.driver.find_element(
             By.CSS_SELECTOR, '.header-nav-item[title="File handling"]'
         ).click()
-        self.driver.find_element(
-            By.XPATH, '//*[normalize-space()="Download"]'
-        ).click()
-        path = os.path.join(self.download_dir, "article.fidus")
-        self.wait_until_file_exists(path, self.wait_time)
-        assert os.path.isfile(path)
+        self.click_menu_item("Download")
+        path = wait_for_new_fidus(before)
         fat_file_path = os.path.join(self.download_dir, "fat.fidus")
         os.rename(path, fat_file_path)
         # Export slim
+        before = set(os.listdir(self.download_dir))
         self.driver.find_element(
             By.CSS_SELECTOR,
             '.header-nav-item[title="Export of the document contents"]',
         ).click()
-        self.driver.find_element(
-            By.XPATH, '//*[normalize-space()="Slim FIDUS"]'
-        ).click()
-        self.wait_until_file_exists(path, self.wait_time)
-        assert os.path.isfile(path)
+        self.click_menu_item("Slim FIDUS")
+        path = wait_for_new_fidus(before)
         slim_file_path = os.path.join(self.download_dir, "slim.fidus")
         os.rename(path, slim_file_path)
+
+        def open_import_dialog():
+            if not self.driver.current_url.rstrip("/").endswith("/documents"):
+                self.driver.get(self.base_url + "/documents/")
+            import_btn = WebDriverWait(self.driver, self.wait_time).until(
+                EC.element_to_be_clickable(
+                    (
+                        By.CSS_SELECTOR,
+                        "button.fw-text-menu[title^='Import document']",
+                    )
+                )
+            )
+            self.driver.execute_script("arguments[0].click();", import_btn)
+            WebDriverWait(self.driver, self.wait_time).until(
+                EC.visibility_of_element_located(
+                    (
+                        By.CSS_SELECTOR,
+                        '.fw-dialog[aria-describedby="import_document"]',
+                    )
+                )
+            )
+
+        def submit_import_dialog():
+            self.click_dialog_button("Import", dialog_id="import_document")
+            WebDriverWait(self.driver, self.wait_time).until(
+                EC.invisibility_of_element_located(
+                    (
+                        By.CSS_SELECTOR,
+                        '.fw-dialog[aria-describedby="import_document"]',
+                    )
+                )
+            )
+
+        def delete_only_document():
+            self.driver.get(self.base_url + "/documents/")
+            WebDriverWait(self.driver, self.wait_time).until(
+                EC.element_to_be_clickable(
+                    (By.CSS_SELECTOR, "tr:nth-child(1) > td > label")
+                )
+            ).click()
+            WebDriverWait(self.driver, self.wait_time).until(
+                EC.element_to_be_clickable(
+                    (By.CSS_SELECTOR, ".dt-bulk-dropdown")
+                )
+            ).click()
+            self.click_menu_item("Delete selected")
+            self.click_dialog_button("Delete")
+            WebDriverWait(self.driver, self.wait_time).until(
+                lambda d: len(
+                    d.find_elements(
+                        By.CSS_SELECTOR,
+                        ".fw-contents tbody tr a.fw-data-table-title",
+                    )
+                )
+                == 0
+            )
+
+        def delete_first_template(expected_remaining):
+            WebDriverWait(self.driver, self.wait_time).until(
+                lambda d: len(
+                    d.find_elements(
+                        By.CSS_SELECTOR, ".delete-doc-template .fa-trash-can"
+                    )
+                )
+                > 0
+            )
+            icon = self.driver.find_elements(
+                By.CSS_SELECTOR, ".delete-doc-template .fa-trash-can"
+            )[0]
+            self.driver.execute_script("arguments[0].click();", icon)
+            self.click_dialog_button("Delete")
+            WebDriverWait(self.driver, self.wait_time).until(
+                lambda d: len(
+                    d.find_elements(
+                        By.CSS_SELECTOR, ".delete-doc-template .fa-trash-can"
+                    )
+                )
+                == expected_remaining
+            )
+
         # Exit editor
         self.driver.find_element(
             By.CSS_SELECTOR, "#close-document-top i.fa-times"
         ).click()
-        # Delete document
-        WebDriverWait(self.driver, self.wait_time).until(
-            EC.element_to_be_clickable((By.CSS_SELECTOR, ".delete-document"))
-        ).click()
-        self.driver.find_element(
-            By.XPATH, '//*[normalize-space()="Delete"]'
-        ).click()
-        alert_element = WebDriverWait(self.driver, self.wait_time).until(
-            EC.visibility_of_element_located((By.CLASS_NAME, "alerts-success"))
-        )
-        self.assertEqual(alert_element.is_displayed(), True)
+        # Delete document via checkbox and bulk action
+        delete_only_document()
         # Delete templates
-        self.driver.find_element(
-            By.XPATH, '//*[normalize-space()="Templates"]'
-        ).click()
-        self.driver.find_element(
-            By.CSS_SELECTOR, ".delete-doc-template i"
-        ).click()
-        self.driver.find_element(
-            By.XPATH, '//*[normalize-space()="Delete"]'
-        ).click()
-        # Wait for the first template row to be removed from the table
-        WebDriverWait(self.driver, self.wait_time).until(
-            lambda d: len(
-                d.find_elements(
-                    By.CSS_SELECTOR, ".delete-doc-template .fa-trash-can"
-                )
-            )
-            == 1
-        )
-        self.driver.find_element(
-            By.CSS_SELECTOR, ".delete-doc-template i"
-        ).click()
-        self.driver.find_element(
-            By.XPATH, '//*[normalize-space()="Delete"]'
-        ).click()
-        # Wait for both template rows to be removed from the table
-        WebDriverWait(self.driver, self.wait_time).until(
-            lambda d: len(
-                d.find_elements(
-                    By.CSS_SELECTOR, ".delete-doc-template .fa-trash-can"
-                )
-            )
-            == 0
-        )
+        self.driver.get(self.base_url + "/templates/")
+        delete_first_template(1)
+        delete_first_template(0)
         # Import slim document
-        self.driver.find_element(
-            By.XPATH, '//*[normalize-space()="Documents"]'
-        ).click()
-        self.driver.find_element(
-            By.CSS_SELECTOR, "button[title='Import document (Alt-i)']"
-        ).click()
+        open_import_dialog()
         self.driver.find_element(By.CSS_SELECTOR, "#doc-uploader").send_keys(
             slim_file_path
         )
-        self.driver.find_element(By.CSS_SELECTOR, ".fw-dark").click()
-        # Delete document
-        WebDriverWait(self.driver, self.wait_time).until(
-            EC.element_to_be_clickable((By.CSS_SELECTOR, ".delete-document"))
-        ).click()
-        self.driver.find_element(
-            By.XPATH, '//*[normalize-space()="Delete"]'
-        ).click()
-        alert_element = WebDriverWait(self.driver, self.wait_time).until(
-            EC.visibility_of_element_located((By.CLASS_NAME, "alerts-success"))
-        )
-        self.assertEqual(alert_element.is_displayed(), True)
+        submit_import_dialog()
+        # Delete document via checkbox and bulk action
+        delete_only_document()
         # Check that document template has no export templates
-        self.driver.find_element(
-            By.XPATH, '//*[normalize-space()="Templates"]'
-        ).click()
+        self.driver.get(self.base_url + "/templates/")
         WebDriverWait(self.driver, self.wait_time).until(
             EC.presence_of_element_located(
-                (By.CSS_SELECTOR, ".fw-data-table-title")
+                (By.CSS_SELECTOR, ".fw-data-table-title a")
             )
         )
         self.driver.find_element(
-            By.CSS_SELECTOR, ".fw-data-table-title"
+            By.CSS_SELECTOR, ".fw-data-table-title a"
         ).click()
         WebDriverWait(self.driver, self.wait_time).until(
             lambda d: len(
@@ -307,57 +361,44 @@ class UserTemplateManagerTest(SeleniumHelper, ChannelsLiveServerTestCase):
         )
         self.assertEqual(len(export_template_buttons), 1)
         self.driver.find_element(
-            By.XPATH, '//*[normalize-space()="Close"]'
+            By.CSS_SELECTOR, ".template-editor-page button.close"
         ).click()
-        # Delete template
-        self.driver.find_element(
-            By.CSS_SELECTOR, ".delete-doc-template i"
-        ).click()
-        self.driver.find_element(
-            By.XPATH, '//*[normalize-space()="Delete"]'
-        ).click()
-        # Wait for the template row to be removed before navigating away
         WebDriverWait(self.driver, self.wait_time).until(
-            lambda d: len(
-                d.find_elements(
-                    By.CSS_SELECTOR, ".delete-doc-template .fa-trash-can"
-                )
+            EC.invisibility_of_element_located(
+                (By.CSS_SELECTOR, ".template-editor-page")
             )
-            == 0
         )
+        # Delete template
+        delete_first_template(0)
         # Import fat file
-        self.driver.find_element(
-            By.XPATH, '//*[normalize-space()="Documents"]'
-        ).click()
-        self.driver.find_element(
-            By.CSS_SELECTOR, "button[title='Import document (Alt-i)']"
-        ).click()
+        open_import_dialog()
         self.driver.find_element(By.CSS_SELECTOR, "#doc-uploader").send_keys(
             fat_file_path
         )
-        self.driver.find_element(By.CSS_SELECTOR, ".fw-dark").click()
+        submit_import_dialog()
         # Import slim file
-        self.driver.find_element(
-            By.CSS_SELECTOR, "button[title='Import document (Alt-i)']"
-        ).click()
+        open_import_dialog()
         self.driver.find_element(By.CSS_SELECTOR, "#doc-uploader").send_keys(
             slim_file_path
         )
-        self.driver.find_element(By.CSS_SELECTOR, ".fw-dark").click()
+        submit_import_dialog()
         # Wait for both imported documents to appear before checking count
         WebDriverWait(self.driver, self.wait_time).until(
-            lambda d: len(d.find_elements(By.CSS_SELECTOR, ".delete-document"))
+            lambda d: len(
+                d.find_elements(
+                    By.CSS_SELECTOR,
+                    ".fw-contents tbody tr a.fw-data-table-title",
+                )
+            )
             == 2
         )
         # Check number of documents
         delete_links = self.driver.find_elements(
-            By.CSS_SELECTOR, ".delete-document"
+            By.CSS_SELECTOR, ".fw-contents tbody tr a.fw-data-table-title"
         )
         self.assertEqual(len(delete_links), 2)
         # Check number of templates
-        self.driver.find_element(
-            By.XPATH, '//*[normalize-space()="Templates"]'
-        ).click()
+        self.driver.get(self.base_url + "/templates/")
         WebDriverWait(self.driver, self.wait_time).until(
             lambda d: len(
                 d.find_elements(By.CSS_SELECTOR, ".fw-data-table-title a")

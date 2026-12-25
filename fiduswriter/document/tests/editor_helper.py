@@ -4,6 +4,7 @@ from random import randrange
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.common.action_chains import ActionChains
 from selenium.webdriver.common.by import By
+from selenium.common.exceptions import TimeoutException
 from selenium.webdriver.support.wait import WebDriverWait
 from testing.selenium_helper import SeleniumHelper
 from document.models import Document
@@ -64,30 +65,44 @@ class EditorHelper(SeleniumHelper):
         )
 
     def wait_for_doc_size(self, driver, size, seconds=False):
-        if seconds is False:
-            seconds = self.wait_time
-        doc_size = driver.execute_script(
-            "return window.theApp.page.view.state.doc.content.size"
-        )
-        if doc_size < size and seconds > 0:
+        timeout = self.wait_time if seconds is False else seconds
+        deadline = time.monotonic() + timeout
+        while True:
+            doc_size = driver.execute_script(
+                "return window.theApp.page.view.state.doc.content.size"
+            )
+            if doc_size >= size:
+                return
+            if time.monotonic() >= deadline:
+                raise TimeoutException(
+                    f"Document size {doc_size} did not reach {size} "
+                    f"within {timeout}s"
+                )
             time.sleep(0.1)
-            self.wait_for_doc_size(driver, size, seconds - 0.1)
 
     def wait_for_doc_sync(self, driver, driver2, seconds=False):
         # Wait at least 1/4 second just in case documents are about to change.
         time.sleep(0.25)
-        if seconds is False:
-            seconds = self.wait_time
-        doc_str = driver.execute_script(
-            "return window.theApp.page.view.state.doc.toString()"
-        )
-        doc2_str = driver2.execute_script(
-            "return window.theApp.page.view.state.doc.toString()"
-        )
-        if doc_str != doc2_str:
-            # The strings don't match.
+        timeout = self.wait_time if seconds is False else seconds
+        deadline = time.monotonic() + timeout
+        snapshot_js = """
+            var fn = document.getElementById('footnote-box-container');
+            return [
+                window.theApp.page.view.state.doc.toString(),
+                fn ? fn.textContent : ''
+            ];
+        """
+        while True:
+            snap1 = driver.execute_script(snapshot_js)
+            snap2 = driver2.execute_script(snapshot_js)
+            if snap1 == snap2:
+                return
+            if time.monotonic() >= deadline:
+                raise TimeoutException(
+                    f"Documents did not sync within {timeout}s: "
+                    f"{str(snap1)[:120]} != {str(snap2)[:120]}"
+                )
             time.sleep(0.1)
-            self.wait_for_doc_sync(driver, driver2, seconds - 0.1)
 
     def add_footnote(
         self, driver, footnote_pos, footnote_content, footnote_num

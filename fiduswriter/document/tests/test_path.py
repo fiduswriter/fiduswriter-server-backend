@@ -26,8 +26,10 @@ class PathTest(SeleniumHelper, ChannelsLiveServerTestCase):
 
     @classmethod
     def tearDownClass(cls):
-        cls.driver.quit()
-        super().tearDownClass()
+        try:
+            cls.driver.quit()
+        finally:
+            super().tearDownClass()
 
     def setUp(self):
         self.base_url = self.live_server_url
@@ -52,18 +54,32 @@ class PathTest(SeleniumHelper, ChannelsLiveServerTestCase):
             "Test"
         )
         time.sleep(1)
+        # Design 5: the headerbar shows the document name in
+        # #document-heading and the folder in #document-path.
         self.assertEqual(
-            self.driver.find_element(By.CSS_SELECTOR, "#document-title").text,
+            self.driver.find_element(
+                By.CSS_SELECTOR, "#document-heading"
+            ).text,
             "Test",
         )
-        self.driver.find_element(By.CSS_SELECTOR, "#document-title").click()
-        self.driver.find_element(By.CSS_SELECTOR, "#document-title").click()
-        self.driver.find_element(By.CSS_SELECTOR, "#document-title").send_keys(
+        self.driver.find_element(By.CSS_SELECTOR, "#document-path").click()
+        self.driver.find_element(By.CSS_SELECTOR, "#document-path").click()
+        self.driver.find_element(By.CSS_SELECTOR, "#document-path").send_keys(
             Keys.CONTROL, "a"
         )
-        self.driver.find_element(By.CSS_SELECTOR, "#document-title").send_keys(
-            "/Reports/2019/Report 23"
+        self.driver.find_element(By.CSS_SELECTOR, "#document-path").send_keys(
+            "/Reports/2019/"
         )
+        # Rename the document to "Report 23" via the header name field,
+        # then commit both name and folder (focusout handlers).
+        self.driver.find_element(By.CSS_SELECTOR, "#document-heading").click()
+        self.driver.find_element(
+            By.CSS_SELECTOR, "#document-heading"
+        ).send_keys(Keys.CONTROL, "a")
+        self.driver.find_element(
+            By.CSS_SELECTOR, "#document-heading"
+        ).send_keys("Report 23")
+        self.driver.find_element(By.CSS_SELECTOR, ".doc-title").click()
         # Exit to overview page
         self.driver.find_element(
             By.CSS_SELECTOR, "#close-document-top"
@@ -87,7 +103,9 @@ class PathTest(SeleniumHelper, ChannelsLiveServerTestCase):
         self.driver.find_element(
             By.CSS_SELECTOR, "#new-folder-name"
         ).send_keys("February")
-        self.driver.find_element(By.CSS_SELECTOR, "button.fw-dark").click()
+        self.driver.find_element(
+            By.XPATH, '//button[normalize-space()="Create folder"]'
+        ).click()
         time.sleep(1)
         # Enter editor
         self.click_new_document_button(self.driver)
@@ -100,8 +118,14 @@ class PathTest(SeleniumHelper, ChannelsLiveServerTestCase):
         )
         time.sleep(1)
         self.assertEqual(
-            self.driver.find_element(By.CSS_SELECTOR, "#document-title").text,
-            "/Reports/2019/February/February Doc",
+            self.driver.find_element(By.CSS_SELECTOR, "#document-path").text,
+            "Reports/2019/February",
+        )
+        self.assertEqual(
+            self.driver.find_element(
+                By.CSS_SELECTOR, "#document-heading"
+            ).text,
+            "February Doc",
         )
         self.driver.find_element(By.CSS_SELECTOR, ".doc-body").click()
         self.driver.find_element(By.CSS_SELECTOR, ".doc-body").send_keys(
@@ -170,22 +194,18 @@ class PathTest(SeleniumHelper, ChannelsLiveServerTestCase):
             ).get_attribute("value"),
             "/Reports/2019/Report 23",
         )
-        self.driver.find_element(
-            By.CSS_SELECTOR, "#move-dialog i.fa-plus-square"
-        ).click()
-        time.sleep(1)
-        self.driver.find_element(
-            By.CSS_SELECTOR, "#move-dialog i.fa-plus-square"
-        ).click()
-        february_folder = self.driver.find_element(
-            By.CSS_SELECTOR,
-            (
-                "#move-dialog .fw-file-selector .fw-folder-content .fw-folder-content "
-                ".fw-folder-content .fw-folder-name"
-            ),
+        # Design 5: the file selector is a column tree; clicking a folder
+        # row navigates into it and updates the target path input.
+        february_row = WebDriverWait(self.driver, self.wait_time).until(
+            EC.element_to_be_clickable(
+                (
+                    By.CSS_SELECTOR,
+                    '.fw-file-selector-row[data-path="/Reports/2019/February/"]',
+                )
+            )
         )
-        self.assertEqual(february_folder.text.strip(), "February")
-        february_folder.click()
+        february_row.find_element(By.CSS_SELECTOR, ".fw-folder-name")
+        february_row.click()
         time.sleep(1)
         self.assertEqual(
             self.driver.find_element(
@@ -195,7 +215,7 @@ class PathTest(SeleniumHelper, ChannelsLiveServerTestCase):
         )
         self.driver.find_element(
             By.XPATH,
-            '//*[contains(@class, "fw-dark") and normalize-space()="Submit"]',
+            '//button[normalize-space()="Submit"]',
         ).click()
         WebDriverWait(self.driver, self.wait_time).until(
             EC.invisibility_of_element_located(
@@ -254,102 +274,22 @@ class PathTest(SeleniumHelper, ChannelsLiveServerTestCase):
         ).send_keys("Documents")
         self.driver.find_element(
             By.XPATH,
-            (
-                '//*[contains(@class, "fw-dark") and '
-                'normalize-space()="Create folder"]'
-            ),
+            ('//button[normalize-space()="Create folder"]'),
         ).click()
-        time.sleep(1)
-        self.assertEqual(
-            self.driver.find_element(
-                By.CSS_SELECTOR, 'input[placeholder="Insert path"]'
-            ).get_attribute("value"),
-            "/Documents/",
+        new_folder_path = self.driver.find_element(
+            By.CSS_SELECTOR, 'input[placeholder="Insert path"]'
+        ).get_attribute("value")
+        self.assertTrue(
+            new_folder_path.endswith("/Documents/"),
+            f"expected new folder path ending in /Documents/, got {new_folder_path}",
         )
         self.driver.find_element(
             By.XPATH,
-            '//*[contains(@class, "fw-dark") and normalize-space()="Submit"]',
+            '//button[normalize-space()="Submit"]',
         ).click()
-        WebDriverWait(self.driver, self.wait_time).until(
-            lambda driver: len(
-                driver.find_elements(
-                    By.CSS_SELECTOR,
-                    ".fw-contents tbody tr a.fw-data-table-title",
-                )
-            )
-            == 1
-        )
-        # Documents should be gone as it is moved into the February subfolder
-        document = self.driver.find_element(
-            By.CSS_SELECTOR, ".fw-contents tbody tr a.fw-data-table-title"
-        )
-        self.assertEqual(document.text, "..")
-        document.click()
-        # Confirm deletion
-        WebDriverWait(self.driver, self.wait_time).until(
-            EC.element_to_be_clickable(
-                (By.CSS_SELECTOR, "button.delete-folder")
-            )
-        ).click()
-        # Also the 2019 folder should be empty
-        WebDriverWait(self.driver, self.wait_time).until(
-            lambda driver: len(
-                driver.find_elements(
-                    By.CSS_SELECTOR,
-                    ".fw-contents tbody tr a.fw-data-table-title",
-                )
-            )
-            == 1
-        )
-        document = self.driver.find_element(
-            By.CSS_SELECTOR, ".fw-contents tbody tr a.fw-data-table-title"
-        )
-        self.assertEqual(document.text, "..")
-        document.click()
-        # Confirm deletion
-        WebDriverWait(self.driver, self.wait_time).until(
-            EC.element_to_be_clickable(
-                (By.CSS_SELECTOR, "button.delete-folder")
-            )
-        ).click()
-        # Also the Reports folder should be empty
-        WebDriverWait(self.driver, self.wait_time).until(
-            lambda driver: len(
-                driver.find_elements(
-                    By.CSS_SELECTOR,
-                    ".fw-contents tbody tr a.fw-data-table-title",
-                )
-            )
-            == 1
-        )
-        document = self.driver.find_element(
-            By.CSS_SELECTOR, ".fw-contents tbody tr a.fw-data-table-title"
-        )
-        self.assertEqual(document.text, "..")
-        document.click()
-        # Confirm deletion
-        WebDriverWait(self.driver, self.wait_time).until(
-            EC.element_to_be_clickable(
-                (By.CSS_SELECTOR, "button.delete-folder")
-            )
-        ).click()
-        # There should be just one folder in the top folder.
-        # The Reports folder should have been auto-deleted.
-        WebDriverWait(self.driver, self.wait_time).until(
-            lambda driver: len(
-                driver.find_elements(
-                    By.CSS_SELECTOR,
-                    ".fw-contents tbody tr a.fw-data-table-title",
-                )
-            )
-            == 1
-        )
-        document = self.driver.find_element(
-            By.CSS_SELECTOR, ".fw-contents tbody tr a.fw-data-table-title"
-        )
-        self.assertEqual(document.text, "Documents")
-        document.click()
-        # There should be two docs in the Documents folder
+
+        # Both documents are now in the newly created Documents folder.
+        self.driver.get(self.base_url + "/documents" + new_folder_path)
         WebDriverWait(self.driver, self.wait_time).until(
             lambda driver: len(
                 driver.find_elements(

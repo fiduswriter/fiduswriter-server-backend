@@ -136,8 +136,20 @@ class TwoFactorTests(SeleniumHelper, ChannelsLiveServerTestCase):
         for attempt in range(3):
             self.enter_two_factor_code(driver, totp.now())
             try:
-                # The setup dialog closes and reloads the page on success;
-                # the switch comes back checked.
+                # After successful verification the one-time recovery codes
+                # are shown once; clicking 'Done' dismisses the dialog and
+                # reloads the page, after which the switch comes back checked.
+                done_button = WebDriverWait(driver, self.wait_time).until(
+                    EC.element_to_be_clickable(
+                        (
+                            By.XPATH,
+                            '//*[@id="two-factor-recovery-codes-dialog"]'
+                            '/ancestor::div[contains(@class, "fw-dialog")]'
+                            '//button[normalize-space()="Done"]',
+                        )
+                    )
+                )
+                done_button.click()
                 WebDriverWait(driver, self.wait_time).until(
                     EC.presence_of_element_located(
                         (By.CSS_SELECTOR, "#setup-two-factor:checked")
@@ -201,8 +213,7 @@ class TwoFactorTests(SeleniumHelper, ChannelsLiveServerTestCase):
         self.assertGreater(
             len(secret_key),
             0,
-            "empty secret shown: "
-            f"{secret_code.get_attribute('outerHTML')}",
+            "empty secret shown: " f"{secret_code.get_attribute('outerHTML')}",
         )
         self.assertTrue(
             all(c in "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567=" for c in secret_key),
@@ -210,12 +221,22 @@ class TwoFactorTests(SeleniumHelper, ChannelsLiveServerTestCase):
         )
 
         # Enter a valid TOTP code; the field verifies it as soon as the sixth
-        # digit is typed.
+        # digit is typed. The recovery codes dialog then asks to be
+        # dismissed with 'Done', which reloads the profile page.
         totp = pyotp.TOTP(secret_key)
         self.enter_two_factor_code(self.drivers[0], totp.now())
 
-        # On success the dialog closes and the page reloads; the profile
-        # dialog comes back with the enabled status shown.
+        done_button = WebDriverWait(self.drivers[0], self.wait_time).until(
+            EC.element_to_be_clickable(
+                (
+                    By.XPATH,
+                    '//*[@id="two-factor-recovery-codes-dialog"]'
+                    '/ancestor::div[contains(@class, "fw-dialog")]'
+                    '//button[normalize-space()="Done"]',
+                )
+            )
+        )
+        done_button.click()
         self.wait_for_profile_page(self.drivers[0])
         enabled_status = WebDriverWait(self.drivers[0], self.wait_time).until(
             EC.visibility_of_element_located(

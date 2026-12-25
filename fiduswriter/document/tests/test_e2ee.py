@@ -38,8 +38,10 @@ class E2EEBasicTest(SeleniumHelper, ChannelsLiveServerTestCase):
 
     @classmethod
     def tearDownClass(cls):
-        cls.driver.quit()
-        super().tearDownClass()
+        try:
+            cls.driver.quit()
+        finally:
+            super().tearDownClass()
 
     def setUp(self):
         self.base_url = self.live_server_url
@@ -234,9 +236,7 @@ class E2EEBasicTest(SeleniumHelper, ChannelsLiveServerTestCase):
 
         # Enter the password
         self._fill_input("e2ee-password-input", password)
-        self.driver.find_element(
-            By.CSS_SELECTOR, ".fw-dialog .fw-dark"
-        ).click()
+        self.click_dialog_button("Decrypt")
 
         # Wait for editor to load
         WebDriverWait(self.driver, self.wait_time).until(
@@ -284,9 +284,7 @@ class E2EEBasicTest(SeleniumHelper, ChannelsLiveServerTestCase):
 
         # Enter wrong password
         self._fill_input("e2ee-password-input", "WrongPass1")
-        self.driver.find_element(
-            By.CSS_SELECTOR, ".fw-dialog .fw-dark"
-        ).click()
+        self.click_dialog_button("Decrypt")
 
         # Wait for the error dialog
         WebDriverWait(self.driver, self.wait_time).until(
@@ -296,7 +294,7 @@ class E2EEBasicTest(SeleniumHelper, ChannelsLiveServerTestCase):
         # Verify both Retry and Cancel buttons exist
         buttons = self.driver.find_elements(
             By.CSS_SELECTOR,
-            "#e2ee-decryption-failed ~ .fw-dialog-buttonpane .fw-button",
+            '[aria-describedby="e2ee-decryption-failed"] button.fw-button',
         )
         button_texts = [b.text for b in buttons]
         self.assertTrue(
@@ -490,11 +488,7 @@ class E2EEBasicTest(SeleniumHelper, ChannelsLiveServerTestCase):
         )
 
         # Click Change Password
-        WebDriverWait(self.driver, self.wait_time).until(
-            EC.element_to_be_clickable(
-                (By.CSS_SELECTOR, ".fw-dialog .fw-dark")
-            )
-        ).click()
+        self.click_dialog_button("Change Password")
 
         # Wait for the flag set by the MutationObserver above.
         # Password change involves deriving the new key at 600 000 iterations,
@@ -548,9 +542,7 @@ class E2EEBasicTest(SeleniumHelper, ChannelsLiveServerTestCase):
         )
 
         self._fill_input("e2ee-password-input", new_password)
-        self.driver.find_element(
-            By.CSS_SELECTOR, ".fw-dialog .fw-dark"
-        ).click()
+        self.click_dialog_button("Decrypt")
 
         WebDriverWait(self.driver, self.wait_time).until(
             EC.presence_of_element_located((By.CLASS_NAME, "editor-toolbar"))
@@ -672,8 +664,10 @@ class E2EEAccessRightsTest(SeleniumHelper, ChannelsLiveServerTestCase):
 
     @classmethod
     def tearDownClass(cls):
-        cls.driver.quit()
-        super().tearDownClass()
+        try:
+            cls.driver.quit()
+        finally:
+            super().tearDownClass()
 
     def setUp(self):
         self.base_url = self.live_server_url
@@ -904,9 +898,11 @@ class E2EECollaborationTest(EditorHelper, ChannelsLiveServerTestCase):
 
     @classmethod
     def tearDownClass(cls):
-        cls.driver.quit()
-        cls.driver2.quit()
-        super().tearDownClass()
+        try:
+            cls.driver.quit()
+            cls.driver2.quit()
+        finally:
+            super().tearDownClass()
 
     def setUp(self):
         self.user = self.create_user(
@@ -977,9 +973,7 @@ class E2EECollaborationTest(EditorHelper, ChannelsLiveServerTestCase):
             EC.presence_of_element_located((By.CSS_SELECTOR, ".fw-dialog"))
         )
         self.driver.find_element(By.ID, "e2ee").click()
-        self.driver.find_element(
-            By.CSS_SELECTOR, ".fw-dialog .fw-dark"
-        ).click()
+        self.click_dialog_button("Create")
 
         self._skip_passphrase_offer_if_present()
 
@@ -988,9 +982,7 @@ class E2EECollaborationTest(EditorHelper, ChannelsLiveServerTestCase):
         )
         self._fill_input("e2ee-new-password-input", password)
         self._fill_input("e2ee-confirm-password-input", password)
-        self.driver.find_element(
-            By.CSS_SELECTOR, ".fw-dialog .fw-dark"
-        ).click()
+        self.click_dialog_button("Create Encrypted Document")
 
         WebDriverWait(self.driver, self.wait_time).until(
             EC.presence_of_element_located((By.CLASS_NAME, "editor-toolbar"))
@@ -1009,9 +1001,7 @@ class E2EECollaborationTest(EditorHelper, ChannelsLiveServerTestCase):
             EC.presence_of_element_located((By.ID, "e2ee-password-input"))
         )
         self._fill_input("e2ee-password-input", password, driver=self.driver2)
-        self.driver2.find_element(
-            By.CSS_SELECTOR, ".fw-dialog .fw-dark"
-        ).click()
+        self.click_dialog_button("Decrypt", driver=self.driver2)
 
         WebDriverWait(self.driver2, self.wait_time).until(
             EC.presence_of_element_located((By.CLASS_NAME, "editor-toolbar"))
@@ -1081,9 +1071,7 @@ class E2EECollaborationTest(EditorHelper, ChannelsLiveServerTestCase):
             EC.presence_of_element_located((By.ID, "e2ee-password-input"))
         )
         self._fill_input("e2ee-password-input", password, driver=self.driver2)
-        self.driver2.find_element(
-            By.CSS_SELECTOR, ".fw-dialog .fw-dark"
-        ).click()
+        self.click_dialog_button("Decrypt", driver=self.driver2)
 
         WebDriverWait(self.driver2, self.wait_time).until(
             EC.presence_of_element_located((By.CLASS_NAME, "editor-toolbar"))
@@ -1120,8 +1108,10 @@ class E2EEPersonalPassphraseTest(SeleniumHelper, ChannelsLiveServerTestCase):
 
     @classmethod
     def tearDownClass(cls):
-        cls.driver.quit()
-        super().tearDownClass()
+        try:
+            cls.driver.quit()
+        finally:
+            super().tearDownClass()
 
     def setUp(self):
         self.base_url = self.live_server_url
@@ -1174,9 +1164,7 @@ class E2EEPersonalPassphraseTest(SeleniumHelper, ChannelsLiveServerTestCase):
             EC.presence_of_element_located((By.CSS_SELECTOR, ".fw-dialog"))
         )
         self.driver.find_element(By.ID, "e2ee").click()
-        self.driver.find_element(
-            By.CSS_SELECTOR, ".fw-dialog .fw-dark"
-        ).click()
+        self.click_dialog_button("Create")
 
         # Wait for passphrase setup offer dialog
         time.sleep(1)
@@ -1261,11 +1249,7 @@ class E2EEPersonalPassphraseTest(SeleniumHelper, ChannelsLiveServerTestCase):
             EC.presence_of_element_located((By.CSS_SELECTOR, ".fw-dialog"))
         )
         self.driver.find_element(By.ID, "e2ee").click()
-        WebDriverWait(self.driver, self.wait_time).until(
-            EC.element_to_be_clickable(
-                (By.CSS_SELECTOR, ".fw-dialog .fw-dark")
-            )
-        ).click()
+        self.click_dialog_button("Create")
 
         # Wait for passphrase setup offer dialog and click "Set Up Passphrase"
         setup_btn = WebDriverWait(self.driver, self.wait_time).until(
@@ -1273,7 +1257,7 @@ class E2EEPersonalPassphraseTest(SeleniumHelper, ChannelsLiveServerTestCase):
                 (
                     By.XPATH,
                     "//div[contains(@class, 'fw-dialog')]//button["
-                    "contains(text(), 'Set Up Passphrase')]",
+                    "contains(normalize-space(.), 'Set Up Passphrase')]",
                 )
             )
         )
@@ -1826,9 +1810,7 @@ class E2EEPersonalPassphraseTest(SeleniumHelper, ChannelsLiveServerTestCase):
             EC.presence_of_element_located((By.CSS_SELECTOR, ".fw-dialog"))
         )
         self.driver.find_element(By.ID, "e2ee").click()
-        self.driver.find_element(
-            By.CSS_SELECTOR, ".fw-dialog .fw-dark"
-        ).click()
+        self.click_dialog_button("Create")
 
         # Wait for editor to load (passphrase mode creates doc immediately)
         WebDriverWait(self.driver, self.wait_time).until(
@@ -2025,9 +2007,7 @@ class E2EEPersonalPassphraseTest(SeleniumHelper, ChannelsLiveServerTestCase):
 
         # Enter the document password
         self._fill_input("e2ee-password-input", prefilled_password)
-        self.driver.find_element(
-            By.CSS_SELECTOR, ".fw-dialog .fw-dark"
-        ).click()
+        self.click_dialog_button("Decrypt")
 
         # Wait for editor to load
         WebDriverWait(self.driver, self.wait_time).until(

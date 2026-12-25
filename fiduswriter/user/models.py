@@ -251,7 +251,9 @@ class RecoveryCode(models.Model):
     """
 
     user = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="recovery_codes"
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="recovery_codes",
     )
     code_hash = models.CharField(max_length=128)
     used = models.BooleanField(default=False)
@@ -259,7 +261,9 @@ class RecoveryCode(models.Model):
 
     class Meta:
         indexes = [
-            models.Index(fields=["user", "used"], name="user_recove_user_id_a205ef_idx"),
+            models.Index(
+                fields=["user", "used"], name="user_recove_user_id_a205ef_idx"
+            ),
         ]
 
     def __str__(self):

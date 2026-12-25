@@ -1,6 +1,6 @@
+from testing.selenium_helper import BrowserThread
 import time
 import sys
-import multiprocessing
 from tempfile import mkdtemp
 
 from selenium.webdriver.common.by import By
@@ -13,8 +13,44 @@ from django.conf import settings
 import os
 from selenium.webdriver.common.action_chains import ActionChains
 from selenium.webdriver.common.keys import Keys
-from selenium.common.exceptions import TimeoutException
+from selenium.common.exceptions import (
+    TimeoutException,
+    StaleElementReferenceException,
+    ElementClickInterceptedException,
+)
 from document.models import AccessRight
+
+
+def _click_top_dialog_button(driver, wait_time, label):
+    """Click the named button of the most recently opened dialog, retrying."""
+    deadline = time.monotonic() + wait_time
+    driver.implicitly_wait(0.2)
+    try:
+        while True:
+            try:
+                buttons = driver.find_elements(
+                    By.XPATH,
+                    (
+                        '(//div[contains(concat(" ", normalize-space(@class), '
+                        '" "), " fw-dialog ")])[last()]'
+                        f'//button[normalize-space()="{label}"]'
+                    ),
+                )
+                if not buttons:
+                    raise ElementClickInterceptedException(
+                        f"No visible button {label!r} yet"
+                    )
+                buttons[0].click()
+                return
+            except (
+                StaleElementReferenceException,
+                ElementClickInterceptedException,
+            ):
+                if time.monotonic() >= deadline:
+                    raise
+                time.sleep(0.3)
+    finally:
+        driver.implicitly_wait(wait_time)
 
 
 class OfflineTests(EditorHelper, ChannelsLiveServerTestCase):
@@ -42,9 +78,11 @@ class OfflineTests(EditorHelper, ChannelsLiveServerTestCase):
 
     @classmethod
     def tearDownClass(cls):
-        cls.driver.quit()
-        cls.driver2.quit()
-        super().tearDownClass()
+        try:
+            cls.driver.quit()
+            cls.driver2.quit()
+        finally:
+            super().tearDownClass()
 
     def setUp(self):
         self.user = self.create_user()
@@ -71,7 +109,7 @@ class OfflineTests(EditorHelper, ChannelsLiveServerTestCase):
         self.add_title(self.driver)
         self.driver.find_element(By.CLASS_NAME, "doc-body").click()
 
-        p1 = multiprocessing.Process(
+        p1 = BrowserThread(
             target=self.type_text, args=(self.driver, self.TEST_TEXT)
         )
         p1.start()
@@ -87,7 +125,7 @@ class OfflineTests(EditorHelper, ChannelsLiveServerTestCase):
         # Total: 25
         self.driver2.execute_script("window.testCaret.setSelection(25,25)")
 
-        p2 = multiprocessing.Process(
+        p2 = BrowserThread(
             target=self.type_text, args=(self.driver2, self.TEST_TEXT)
         )
         p2.start()
@@ -125,7 +163,7 @@ class OfflineTests(EditorHelper, ChannelsLiveServerTestCase):
         self.add_title(self.driver)
         self.driver.find_element(By.CLASS_NAME, "doc-body").click()
 
-        p1 = multiprocessing.Process(
+        p1 = BrowserThread(
             target=self.type_text, args=(self.driver, self.TEST_TEXT)
         )
         p1.start()
@@ -141,7 +179,7 @@ class OfflineTests(EditorHelper, ChannelsLiveServerTestCase):
         # Total: 25
         self.driver2.execute_script("window.testCaret.setSelection(25,25)")
 
-        p2 = multiprocessing.Process(
+        p2 = BrowserThread(
             target=self.type_text, args=(self.driver2, self.TEST_TEXT)
         )
         p2.start()
@@ -177,7 +215,7 @@ class OfflineTests(EditorHelper, ChannelsLiveServerTestCase):
         self.add_title(self.driver)
         self.driver.find_element(By.CLASS_NAME, "doc-body").click()
 
-        p1 = multiprocessing.Process(
+        p1 = BrowserThread(
             target=self.type_text, args=(self.driver, self.TEST_TEXT)
         )
         p1.start()
@@ -203,7 +241,7 @@ class OfflineTests(EditorHelper, ChannelsLiveServerTestCase):
         # Total: 25
         self.driver2.execute_script("window.testCaret.setSelection(25,25)")
 
-        p2 = multiprocessing.Process(
+        p2 = BrowserThread(
             target=self.type_text, args=(self.driver2, self.TEST_TEXT)
         )
         p2.start()
@@ -229,7 +267,7 @@ class OfflineTests(EditorHelper, ChannelsLiveServerTestCase):
 
         assert dialogtitle.text == "System message"
         self.driver2.find_element(
-            By.CSS_SELECTOR, ".fw-dialog button.fw-orange.fw-button"
+            By.CSS_SELECTOR, ".fw-dialog button.fw-button"
         ).click()
 
         change_tracking_boxes = self.driver2.find_elements(
@@ -251,7 +289,7 @@ class OfflineTests(EditorHelper, ChannelsLiveServerTestCase):
         self.add_title(self.driver)
         self.driver.find_element(By.CLASS_NAME, "doc-body").click()
 
-        p1 = multiprocessing.Process(
+        p1 = BrowserThread(
             target=self.type_text, args=(self.driver, self.TEST_TEXT)
         )
         p1.start()
@@ -277,7 +315,7 @@ class OfflineTests(EditorHelper, ChannelsLiveServerTestCase):
         # Total: 25
         self.driver2.execute_script("window.testCaret.setSelection(25,25)")
 
-        p2 = multiprocessing.Process(
+        p2 = BrowserThread(
             target=self.type_text, args=(self.driver2, self.TEST_TEXT)
         )
         p2.start()
@@ -303,7 +341,7 @@ class OfflineTests(EditorHelper, ChannelsLiveServerTestCase):
 
         assert dialogtitle.text == "System message"
         self.driver2.find_element(
-            By.CSS_SELECTOR, ".fw-dialog button.fw-orange.fw-button"
+            By.CSS_SELECTOR, ".fw-dialog button.fw-button"
         ).click()
 
         change_tracking_boxes = self.driver2.find_elements(
@@ -329,7 +367,7 @@ class OfflineTests(EditorHelper, ChannelsLiveServerTestCase):
         self.add_title(self.driver)
         self.driver.find_element(By.CLASS_NAME, "doc-body").click()
 
-        p1 = multiprocessing.Process(
+        p1 = BrowserThread(
             target=self.type_text, args=(self.driver, self.TEST_TEXT)
         )
         p1.start()
@@ -350,7 +388,7 @@ class OfflineTests(EditorHelper, ChannelsLiveServerTestCase):
         # Total: 25
         self.driver2.execute_script("window.testCaret.setSelection(25,25)")
 
-        p2 = multiprocessing.Process(
+        p2 = BrowserThread(
             target=self.type_text, args=(self.driver2, self.TEST_TEXT)
         )
         p2.start()
@@ -376,7 +414,7 @@ class OfflineTests(EditorHelper, ChannelsLiveServerTestCase):
 
         assert dialogtitle.text == "System message"
         self.driver2.find_element(
-            By.CSS_SELECTOR, ".fw-dialog button.fw-orange.fw-button"
+            By.CSS_SELECTOR, ".fw-dialog button.fw-button"
         ).click()
 
         change_tracking_boxes = self.driver2.find_elements(
@@ -400,7 +438,7 @@ class OfflineTests(EditorHelper, ChannelsLiveServerTestCase):
         self.add_title(self.driver)
         self.driver.find_element(By.CLASS_NAME, "doc-body").click()
 
-        p1 = multiprocessing.Process(
+        p1 = BrowserThread(
             target=self.type_text, args=(self.driver, self.TEST_TEXT)
         )
         p1.start()
@@ -416,7 +454,7 @@ class OfflineTests(EditorHelper, ChannelsLiveServerTestCase):
         # Total: 25
         self.driver2.execute_script("window.testCaret.setSelection(25,25)")
 
-        p2 = multiprocessing.Process(
+        p2 = BrowserThread(
             target=self.type_text, args=(self.driver2, self.TEST_TEXT)
         )
         p2.start()
@@ -446,58 +484,86 @@ class OfflineTests(EditorHelper, ChannelsLiveServerTestCase):
         """
         # The history length stored by the server is shortened from 1000 to 1.
         WebsocketConsumer.history_length = 1
+        try:
+            self.load_document_editor(self.driver, self.doc)
+            self.load_document_editor(self.driver2, self.doc)
 
-        self.load_document_editor(self.driver, self.doc)
-        self.load_document_editor(self.driver2, self.doc)
+            self.add_title(self.driver)
+            # Seed a known base text into the body paragraph via a PM transaction.
+            pos_js = """
+                var view = window.theApp.page.view;
+                var p = document.querySelector('.doc-body p');
+                if (!p) return null;
+                return view.posAtDOM(p, 0);
+            """
+            WebDriverWait(self.driver, self.wait_time).until(
+                lambda d: d.execute_script(pos_js) is not None
+            )
+            pos1 = self.driver.execute_script(pos_js)
+            self.driver.execute_script(
+                "var v = window.theApp.page.view;"
+                "v.dispatch(v.state.tr.insertText('ABCDEFGHIJ', arguments[0], arguments[0]));",
+                pos1,
+            )
+            WebDriverWait(self.driver2, self.wait_time).until(
+                lambda d: "ABCDEFGHIJ"
+                in d.execute_script(
+                    "return window.theApp.page.view.state.doc.textContent"
+                )
+            )
+            self.wait_for_doc_sync(self.driver, self.driver2)
 
-        self.add_title(self.driver)
-        self.driver.find_element(By.CLASS_NAME, "doc-body").click()
+            # Find exact matching base position on driver 2.
+            pos2 = pos1 + 5
 
-        p1 = multiprocessing.Process(
-            target=self.type_text, args=(self.driver, self.TEST_TEXT)
-        )
-        p1.start()
+            # Driver 2 goes offline and inserts text inside 'ABCDEFGHIJ'.
+            self.driver2.execute_script("window.theApp.page.ws.goOffline()")
+            self.driver2.execute_script(
+                "var v = window.theApp.page.view;"
+                "v.dispatch(v.state.tr.insertText('OFFLINE_INSERT', arguments[0] - 2, arguments[0] + 2));",
+                pos2,
+            )
+            self.assertIn(
+                "OFFLINE_INSERT",
+                self.driver2.execute_script(
+                    "return window.theApp.page.view.state.doc.textContent"
+                ),
+            )
 
-        # Wait for the first processor to write some text
-        self.wait_for_doc_size(self.driver2, 32)
+            # Online user deletes a base range strictly containing the
+            # offline replaced span (guaranteed ChangeSet conflict).
+            self.driver.execute_script(
+                "var v = window.theApp.page.view;"
+                "var p = arguments[0];"
+                "v.dispatch(v.state.tr.delete(p - 4, p + 4));",
+                pos2,
+            )
+            self.assertNotIn(
+                "EFGH",
+                self.driver.execute_script(
+                    "return window.theApp.page.view.state.doc.textContent"
+                ),
+            )
+            # Allow the online steps to reach and be saved on the server.
+            time.sleep(1.5)
 
-        # driver 2 goes offline
-        self.driver2.execute_script("window.theApp.page.ws.goOffline()")
+            # Driver 2 goes online: with unsent offline steps the client asks
+            # the server for a version check offline, which triggers
+            # refetch_doc and the merge flow on both consumers.
+            self.driver2.execute_script("window.theApp.page.ws.goOnline()")
 
-        self.driver2.find_element(By.CLASS_NAME, "doc-body").click()
-
-        # Start writing text in the middle to cause conflict
-        # when online user deletes data.
-        self.driver2.execute_script("window.testCaret.setSelection(27,27)")
-
-        p2 = multiprocessing.Process(
-            target=self.type_text, args=(self.driver2, self.TEST_TEXT)
-        )
-        p2.start()
-        p1.join()
-        p2.join()
-
-        # Delete all the content from client 1 to cause conflict.
-        for i in range(0, len(self.TEST_TEXT)):
-            actions = ActionChains(self.driver)
-            actions.send_keys(Keys.BACKSPACE)
-            actions.perform()
-
-        # Driver 2 goes online
-        self.driver2.execute_script("window.theApp.page.ws.goOnline()")
-
-        # Check whether the merge window is available in driver2
-        element = WebDriverWait(self.driver2, self.wait_time).until(
-            EC.visibility_of_element_located((By.ID, "editor-merge-view"))
-        )
-        self.assertEqual(element.is_displayed(), True)
-        # Check that the documents in main editors are synced!
-        self.assertEqual(
-            self.get_contents(self.driver2), self.get_contents(self.driver)
-        )
-
-        # Change the websocket history length back to its original value
-        WebsocketConsumer.history_length = 1000
+            # Check whether the merge window is available in driver2
+            element = WebDriverWait(self.driver2, self.wait_time).until(
+                EC.visibility_of_element_located((By.ID, "editor-merge-view"))
+            )
+            self.assertEqual(element.is_displayed(), True)
+            # Check that the documents in main editors are synced!
+            self.assertEqual(
+                self.get_contents(self.driver2), self.get_contents(self.driver)
+            )
+        finally:
+            # Change the websocket history length back to its original value
+            WebsocketConsumer.history_length = 1000
 
 
 class FunctionalOfflineTests(EditorHelper, ChannelsLiveServerTestCase):
@@ -525,8 +591,10 @@ class FunctionalOfflineTests(EditorHelper, ChannelsLiveServerTestCase):
 
     @classmethod
     def tearDownClass(cls):
-        cls.driver.quit()
-        super().tearDownClass()
+        try:
+            cls.driver.quit()
+        finally:
+            super().tearDownClass()
 
     def setUp(self):
         self.user = self.create_user()
@@ -598,7 +666,7 @@ class FunctionalOfflineTests(EditorHelper, ChannelsLiveServerTestCase):
         # LOCAL MACHINE to the input tag
         upload_image_url = WebDriverWait(self.driver, self.wait_time).until(
             EC.presence_of_element_located(
-                (By.XPATH, '//*[@id="editimage"]/div[1]/input[2]')
+                (By.CSS_SELECTOR, "#editimage input.fw-media-file-input")
             )
         )
         upload_image_url.send_keys(image_path)
@@ -609,17 +677,9 @@ class FunctionalOfflineTests(EditorHelper, ChannelsLiveServerTestCase):
             '//*[contains(@class, "fw-button") and normalize-space()="Upload"]',
         ).click()
 
-        # click on 'Use image' button
-        WebDriverWait(self.driver, self.wait_time).until(
-            EC.element_to_be_clickable(
-                (By.CSS_SELECTOR, ".fw-data-table i.fa-check")
-            )
-        )
-
-        self.driver.find_element(
-            By.XPATH, '//*[normalize-space()="Use image"]'
-        ).click()
-        self.driver.find_element(By.CSS_SELECTOR, "button.fw-dark").click()
+        # click on 'Use image' button, then 'Insert' in the figure dialog
+        _click_top_dialog_button(self.driver, self.wait_time, "Use image")
+        _click_top_dialog_button(self.driver, self.wait_time, "Insert")
 
         caption = WebDriverWait(self.driver, self.wait_time).until(
             EC.presence_of_element_located(
@@ -716,7 +776,7 @@ class FunctionalOfflineTests(EditorHelper, ChannelsLiveServerTestCase):
 
         save_revision_button = self.driver.find_element(
             By.XPATH,
-            "//span[contains(@title,'Save a revision of " + "the document.')]",
+            "//span[contains(@title,'Save a snapshot of " + "the document.')]",
         )
         save_revision_button_classes = save_revision_button.get_attribute(
             "class"
@@ -849,14 +909,10 @@ class FunctionalOfflineTests(EditorHelper, ChannelsLiveServerTestCase):
             )
         )
 
-        # Now go offline
+        # Now go offline and navigate to another URL that renders the
+        # documents overview so it is loaded from IndexedDB.
         self.driver.execute_script("window.theApp.ws.goOffline()")
-
-        # Click the documents overview page button to see if it's loaded from indexed DB
-        doc_overview_menu = self.driver.find_element(
-            By.XPATH, "//a[contains(@title,'edit documents')]"
-        )
-        doc_overview_menu.click()
+        self.driver.execute_script('window.theApp.goTo("/documents/")')
 
         # Check the document table is rendered even when offline!
         WebDriverWait(self.driver, self.wait_time).until(
@@ -902,9 +958,11 @@ class AccessRightsOfflineTests(EditorHelper, ChannelsLiveServerTestCase):
 
     @classmethod
     def tearDownClass(cls):
-        cls.driver.quit()
-        cls.driver2.quit()
-        super().tearDownClass()
+        try:
+            cls.driver.quit()
+            cls.driver2.quit()
+        finally:
+            super().tearDownClass()
 
     def setUp(self):
         super().setUp()
@@ -947,7 +1005,7 @@ class AccessRightsOfflineTests(EditorHelper, ChannelsLiveServerTestCase):
         self.add_title(self.driver)
         self.driver.find_element(By.CLASS_NAME, "doc-body").click()
 
-        p1 = multiprocessing.Process(
+        p1 = BrowserThread(
             target=self.type_text, args=(self.driver, self.TEST_TEXT)
         )
         p1.start()
@@ -963,7 +1021,7 @@ class AccessRightsOfflineTests(EditorHelper, ChannelsLiveServerTestCase):
         # Total: 25
         self.driver2.execute_script("window.testCaret.setSelection(25,25)")
 
-        p2 = multiprocessing.Process(
+        p2 = BrowserThread(
             target=self.type_text, args=(self.driver2, self.TEST_TEXT)
         )
         p2.start()
@@ -1080,7 +1138,7 @@ class AccessRightsOfflineTests(EditorHelper, ChannelsLiveServerTestCase):
         self.add_title(self.driver)
         self.driver.find_element(By.CLASS_NAME, "doc-body").click()
 
-        p1 = multiprocessing.Process(
+        p1 = BrowserThread(
             target=self.type_text, args=(self.driver, self.TEST_TEXT)
         )
         p1.start()
@@ -1096,7 +1154,7 @@ class AccessRightsOfflineTests(EditorHelper, ChannelsLiveServerTestCase):
         # Total: 25
         self.driver2.execute_script("window.testCaret.setSelection(25,25)")
 
-        p2 = multiprocessing.Process(
+        p2 = BrowserThread(
             target=self.type_text, args=(self.driver2, self.TEST_TEXT)
         )
         p2.start()

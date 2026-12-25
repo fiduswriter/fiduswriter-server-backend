@@ -1,7 +1,7 @@
+from testing.selenium_helper import BrowserThread
 import os
 import sys
 import time
-import multiprocessing
 from random import randrange
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
@@ -39,9 +39,11 @@ class OneUserTwoBrowsersTests(EditorHelper, ChannelsLiveServerTestCase):
 
     @classmethod
     def tearDownClass(cls):
-        cls.driver.quit()
-        cls.driver2.quit()
-        super().tearDownClass()
+        try:
+            cls.driver.quit()
+            cls.driver2.quit()
+        finally:
+            super().tearDownClass()
 
     def tearDown(self):
         super().tearDown()
@@ -130,10 +132,10 @@ class OneUserTwoBrowsersTests(EditorHelper, ChannelsLiveServerTestCase):
         first_part = "Here is "
         second_part = "my title"
 
-        p1 = multiprocessing.Process(
+        p1 = BrowserThread(
             target=self.input_text, args=(title_input, second_part)
         )
-        p2 = multiprocessing.Process(
+        p2 = BrowserThread(
             target=self.input_text, args=(title_input2, first_part)
         )
         p1.start()
@@ -158,10 +160,10 @@ class OneUserTwoBrowsersTests(EditorHelper, ChannelsLiveServerTestCase):
         body_input.click()
         body_input2.click()
 
-        p1 = multiprocessing.Process(
+        p1 = BrowserThread(
             target=self.input_text, args=(body_input, self.TEST_TEXT)
         )
-        p2 = multiprocessing.Process(
+        p2 = BrowserThread(
             target=self.input_text, args=(body_input2, self.TEST_TEXT)
         )
         p1.start()
@@ -205,7 +207,7 @@ class OneUserTwoBrowsersTests(EditorHelper, ChannelsLiveServerTestCase):
         # Total: 22
         self.driver.execute_script("window.testCaret.setSelection(24,24)")
 
-        p1 = multiprocessing.Process(
+        p1 = BrowserThread(
             target=self.input_text, args=(document_input, self.TEST_TEXT)
         )
         p1.start()
@@ -219,9 +221,7 @@ class OneUserTwoBrowsersTests(EditorHelper, ChannelsLiveServerTestCase):
 
         self.driver2.execute_script("window.testCaret.setSelection(24,29)")
 
-        p2 = multiprocessing.Process(
-            target=self.make_bold, args=(self.driver2,)
-        )
+        p2 = BrowserThread(target=self.make_bold, args=(self.driver2,))
         p2.start()
         p1.join()
         p2.join()
@@ -260,7 +260,7 @@ class OneUserTwoBrowsersTests(EditorHelper, ChannelsLiveServerTestCase):
         # Total: 23
         self.driver.execute_script("window.testCaret.setSelection(24,24)")
 
-        p1 = multiprocessing.Process(
+        p1 = BrowserThread(
             target=self.input_text, args=(document_input, self.TEST_TEXT)
         )
         p1.start()
@@ -274,9 +274,7 @@ class OneUserTwoBrowsersTests(EditorHelper, ChannelsLiveServerTestCase):
 
         self.driver2.execute_script("window.testCaret.setSelection(24,29)")
 
-        p2 = multiprocessing.Process(
-            target=self.make_italic, args=(self.driver2,)
-        )
+        p2 = BrowserThread(target=self.make_italic, args=(self.driver2,))
         p2.start()
         p1.join()
         p2.join()
@@ -314,7 +312,7 @@ class OneUserTwoBrowsersTests(EditorHelper, ChannelsLiveServerTestCase):
         # Total: 23
         self.driver.execute_script("window.testCaret.setSelection(24,24)")
 
-        p1 = multiprocessing.Process(
+        p1 = BrowserThread(
             target=self.input_text,
             args=(document_input, self.MULTILINE_TEST_TEXT),
         )
@@ -329,9 +327,7 @@ class OneUserTwoBrowsersTests(EditorHelper, ChannelsLiveServerTestCase):
 
         self.driver2.execute_script("window.testCaret.setSelection(24,24)")
 
-        p2 = multiprocessing.Process(
-            target=self.make_numberedlist, args=(self.driver2,)
-        )
+        p2 = BrowserThread(target=self.make_numberedlist, args=(self.driver2,))
         p2.start()
         p2.join()
 
@@ -340,9 +336,7 @@ class OneUserTwoBrowsersTests(EditorHelper, ChannelsLiveServerTestCase):
 
         self.driver2.execute_script("window.testCaret.setSelection(42,42)")
 
-        p2 = multiprocessing.Process(
-            target=self.make_numberedlist, args=(self.driver2,)
-        )
+        p2 = BrowserThread(target=self.make_numberedlist, args=(self.driver2,))
         p2.start()
 
         p1.join()
@@ -382,7 +376,7 @@ class OneUserTwoBrowsersTests(EditorHelper, ChannelsLiveServerTestCase):
         # Total: 23
         self.driver.execute_script("window.testCaret.setSelection(24,24)")
 
-        p1 = multiprocessing.Process(
+        p1 = BrowserThread(
             target=self.input_text,
             args=(document_input, self.MULTILINE_TEST_TEXT),
         )
@@ -397,9 +391,7 @@ class OneUserTwoBrowsersTests(EditorHelper, ChannelsLiveServerTestCase):
 
         self.driver2.execute_script("window.testCaret.setSelection(24,24)")
 
-        p2 = multiprocessing.Process(
-            target=self.make_bulletlist, args=(self.driver2,)
-        )
+        p2 = BrowserThread(target=self.make_bulletlist, args=(self.driver2,))
         p2.start()
         p2.join()
 
@@ -408,9 +400,7 @@ class OneUserTwoBrowsersTests(EditorHelper, ChannelsLiveServerTestCase):
 
         self.driver2.execute_script("window.testCaret.setSelection(42,42)")
 
-        p2 = multiprocessing.Process(
-            target=self.make_bulletlist, args=(self.driver2,)
-        )
+        p2 = BrowserThread(target=self.make_bulletlist, args=(self.driver2,))
         p2.start()
 
         p1.join()
@@ -450,7 +440,7 @@ class OneUserTwoBrowsersTests(EditorHelper, ChannelsLiveServerTestCase):
         # Total: 22
         self.driver.execute_script("window.testCaret.setSelection(24,24)")
 
-        p1 = multiprocessing.Process(
+        p1 = BrowserThread(
             target=self.input_text, args=(document_input, self.TEST_TEXT)
         )
         p1.start()
@@ -464,9 +454,7 @@ class OneUserTwoBrowsersTests(EditorHelper, ChannelsLiveServerTestCase):
 
         self.driver2.execute_script("window.testCaret.setSelection(24,24)")
 
-        p2 = multiprocessing.Process(
-            target=self.make_blockquote, args=(self.driver2,)
-        )
+        p2 = BrowserThread(target=self.make_blockquote, args=(self.driver2,))
         p2.start()
         p2.join()
         p1.join()
@@ -518,7 +506,7 @@ class OneUserTwoBrowsersTests(EditorHelper, ChannelsLiveServerTestCase):
         # Total: 23
         self.driver.execute_script("window.testCaret.setSelection(24,24)")
 
-        p1 = multiprocessing.Process(
+        p1 = BrowserThread(
             target=self.input_text, args=(document_input, self.TEST_TEXT)
         )
         p1.start()
@@ -532,7 +520,7 @@ class OneUserTwoBrowsersTests(EditorHelper, ChannelsLiveServerTestCase):
 
         self.driver2.execute_script("window.testCaret.setSelection(24,29)")
 
-        p2 = multiprocessing.Process(target=self.addlink, args=(self.driver2,))
+        p2 = BrowserThread(target=self.addlink, args=(self.driver2,))
         p2.start()
         p1.join()
         p2.join()
@@ -584,7 +572,7 @@ class OneUserTwoBrowsersTests(EditorHelper, ChannelsLiveServerTestCase):
         # Total: 22
         self.driver.execute_script("window.testCaret.setSelection(24,24)")
 
-        p1 = multiprocessing.Process(
+        p1 = BrowserThread(
             target=self.input_text, args=(document_input, self.TEST_TEXT)
         )
         p1.start()
@@ -598,9 +586,7 @@ class OneUserTwoBrowsersTests(EditorHelper, ChannelsLiveServerTestCase):
 
         self.driver2.execute_script("window.testCaret.setSelection(27,27)")
 
-        p2 = multiprocessing.Process(
-            target=self.make_footnote, args=(self.driver2,)
-        )
+        p2 = BrowserThread(target=self.make_footnote, args=(self.driver2,))
         p2.start()
         p1.join()
         p2.join()
@@ -646,7 +632,7 @@ class OneUserTwoBrowsersTests(EditorHelper, ChannelsLiveServerTestCase):
         # Total: 22
         self.driver.execute_script("window.testCaret.setSelection(24,24)")
 
-        p1 = multiprocessing.Process(
+        p1 = BrowserThread(
             target=self.input_text, args=(document_input, self.TEST_TEXT)
         )
         p1.start()
@@ -660,7 +646,7 @@ class OneUserTwoBrowsersTests(EditorHelper, ChannelsLiveServerTestCase):
 
         self.driver2.execute_script("window.testCaret.setSelection(24,29)")
 
-        p2 = multiprocessing.Process(
+        p2 = BrowserThread(
             target=self.perform_delete_undo, args=(self.driver2,)
         )
         p2.start()
@@ -687,9 +673,11 @@ class OneUserTwoBrowsersTests(EditorHelper, ChannelsLiveServerTestCase):
             EC.presence_of_element_located((By.CLASS_NAME, "insert-math"))
         )
 
-        # type formula
+        # type formula. MathLive's <math-field> custom element can render
+        # without layout size until it has content, so wait for presence
+        # rather than visibility.
         math_field = WebDriverWait(driver, self.wait_time).until(
-            EC.visibility_of_element_located((By.CSS_SELECTOR, "math-field"))
+            EC.presence_of_element_located((By.CSS_SELECTOR, "math-field"))
         )
         # The MathLive virtual keyboard toggle is not reliable in headless
         # testing, so set the LaTeX value directly through the element's
@@ -726,7 +714,7 @@ class OneUserTwoBrowsersTests(EditorHelper, ChannelsLiveServerTestCase):
         # Total: 23
         self.driver.execute_script("window.testCaret.setSelection(24,24)")
 
-        p1 = multiprocessing.Process(
+        p1 = BrowserThread(
             target=self.input_text, args=(document_input, self.TEST_TEXT)
         )
         p1.start()
@@ -741,9 +729,7 @@ class OneUserTwoBrowsersTests(EditorHelper, ChannelsLiveServerTestCase):
 
         self.driver2.execute_script("window.testCaret.setSelection(27,27)")
 
-        p2 = multiprocessing.Process(
-            target=self.make_mathequation, args=(self.driver2,)
-        )
+        p2 = BrowserThread(target=self.make_mathequation, args=(self.driver2,))
         p2.start()
         p1.join()
         p2.join()
@@ -759,25 +745,36 @@ class OneUserTwoBrowsersTests(EditorHelper, ChannelsLiveServerTestCase):
         self.assertEqual(6, len(self.get_mathequation(self.driver2)))
 
     def add_comment(self, driver):
-        button = driver.find_element(By.XPATH, '//*[@title="Comment"]')
+        button = WebDriverWait(driver, self.wait_time).until(
+            EC.element_to_be_clickable((By.XPATH, '//*[@title="Comment"]'))
+        )
         button.click()
 
         textArea = WebDriverWait(driver, self.wait_time).until(
-            EC.presence_of_element_located(
-                (By.CSS_SELECTOR, ".ProseMirror-wrapper .ProseMirror")
+            EC.element_to_be_clickable(
+                (By.CSS_SELECTOR, "div#comment-editor .ProseMirror")
             )
         )
         textArea.click()
 
         self.input_text(textArea, "My comment")
 
-        driver.find_element(
-            By.CSS_SELECTOR, "div#comment-editor button.submit"
-        ).click()
+        submit = WebDriverWait(driver, self.wait_time).until(
+            EC.presence_of_element_located(
+                (
+                    By.CSS_SELECTOR,
+                    "div#comment-editor button.submit:not(.fw-disabled)",
+                )
+            )
+        )
+        driver.execute_script("arguments[0].click();", submit)
 
     def get_comment(self, driver):
-        comment = driver.find_element(By.CLASS_NAME, "comment-text-wrapper")
-
+        # Read the displayed comment paragraph rather than the whole
+        # wrapper, which can also contain an open answer/edit form.
+        comment = driver.find_element(
+            By.CSS_SELECTOR, ".comment-text-wrapper .comment-p"
+        )
         return comment.text
 
     def test_comment(self):
@@ -796,7 +793,7 @@ class OneUserTwoBrowsersTests(EditorHelper, ChannelsLiveServerTestCase):
         # Total: 22
         self.driver.execute_script("window.testCaret.setSelection(24,24)")
 
-        p1 = multiprocessing.Process(
+        p1 = BrowserThread(
             target=self.input_text, args=(document_input, self.TEST_TEXT)
         )
         p1.start()
@@ -810,9 +807,7 @@ class OneUserTwoBrowsersTests(EditorHelper, ChannelsLiveServerTestCase):
 
         self.driver2.execute_script("window.testCaret.setSelection(24,29)")
 
-        p2 = multiprocessing.Process(
-            target=self.add_comment, args=(self.driver2,)
-        )
+        p2 = BrowserThread(target=self.add_comment, args=(self.driver2,))
         p2.start()
         p1.join()
         p2.join()
@@ -834,10 +829,11 @@ class OneUserTwoBrowsersTests(EditorHelper, ChannelsLiveServerTestCase):
         self.driver.find_element(
             By.CSS_SELECTOR, "#comment-editor p"
         ).send_keys("MODIFICATION")
-        self.driver.find_element(By.CSS_SELECTOR, ".comment-is-major").click()
-        self.driver.find_element(
-            By.CSS_SELECTOR, "#comment-editor .submit"
-        ).click()
+        self.click_css_js(".comment-is-major", driver=self.driver)
+        self.click_css_js(
+            "#comment-editor .submit:not(.fw-disabled)",
+            driver=self.driver,
+        )
         WebDriverWait(self.driver2, self.wait_time).until(
             EC.presence_of_element_located(
                 (By.CSS_SELECTOR, ".margin-box.comment-is-major-bgc")
@@ -850,22 +846,18 @@ class OneUserTwoBrowsersTests(EditorHelper, ChannelsLiveServerTestCase):
         )
         time.sleep(1)
         # Add comment answer
-        WebDriverWait(self.driver2, self.wait_time).until(
+        self.click_css_js(".margin-box.comment", driver=self.driver2)
+        answer_input = WebDriverWait(self.driver2, self.wait_time).until(
             EC.element_to_be_clickable(
-                (By.CSS_SELECTOR, ".margin-box.comment")
-            )
-        ).click()
-        WebDriverWait(self.driver2, self.wait_time).until(
-            EC.presence_of_element_located(
                 (By.CSS_SELECTOR, "#answer-editor .ProseMirror")
             )
-        ).send_keys("My answer")
-        self.driver2.find_element(
-            By.CSS_SELECTOR, ".comment-answer .submit"
-        ).click()
-        self.driver.find_element(
-            By.CSS_SELECTOR, ".margin-box.comment"
-        ).click()
+        )
+        answer_input.send_keys("My answer")
+        self.click_css_js(
+            ".comment-answer .submit:not(.fw-disabled)",
+            driver=self.driver2,
+        )
+        self.click_css_js(".margin-box.comment", driver=self.driver)
         comment_answer = WebDriverWait(self.driver, self.wait_time).until(
             EC.presence_of_element_located(
                 (By.CSS_SELECTOR, ".comment-answer .comment-text-wrapper p")
@@ -874,21 +866,17 @@ class OneUserTwoBrowsersTests(EditorHelper, ChannelsLiveServerTestCase):
         assert comment_answer.text == "My answer"
 
         # Modify comment answer
-        comment_answer.click()
-        self.driver.find_element(
-            By.CSS_SELECTOR, ".comment-answer .show-marginbox-options"
-        ).click()
-        self.driver.find_element(
-            By.CSS_SELECTOR, ".edit-comment-answer"
-        ).click()
-        self.driver.find_element(
-            By.CSS_SELECTOR, "#answer-editor p"
-        ).send_keys("\nMODIFICATION")
-        self.driver.execute_script(
-            "arguments[0].click();",
-            self.driver.find_element(
-                By.CSS_SELECTOR, ".comment-answer .submit"
-            ),
+        self.click_css_js(".comment-answer", driver=self.driver)
+        self.click_css_js(
+            ".comment-answer .show-marginbox-options", driver=self.driver
+        )
+        self.click_css_js(".edit-comment-answer", driver=self.driver)
+        answer_p = WebDriverWait(self.driver, self.wait_time).until(
+            EC.element_to_be_clickable((By.CSS_SELECTOR, "#answer-editor p"))
+        )
+        answer_p.send_keys("\nMODIFICATION")
+        self.click_css_js(
+            ".comment-answer .submit:not(.fw-disabled)", driver=self.driver
         )
         answer_addition = WebDriverWait(self.driver2, self.wait_time).until(
             EC.presence_of_element_located(
@@ -898,13 +886,11 @@ class OneUserTwoBrowsersTests(EditorHelper, ChannelsLiveServerTestCase):
         assert answer_addition.text == "MODIFICATION"
 
         # Delete comment answer
-        answer_addition.click()
-        self.driver2.find_element(
-            By.CSS_SELECTOR, ".comment-answer .show-marginbox-options"
-        ).click()
-        self.driver2.find_element(
-            By.CSS_SELECTOR, ".delete-comment-answer"
-        ).click()
+        self.click_css_js(".comment-answer", driver=self.driver2)
+        self.click_css_js(
+            ".comment-answer .show-marginbox-options", driver=self.driver2
+        )
+        self.click_css_js(".delete-comment-answer", driver=self.driver2)
         WebDriverWait(self.driver, self.wait_time).until(
             EC.invisibility_of_element_located(
                 (By.CSS_SELECTOR, ".comment-answer.collapse")
@@ -912,71 +898,76 @@ class OneUserTwoBrowsersTests(EditorHelper, ChannelsLiveServerTestCase):
         )
 
         # Delete comment
-        self.driver.find_element(
-            By.CSS_SELECTOR, ".margin-box.comment"
-        ).click()
-        self.driver.find_element(
-            By.CSS_SELECTOR, ".margin-box.comment .show-marginbox-options"
-        ).click()
-        self.driver.find_element(By.CSS_SELECTOR, ".fw-delete-comment").click()
+        self.click_css_js(".margin-box.comment", driver=self.driver)
+        self.click_css_js(
+            ".margin-box.comment .show-marginbox-options", driver=self.driver
+        )
+        self.click_css_js(".fw-delete-comment", driver=self.driver)
         WebDriverWait(self.driver2, self.wait_time).until(
             EC.invisibility_of_element_located(
                 (By.CSS_SELECTOR, ".margin-box.comment")
             )
         )
 
+    def click_top_dialog_button(self, driver, label):
+        self.click_dialog_button(label, driver=driver)
+
     def add_figure(self, driver):
-        button = driver.find_element(By.XPATH, '//*[@title="Figure"]')
-        button.click()
-        time.sleep(1)
-        # click on 'Insert image' button
-        WebDriverWait(driver, self.wait_time).until(
-            EC.presence_of_element_located(
-                (By.XPATH, '//*[normalize-space()="Insert image"]')
-            )
-        ).click()
-
-        upload_button = WebDriverWait(driver, self.wait_time).until(
-            EC.presence_of_element_located(
-                (By.XPATH, '//*[normalize-space()="Add new image"]')
-            )
+        button = WebDriverWait(driver, self.wait_time).until(
+            EC.element_to_be_clickable((By.XPATH, '//*[@title="Figure"]'))
         )
+        button.click()
 
-        upload_button.click()
+        # #insert-figure-image's click listener is attached asynchronously
+        # after MathLive initialization; retry clicking until the image
+        # selection dialog actually opens.
+        def open_image_selection(d):
+            btns = d.find_elements(By.ID, "insert-figure-image")
+            if not btns or not btns[0].is_displayed():
+                return False
+            d.execute_script("arguments[0].click();", btns[0])
+            return bool(
+                d.find_elements(By.CSS_SELECTOR, ".image-selection-table")
+            )
+
+        WebDriverWait(driver, self.wait_time).until(open_image_selection)
+        self.click_dialog_button("Add new image", driver=driver)
 
         # image path
         image_path = os.path.join(
             settings.PROJECT_PATH, "document/tests/uploads/image.png"
         )
 
-        # inorder to select the image we send the image path in the
-        # LOCAL MACHINE to the input tag
+        # Send the local image path to the file input scoped to the upload dialog.
         upload_image_url = WebDriverWait(driver, self.wait_time).until(
             EC.presence_of_element_located(
-                (By.XPATH, '//*[@id="editimage"]/div[1]/input[2]')
+                (
+                    By.CSS_SELECTOR,
+                    '.fw-dialog[aria-describedby="editimage"] input.fw-media-file-input',
+                )
             )
         )
         upload_image_url.send_keys(image_path)
 
-        # click on 'Upload' button
-        driver.find_element(
-            By.XPATH,
-            '//*[contains(@class, "fw-button") and normalize-space()="Upload"]',
-        ).click()
-
-        # click on 'Use image' button
+        self.click_dialog_button(
+            "Upload", driver=driver, dialog_id="editimage"
+        )
         WebDriverWait(driver, self.wait_time).until(
-            EC.element_to_be_clickable(
-                (By.CSS_SELECTOR, ".fw-data-table i.fa-check")
+            EC.invisibility_of_element_located(
+                (
+                    By.CSS_SELECTOR,
+                    '.fw-dialog[aria-describedby="editimage"]',
+                )
             )
         )
-
-        driver.find_element(
-            By.XPATH, '//*[normalize-space()="Use image"]'
-        ).click()
-
-        # click on 'Insert' button
-        driver.find_element(By.CSS_SELECTOR, "button.fw-dark").click()
+        # Wait for the uploaded image to be preselected before Use image.
+        WebDriverWait(driver, self.wait_time).until(
+            EC.presence_of_element_located(
+                (By.CSS_SELECTOR, ".image-selection-table .fa-check")
+            )
+        )
+        self.click_dialog_button("Use image", driver=driver)
+        self.click_dialog_button("Insert", driver=driver)
 
         caption = WebDriverWait(driver, self.wait_time).until(
             EC.presence_of_element_located(
@@ -1023,7 +1014,7 @@ class OneUserTwoBrowsersTests(EditorHelper, ChannelsLiveServerTestCase):
         # Total: 23
         self.driver.execute_script("window.testCaret.setSelection(24,24)")
 
-        p1 = multiprocessing.Process(
+        p1 = BrowserThread(
             target=self.input_text, args=(document_input, self.TEST_TEXT)
         )
         p1.start()
@@ -1037,9 +1028,7 @@ class OneUserTwoBrowsersTests(EditorHelper, ChannelsLiveServerTestCase):
 
         self.driver2.execute_script("window.testCaret.setSelection(27,27)")
 
-        p2 = multiprocessing.Process(
-            target=self.add_figure, args=(self.driver2,)
-        )
+        p2 = BrowserThread(target=self.add_figure, args=(self.driver2,))
         p2.start()
         p1.join()
         p2.join()
@@ -1109,31 +1098,33 @@ class OneUserTwoBrowsersTests(EditorHelper, ChannelsLiveServerTestCase):
 
         # fill the values
         title_of_publication = driver.find_element(
-            By.CSS_SELECTOR, ".journaltitle .ProseMirror"
+            By.CSS_SELECTOR, ".field-journaltitle .ProseMirror"
         )
         title_of_publication.click()
         title_of_publication.send_keys("My publication title")
 
-        title = driver.find_element(By.CSS_SELECTOR, ".title .ProseMirror")
+        title = driver.find_element(
+            By.CSS_SELECTOR, ".field-title .ProseMirror"
+        )
         title.click()
         title.send_keys("My title")
 
         author_firstName = driver.find_element(
-            By.CSS_SELECTOR, ".author .given .ProseMirror"
+            By.CSS_SELECTOR, ".field-author .given .ProseMirror"
         )
         author_firstName.click()
         time.sleep(1)
         author_firstName.send_keys("John")
 
         author_lastName = driver.find_element(
-            By.CSS_SELECTOR, ".author .family .ProseMirror"
+            By.CSS_SELECTOR, ".field-author .family .ProseMirror"
         )
         author_lastName.click()
         time.sleep(1)
         author_lastName.send_keys("Doe")
 
         publication_date = driver.find_element(
-            By.CSS_SELECTOR, ".date .fw-date"
+            By.CSS_SELECTOR, ".field-date .fw-date"
         )
         publication_date.click()
         time.sleep(1)
@@ -1144,6 +1135,17 @@ class OneUserTwoBrowsersTests(EditorHelper, ChannelsLiveServerTestCase):
             By.XPATH,
             '//*[contains(@class, "fw-button") and normalize-space()="Submit"]',
         ).click()
+
+        # The registered source appears in the "My sources" table. Select
+        # it there and move it to the cited-sources column (design 5
+        # citation dialog: registering no longer auto-selects the source).
+        source_row = WebDriverWait(driver, self.wait_time).until(
+            EC.element_to_be_clickable(
+                (By.CSS_SELECTOR, "#my-sources table tbody tr")
+            )
+        )
+        source_row.click()
+        driver.find_element(By.CSS_SELECTOR, "#add-cite-source").click()
 
         # Wait for source to be listed
         WebDriverWait(driver, self.wait_time).until(
@@ -1198,7 +1200,7 @@ class OneUserTwoBrowsersTests(EditorHelper, ChannelsLiveServerTestCase):
         # Total: 22
         self.driver.execute_script("window.testCaret.setSelection(24,24)")
 
-        p1 = multiprocessing.Process(
+        p1 = BrowserThread(
             target=self.input_text, args=(document_input, self.TEST_TEXT)
         )
         p1.start()
@@ -1211,9 +1213,7 @@ class OneUserTwoBrowsersTests(EditorHelper, ChannelsLiveServerTestCase):
         content.click()
         time.sleep(1)
 
-        p2 = multiprocessing.Process(
-            target=self.add_citation, args=(self.driver2,)
-        )
+        p2 = BrowserThread(target=self.add_citation, args=(self.driver2,))
         p2.start()
         p1.join()
         p2.join()
@@ -1229,12 +1229,18 @@ class OneUserTwoBrowsersTests(EditorHelper, ChannelsLiveServerTestCase):
         button = self.driver.find_element(By.XPATH, '//*[@title="Cite"]')
         button.click()
 
-        # Verify that citation is correct in citation dialog.
-        citation_in_dialog = self.driver.find_element(
-            By.CSS_SELECTOR,
-            "#my-sources > div > div.datatable-container > table > tbody > tr > td:nth-child(2)",
+        # Verify that citation is correct in citation dialog. The sources
+        # table re-renders while the dialog is open (individual rows are
+        # replaced), so read the table body's text through the container
+        # instead of holding on to a row element.
+        WebDriverWait(self.driver, self.wait_time).until(
+            lambda d: "Doe, John"
+            in d.execute_script(
+                "return document.querySelector("
+                "'#my-sources .datatable-container table tbody'"
+                ")?.innerText || '';"
+            )
         )
-        self.assertEqual(citation_in_dialog.text, "Doe, John")
 
         # Close dialog
         cancel_button = self.driver.find_element(
@@ -1261,12 +1267,33 @@ class OneUserTwoBrowsersTests(EditorHelper, ChannelsLiveServerTestCase):
             len(self.get_citation_bib(self.driver2)),
         )
 
-        # We delete the citation again
-        ActionChains(self.driver).double_click(
-            self.driver.find_element(
+        # We delete the citation again: a click on the citation node must
+        # give a node selection so the citation dialog opens in edit mode.
+        # (A plain caret position would open it in insert mode without a
+        # Remove button.)
+        def citation_selected(driver):
+            node = driver.find_elements(
                 By.CSS_SELECTOR, "div.doc-body span.citation"
             )
-        ).send_keys(Keys.BACKSPACE).perform()
+            if node:
+                node[0].click()
+            return (
+                driver.execute_script(
+                    "return window.theApp.page.view.state.selection.node"
+                    "?.type?.name || '';"
+                )
+                == "citation"
+            )
+
+        WebDriverWait(self.driver, self.wait_time).until(citation_selected)
+        button = self.driver.find_element(By.XPATH, '//*[@title="Cite"]')
+        button.click()
+        remove_button = WebDriverWait(self.driver, self.wait_time).until(
+            EC.element_to_be_clickable(
+                (By.XPATH, '//button[normalize-space()="Remove"]')
+            )
+        )
+        remove_button.click()
 
         self.wait_for_doc_sync(self.driver, self.driver2)
 
@@ -1314,63 +1341,77 @@ class OneUserTwoBrowsersTests(EditorHelper, ChannelsLiveServerTestCase):
         )
         WebDriverWait(self.driver2, self.wait_time).until(
             lambda driver: driver.find_element(
-                By.CSS_SELECTOR, "#document-title"
+                By.CSS_SELECTOR, "#document-heading"
             ).text
             == "Test Article"
         )
+        # Design 5 splits the old path+name field into a folder path field
+        # (#document-path) and the document name (#document-heading).
         # Delete existing path and insert just path
-        self.driver2.find_element(By.CSS_SELECTOR, "#document-title").click()
-        self.driver2.find_element(
-            By.CSS_SELECTOR, "#document-title"
-        ).send_keys(Keys.CONTROL, "a")
-        self.driver2.find_element(
-            By.CSS_SELECTOR, "#document-title"
-        ).send_keys("/Reports/2019/")
+        self.driver2.find_element(By.CSS_SELECTOR, "#document-path").click()
+        self.driver2.find_element(By.CSS_SELECTOR, "#document-path").send_keys(
+            Keys.CONTROL, "a"
+        )
+        self.driver2.find_element(By.CSS_SELECTOR, "#document-path").send_keys(
+            "/Reports/2019/"
+        )
         self.driver2.find_element(By.CSS_SELECTOR, ".doc-title").click()
         WebDriverWait(self.driver, self.wait_time).until(
             lambda driver: driver.find_element(
-                By.CSS_SELECTOR, "#document-title"
+                By.CSS_SELECTOR, "#document-path"
             ).text
-            == "/Reports/2019/Test Article"
+            == "Reports/2019"
         )
-        # Delete existing path and insert path including filename
-        self.driver.find_element(By.CSS_SELECTOR, "#document-title").click()
-        self.driver.find_element(By.CSS_SELECTOR, "#document-title").send_keys(
-            Keys.CONTROL, "a"
-        )
-        self.driver.find_element(By.CSS_SELECTOR, "#document-title").send_keys(
-            "/Reports/2019/Report 23"
-        )
+        # Change the document name in the other editor
+        self.driver.find_element(By.CSS_SELECTOR, "#document-heading").click()
+        self.driver.find_element(
+            By.CSS_SELECTOR, "#document-heading"
+        ).send_keys(Keys.CONTROL, "a")
+        self.driver.find_element(
+            By.CSS_SELECTOR, "#document-heading"
+        ).send_keys("Report 23")
         self.driver.find_element(By.CSS_SELECTOR, ".doc-title").click()
         WebDriverWait(self.driver2, self.wait_time).until(
             lambda driver: driver.find_element(
-                By.CSS_SELECTOR, "#document-title"
+                By.CSS_SELECTOR, "#document-heading"
             ).text
-            == "/Reports/2019/Report 23"
+            == "Report 23"
         )
-        # Reload page and check if path is still the same.
+        # Reload page and check if path and name are still the same.
         self.driver.refresh()
         WebDriverWait(self.driver, self.wait_time).until(
             EC.presence_of_element_located(
-                (By.CSS_SELECTOR, "#document-title")
+                (By.CSS_SELECTOR, "#document-heading")
             )
         )
         self.assertEqual(
-            self.driver.find_element(By.CSS_SELECTOR, "#document-title").text,
-            "/Reports/2019/Report 23",
+            self.driver.find_element(By.CSS_SELECTOR, "#document-path").text,
+            "Reports/2019",
         )
-        # Delete entire path to obtain doc title again.
-        self.driver2.find_element(By.CSS_SELECTOR, "#document-title").click()
-        self.driver2.find_element(
-            By.CSS_SELECTOR, "#document-title"
-        ).send_keys(Keys.CONTROL, "a")
-        self.driver2.find_element(
-            By.CSS_SELECTOR, "#document-title"
-        ).send_keys(Keys.DELETE)
+        self.assertEqual(
+            self.driver.find_element(
+                By.CSS_SELECTOR, "#document-heading"
+            ).text,
+            "Report 23",
+        )
+        # Delete entire path to move the document back to the root folder.
+        self.driver2.find_element(By.CSS_SELECTOR, "#document-path").click()
+        self.driver2.find_element(By.CSS_SELECTOR, "#document-path").send_keys(
+            Keys.CONTROL, "a"
+        )
+        self.driver2.find_element(By.CSS_SELECTOR, "#document-path").send_keys(
+            Keys.DELETE
+        )
         self.driver2.find_element(By.CSS_SELECTOR, ".doc-title").click()
         WebDriverWait(self.driver, self.wait_time).until(
             lambda driver: driver.find_element(
-                By.CSS_SELECTOR, "#document-title"
+                By.CSS_SELECTOR, "#document-path"
             ).text
-            == "Test Article"
+            == "/"
+        )
+        self.assertEqual(
+            self.driver.find_element(
+                By.CSS_SELECTOR, "#document-heading"
+            ).text,
+            "Report 23",
         )

@@ -1,6 +1,6 @@
+from testing.selenium_helper import BrowserThread
 import sys
 import time
-import multiprocessing
 from testing.live_server import ChannelsLiveServerTestCase
 from .editor_helper import EditorHelper
 from selenium.webdriver.common.keys import Keys
@@ -34,9 +34,11 @@ class AutoMergeTests(EditorHelper, ChannelsLiveServerTestCase):
 
     @classmethod
     def tearDownClass(cls):
-        cls.driver.quit()
-        cls.driver2.quit()
-        super().tearDownClass()
+        try:
+            cls.driver.quit()
+            cls.driver2.quit()
+        finally:
+            super().tearDownClass()
 
     def setUp(self):
         self.user = self.create_user()
@@ -73,7 +75,7 @@ class AutoMergeTests(EditorHelper, ChannelsLiveServerTestCase):
 
         # Online user adds some text
         self.driver.execute_script("window.testCaret.setSelection(25,25)")
-        p1 = multiprocessing.Process(
+        p1 = BrowserThread(
             target=self.type_text, args=(self.driver, self.TEST_TEXT)
         )
         p1.start()
@@ -134,14 +136,18 @@ class AutoMergeTests(EditorHelper, ChannelsLiveServerTestCase):
 
         # Add some initial text and wait for doc to be synced.
         self.type_text(self.driver, self.TEST_TEXT)
-        self.type_text(self.driver, self.NEWLINE)
+        self.type_text(self.driver, Keys.ENTER)
 
-        # Add a list item
+        # Add a list item. Use element send_keys (like test_numberedlist)
+        # so newlines split list items rather than paragraphs in one item.
         button = self.driver.find_element(
             By.XPATH, '//*[@title="Numbered list"]'
         )
         button.click()
-        self.type_text(self.driver, self.MULTILINE_TEST_TEXT)
+        self.input_text(
+            self.driver.find_element(By.CLASS_NAME, "doc-body"),
+            self.MULTILINE_TEST_TEXT,
+        )
 
         self.wait_for_doc_sync(self.driver, self.driver2)
 

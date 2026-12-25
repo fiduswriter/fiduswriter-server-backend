@@ -82,14 +82,14 @@ class MemoryLeakTest(EditorHelper, ChannelsLiveServerTestCase):
 
     @classmethod
     def tearDownClass(cls):
-        if os.environ.get("SKIP_MEMORY_LEAK_TEST"):
-            return
-
-        if hasattr(cls, "driver"):
-            cls.driver.quit()
-        if hasattr(cls, "driver2"):
-            cls.driver2.quit()
-        super().tearDownClass()
+        try:
+            if not os.environ.get("SKIP_MEMORY_LEAK_TEST"):
+                if hasattr(cls, "driver"):
+                    cls.driver.quit()
+                if hasattr(cls, "driver2"):
+                    cls.driver2.quit()
+        finally:
+            super().tearDownClass()
 
     def setUp(self):
         if os.environ.get("SKIP_MEMORY_LEAK_TEST"):

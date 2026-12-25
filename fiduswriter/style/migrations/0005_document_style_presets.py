@@ -73,7 +73,8 @@ def remove_presets(apps, schema_editor):
     if template is None:
         return
     DocumentStyle.objects.filter(
-        document_template=template, slug__in=[preset["slug"] for preset in PRESETS]
+        document_template=template,
+        slug__in=[preset["slug"] for preset in PRESETS],
     ).delete()
 
 

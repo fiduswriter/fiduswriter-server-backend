@@ -23,8 +23,10 @@ class UsermediaOverviewTest(SeleniumHelper, ChannelsLiveServerTestCase):
 
     @classmethod
     def tearDownClass(cls):
-        cls.driver.quit()
-        super().tearDownClass()
+        try:
+            cls.driver.quit()
+        finally:
+            super().tearDownClass()
 
     def setUp(self):
         self.base_url = self.live_server_url
@@ -94,11 +96,11 @@ class UsermediaOverviewTest(SeleniumHelper, ChannelsLiveServerTestCase):
         driver.find_element(By.NAME, "title").send_keys("An image")
         driver.find_element(
             By.XPATH,
-            "//div[contains(@class,'fw-checkable-label') and contains(text(), 'landscape')]",
+            "//div[contains(@class,'fw-checkable-label') and contains(normalize-space(.), 'landscape')]",
         ).click()
         driver.find_element(
             By.XPATH,
-            "//div[contains(@class,'fw-checkable-label') and contains(text(), 'people')]",
+            "//div[contains(@class,'fw-checkable-label') and contains(normalize-space(.), 'people')]",
         ).click()
         # image path
         imagePath = os.path.join(

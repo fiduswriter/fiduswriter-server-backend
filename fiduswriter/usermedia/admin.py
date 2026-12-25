@@ -26,7 +26,9 @@ def image_thumbnail(image):
         except ValueError:
             url = None
     if url:
-        return format_html('<img src="{}" style="max-height:40px;max-width:60px;" />', url)
+        return format_html(
+            '<img src="{}" style="max-height:40px;max-width:60px;" />', url
+        )
     return "-"
 
 

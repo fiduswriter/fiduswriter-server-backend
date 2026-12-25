@@ -75,7 +75,8 @@ declare module "sortablejs" {
 
     export interface SortableOptions {
         group?:
-            string | {name?: string; pull?: boolean | "clone"; put?: boolean}
+            | string
+            | {name?: string; pull?: boolean | "clone"; put?: boolean}
         sort?: boolean
         handle?: string
         animation?: number

@@ -31,9 +31,11 @@ class ProfileTest(SeleniumHelper, ChannelsLiveServerTestCase):
 
     @classmethod
     def tearDownClass(cls):
-        cls.driver.quit()
-        delete_outbox(MAIL_STORAGE_NAME)
-        super().tearDownClass()
+        try:
+            cls.driver.quit()
+            delete_outbox(MAIL_STORAGE_NAME)
+        finally:
+            super().tearDownClass()
 
     def setUp(self):
         self.base_url = self.live_server_url

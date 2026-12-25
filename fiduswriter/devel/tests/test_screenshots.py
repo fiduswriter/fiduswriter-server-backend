@@ -63,8 +63,10 @@ class ScreenshotCollector(SeleniumHelper, ChannelsLiveServerTestCase):
 
     @classmethod
     def tearDownClass(cls):
-        cls.driver.quit()
-        super().tearDownClass()
+        try:
+            cls.driver.quit()
+        finally:
+            super().tearDownClass()
 
     def setUp(self):
         super().setUp()
@@ -564,7 +566,11 @@ class ScreenshotCollector(SeleniumHelper, ChannelsLiveServerTestCase):
             time.sleep(0.3)
 
         dialogs = [
-            ("profile-tab-basics", "#fw-edit-profile-pwd", "10-change-password"),
+            (
+                "profile-tab-basics",
+                "#fw-edit-profile-pwd",
+                "10-change-password",
+            ),
             ("profile-tab-emails", "#add-profile-email", "11-add-email"),
         ]
         for tab_id, selector, name in dialogs:

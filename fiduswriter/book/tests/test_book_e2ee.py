@@ -12,6 +12,7 @@ Covers:
 """
 
 import os
+import shutil
 import sys
 import time
 import zipfile
@@ -58,19 +59,21 @@ class BookE2EETest(SeleniumHelper, ChannelsLiveServerTestCase):
 
     @classmethod
     def tearDownClass(cls):
-        cls.driver.quit()
-        # Clean up any leftover downloads so os.rmdir succeeds even if a
-        # test failed before removing its own files.
-        for fname in os.listdir(cls.download_dir):
+        try:
+            cls.driver.quit()
+            # Clean up any leftover downloads so os.rmdir succeeds even if a
+            # test failed before removing its own files.
+            for fname in os.listdir(cls.download_dir):
+                try:
+                    os.remove(os.path.join(cls.download_dir, fname))
+                except OSError:
+                    pass
             try:
-                os.remove(os.path.join(cls.download_dir, fname))
+                shutil.rmtree(cls.download_dir, ignore_errors=True)
             except OSError:
                 pass
-        try:
-            os.rmdir(cls.download_dir)
-        except OSError:
-            pass
-        super().tearDownClass()
+        finally:
+            super().tearDownClass()
 
     def setUp(self):
         self.user = self.create_user(
@@ -273,31 +276,21 @@ class BookE2EETest(SeleniumHelper, ChannelsLiveServerTestCase):
         # Supply the local file path to the hidden file input.
         upload_input = WebDriverWait(self.driver, self.wait_time).until(
             EC.presence_of_element_located(
-                (By.XPATH, '//*[@id="editimage"]/div[1]/input[2]')
+                (By.CSS_SELECTOR, "#editimage input.fw-media-file-input")
             )
         )
         upload_input.send_keys(image_path)
 
-        # Submit the upload.
-        self.driver.find_element(
-            By.XPATH,
-            '//*[contains(@class,"fw-button") and normalize-space()="Upload"]',
-        ).click()
-
-        # Wait for the upload to complete (the row check-mark appears).
+        # Submit the upload, confirm selection and close the figure dialog
+        # (scoped to the topmost open dialog).
+        self.click_dialog_button("Upload")
         WebDriverWait(self.driver, self.wait_time).until(
-            EC.element_to_be_clickable(
-                (By.CSS_SELECTOR, ".fw-data-table i.fa-check")
+            EC.presence_of_element_located(
+                (By.CSS_SELECTOR, ".image-selection-table .fa-check")
             )
         )
-
-        # Confirm the image selection.
-        self.driver.find_element(
-            By.XPATH, '//*[normalize-space()="Use image"]'
-        ).click()
-
-        # Close the figure dialog (OK button).
-        self.driver.find_element(By.CSS_SELECTOR, "button.fw-dark").click()
+        self.click_dialog_button("Use image")
+        self.click_dialog_button("Insert")
 
         # Verify the figure node is now present in the document.
         WebDriverWait(self.driver, self.wait_time).until(
@@ -767,16 +760,8 @@ class BookE2EETest(SeleniumHelper, ChannelsLiveServerTestCase):
             EC.presence_of_element_located((By.ID, "e2ee-passphrase-input"))
         )
 
-        # Cancel the dialog.
-        WebDriverWait(self.driver, self.wait_time).until(
-            EC.element_to_be_clickable(
-                (
-                    By.XPATH,
-                    '//button[contains(@class,"fw-light")'
-                    ' and normalize-space()="Cancel"]',
-                )
-            )
-        ).click()
+        # Cancel the topmost passphrase dialog.
+        self.click_dialog_button("Cancel")
 
         # The sanity check output must now contain a passphrase-related error.
         sanity_output = WebDriverWait(self.driver, self.wait_time).until(

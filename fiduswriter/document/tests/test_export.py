@@ -1,4 +1,5 @@
 import os
+import shutil
 import time
 from tempfile import mkdtemp
 
@@ -33,9 +34,11 @@ class ExportTest(SeleniumHelper, ChannelsLiveServerTestCase):
 
     @classmethod
     def tearDownClass(cls):
-        cls.driver.quit()
-        os.rmdir(cls.download_dir)
-        super().tearDownClass()
+        try:
+            cls.driver.quit()
+            shutil.rmtree(cls.download_dir, ignore_errors=True)
+        finally:
+            super().tearDownClass()
 
     def setUp(self):
         self.base_url = self.live_server_url
@@ -147,11 +150,18 @@ class ExportTest(SeleniumHelper, ChannelsLiveServerTestCase):
         self.driver.find_element(By.CSS_SELECTOR, ".link").send_keys(
             "https://www.sports.com"
         )
-        self.driver.find_element(By.CSS_SELECTOR, ".fw-dark").click()
+        self.click_dialog_button("Insert")
         self.driver.find_element(By.CSS_SELECTOR, ".fa-asterisk").click()
-        self.driver.find_element(
+        footnote_para = self.driver.find_element(
             By.CSS_SELECTOR, ".footnote-container > p"
-        ).click()
+        )
+        # Scroll into the middle of the viewport so the sticky toolbar does
+        # not cover the paragraph at the top of the editor.
+        self.driver.execute_script(
+            "arguments[0].scrollIntoView({block: 'center'});", footnote_para
+        )
+        time.sleep(0.5)
+        footnote_para.click()
         self.driver.find_element(
             By.CSS_SELECTOR, ".footnote-container > p"
         ).send_keys("A footnote")
@@ -177,19 +187,19 @@ class ExportTest(SeleniumHelper, ChannelsLiveServerTestCase):
 
         # fill the values
         title_of_publication = self.driver.find_element(
-            By.CSS_SELECTOR, ".journaltitle .ProseMirror"
+            By.CSS_SELECTOR, ".field-journaltitle .ProseMirror"
         )
         title_of_publication.click()
         title_of_publication.send_keys("My publication title")
 
         title = self.driver.find_element(
-            By.CSS_SELECTOR, ".title .ProseMirror"
+            By.CSS_SELECTOR, ".field-title .ProseMirror"
         )
         title.click()
         title.send_keys("My title")
 
         author_firstName = self.driver.find_element(
-            By.CSS_SELECTOR, ".author .given .ProseMirror"
+            By.CSS_SELECTOR, ".field-author .given .ProseMirror"
         )
         author_firstName.click()
         author_firstName.send_keys("John")
@@ -201,16 +211,24 @@ class ExportTest(SeleniumHelper, ChannelsLiveServerTestCase):
         author_lastName.send_keys("Doe")
 
         publication_date = self.driver.find_element(
-            By.CSS_SELECTOR, ".date .fw-date"
+            By.CSS_SELECTOR, ".field-date .fw-date"
         )
         publication_date.click()
         publication_date.send_keys("2012")
 
-        # click on Submit button
-        self.driver.find_element(
-            By.XPATH,
-            '//*[contains(@class, "fw-button") and normalize-space()="Submit"]',
-        ).click()
+        # click on Submit button (in the topmost dialog)
+        self.click_dialog_button("Submit", dialog_id="bib-dialog")
+
+        # The registered source appears in the "My sources" table; select
+        # it there and move it to the cited-sources column (design 5
+        # citation dialog).
+        source_row = WebDriverWait(self.driver, self.wait_time).until(
+            EC.element_to_be_clickable(
+                (By.CSS_SELECTOR, "#my-sources table tbody tr")
+            )
+        )
+        source_row.click()
+        self.driver.find_element(By.CSS_SELECTOR, "#add-cite-source").click()
 
         # Wait for source to be listed
         WebDriverWait(self.driver, self.wait_time).until(
@@ -222,7 +240,7 @@ class ExportTest(SeleniumHelper, ChannelsLiveServerTestCase):
             )
         )
         # click on Insert button
-        self.driver.find_element(By.CSS_SELECTOR, ".insert-citation").click()
+        self.click_dialog_button("Insert")
         self.driver.find_element(
             By.CSS_SELECTOR, 'button[title="Horizontal line"]'
         ).click()
@@ -265,7 +283,7 @@ class ExportTest(SeleniumHelper, ChannelsLiveServerTestCase):
         # LOCAL MACHINE to the input tag
         upload_image_url = WebDriverWait(self.driver, self.wait_time).until(
             EC.presence_of_element_located(
-                (By.XPATH, '//*[@id="editimage"]/div[1]/input[2]')
+                (By.CSS_SELECTOR, "#editimage input.fw-media-file-input")
             )
         )
         upload_image_url.send_keys(image_path)
@@ -276,25 +294,23 @@ class ExportTest(SeleniumHelper, ChannelsLiveServerTestCase):
             '//*[contains(@class, "fw-button") and normalize-space()="Upload"]',
         ).click()
 
-        # click on 'Use image' button
+        # Wait for the uploaded image to be preselected, then confirm
         WebDriverWait(self.driver, self.wait_time).until(
-            EC.element_to_be_clickable(
-                (By.CSS_SELECTOR, ".fw-data-table i.fa-check")
+            EC.presence_of_element_located(
+                (By.CSS_SELECTOR, ".image-selection-table .fa-check")
             )
         )
+        self.click_dialog_button("Use image")
 
-        self.driver.find_element(
-            By.XPATH, '//*[normalize-space()="Use image"]'
-        ).click()
-
-        # Set copyright info
-        self.driver.find_element(
-            By.CSS_SELECTOR, "div.figure-preview > div > span > i"
-        ).click()
-        self.driver.find_element(
-            By.XPATH,
-            '//li[contains(@class, "fw-content-menu-item")][normalize-space()="Set Copyright"]',
-        ).click()
+        # Set copyright info via the preview's own dot-menu-icon (not icons
+        # of figures in the document behind the dialog).
+        menu_icon = WebDriverWait(self.driver, self.wait_time).until(
+            EC.element_to_be_clickable(
+                (By.CSS_SELECTOR, "#figure-dialog .dot-menu-icon")
+            )
+        )
+        menu_icon.click()
+        self.click_menu_item("Set Copyright")
         self.driver.find_element(By.CSS_SELECTOR, ".holder").send_keys(
             "Johannes Wilm"
         )
@@ -311,13 +327,10 @@ class ExportTest(SeleniumHelper, ChannelsLiveServerTestCase):
                 (By.CSS_SELECTOR, "#fw-alerts-wrapper li.fw-visible")
             )
         )
-        self.driver.find_element(
-            By.CSS_SELECTOR,
-            "[aria-describedby=configure-copyright] button.fw-dark",
-        ).click()
+        self.click_dialog_button("Change", dialog_id="configure-copyright")
 
         # click on 'Insert' button
-        self.driver.find_element(By.CSS_SELECTOR, "button.fw-dark").click()
+        self.click_dialog_button("Insert")
 
         caption = WebDriverWait(self.driver, self.wait_time).until(
             EC.presence_of_element_located(
@@ -334,7 +347,12 @@ class ExportTest(SeleniumHelper, ChannelsLiveServerTestCase):
             By.CSS_SELECTOR,
             "table.insert-table-selection tr:nth-child(2) > td:nth-child(2)",
         ).click()
-        self.driver.find_element(By.CSS_SELECTOR, ".fw-dark").click()
+        self.click_dialog_button("Insert")
+        WebDriverWait(self.driver, self.wait_time).until(
+            EC.presence_of_element_located(
+                (By.CSS_SELECTOR, ".doc-body table")
+            )
+        )
         self.driver.find_element(
             By.CSS_SELECTOR, "tr:nth-child(1) > td:nth-child(1) > p"
         ).click()
@@ -354,10 +372,12 @@ class ExportTest(SeleniumHelper, ChannelsLiveServerTestCase):
             By.CSS_SELECTOR, "tr:nth-child(2) > td:nth-child(1) > p"
         ).send_keys("three")
         self.driver.find_element(
-            By.CSS_SELECTOR, "tr:nth-child(2) > td:nth-child(2)"
+            By.CSS_SELECTOR,
+            ".doc-body table tr:nth-child(2) > td:nth-child(2)",
         ).click()
         self.driver.find_element(
-            By.CSS_SELECTOR, "tr:nth-child(2) > td:nth-child(2)"
+            By.CSS_SELECTOR,
+            ".doc-body table tr:nth-child(2) > td:nth-child(2)",
         ).send_keys("four")
         # Add table caption
         self.driver.find_element(
@@ -367,23 +387,32 @@ class ExportTest(SeleniumHelper, ChannelsLiveServerTestCase):
             By.XPATH,
             '//li[contains(@class, "fw-content-menu-item")][normalize-space()="Configure ..."]',
         ).click()
-        self.driver.find_element(By.CSS_SELECTOR, "div.table-category").click()
-        self.driver.find_element(
-            By.XPATH, '//*[normalize-space()="Table"]'
-        ).click()
-        self.driver.find_element(By.CSS_SELECTOR, "div.table-caption").click()
-        self.driver.find_element(
-            By.XPATH, '//*[normalize-space()="Enable"]'
-        ).click()
-        self.driver.find_element(By.CSS_SELECTOR, "button.fw-dark").click()
+        cat_dd = WebDriverWait(self.driver, self.wait_time).until(
+            EC.element_to_be_clickable((By.CSS_SELECTOR, "div.table-category"))
+        )
+        self.driver.execute_script("arguments[0].click();", cat_dd)
+        self.click_menu_item("Table")
+        cap_dd = WebDriverWait(self.driver, self.wait_time).until(
+            EC.element_to_be_clickable((By.CSS_SELECTOR, "div.table-caption"))
+        )
+        self.driver.execute_script("arguments[0].click();", cap_dd)
+        self.click_menu_item("Enable")
+        WebDriverWait(self.driver, self.wait_time).until(
+            lambda d: "Enable"
+            in d.find_element(By.CSS_SELECTOR, "div.table-caption").text
+        )
+        self.click_dialog_button("Update")
         caption = WebDriverWait(self.driver, self.wait_time).until(
             EC.presence_of_element_located(
                 (By.CSS_SELECTOR, "div.doc-body table caption")
             )
         )
 
-        caption.click()
-
+        self.driver.execute_script(
+            "arguments[0].scrollIntoView({block: 'center'});", caption
+        )
+        time.sleep(0.3)
+        self.driver.execute_script("arguments[0].click();", caption)
         caption.send_keys("Table Caption")
         # Document with many features has been created let's see if we can
         # export it from the editor.
@@ -616,7 +645,7 @@ class ExportTest(SeleniumHelper, ChannelsLiveServerTestCase):
             ),
             0,
         )
-        self.driver.find_element(By.CSS_SELECTOR, "button.fw-orange").click()
+        self.close_top_dialog()
 
         # Delete document
         documents = self.driver.find_elements(
@@ -629,57 +658,87 @@ class ExportTest(SeleniumHelper, ChannelsLiveServerTestCase):
         WebDriverWait(self.driver, self.wait_time).until(
             EC.element_to_be_clickable((By.CSS_SELECTOR, ".dt-bulk-dropdown"))
         ).click()
-        self.driver.find_element(
-            By.XPATH, '//*[normalize-space()="Delete selected"]'
-        ).click()
-        self.driver.find_element(By.CSS_SELECTOR, "button.fw-dark").click()
+        self.click_menu_item("Delete selected")
+        self.click_dialog_button("Delete")
         time.sleep(1)
         documents = self.driver.find_elements(
             By.CSS_SELECTOR, ".fw-contents tbody tr a.fw-data-table-title"
         )
         self.assertEqual(len(documents), 1)
         self.driver.find_element(
-            By.CSS_SELECTOR, ".fw-contents tbody tr .delete-document"
+            By.CSS_SELECTOR, "tr:nth-child(1) > td > label"
         ).click()
-        self.driver.find_element(By.CSS_SELECTOR, "button.fw-dark").click()
-        time.sleep(1)
+        WebDriverWait(self.driver, self.wait_time).until(
+            EC.element_to_be_clickable((By.CSS_SELECTOR, ".dt-bulk-dropdown"))
+        ).click()
+        self.click_menu_item("Delete selected")
+        self.click_dialog_button("Delete")
+        WebDriverWait(self.driver, self.wait_time).until(
+            lambda d: len(
+                d.find_elements(
+                    By.CSS_SELECTOR,
+                    ".fw-contents tbody tr a.fw-data-table-title",
+                )
+            )
+            == 0
+        )
         documents = self.driver.find_elements(
             By.CSS_SELECTOR, ".fw-contents tbody tr a.fw-data-table-title"
         )
         self.assertEqual(len(documents), 0)
         # We delete the image so our import will cause an image import
-        self.driver.find_element(
-            By.CSS_SELECTOR, "a[href='/usermedia/']"
+        self.driver.get(self.base_url + "/usermedia/")
+        WebDriverWait(self.driver, self.wait_time).until(
+            EC.element_to_be_clickable((By.CSS_SELECTOR, ".delete-image"))
         ).click()
-        self.driver.find_element(By.CSS_SELECTOR, ".delete-image").click()
-        self.driver.find_element(By.CSS_SELECTOR, ".fw-dark").click()
+        self.click_dialog_button("Delete")
+
+        def import_fidus_into_overview(file_path, expected_count):
+            self.driver.get(self.base_url + "/documents/")
+            import_btn = WebDriverWait(self.driver, self.wait_time).until(
+                EC.element_to_be_clickable(
+                    (
+                        By.CSS_SELECTOR,
+                        "button.fw-text-menu[title^='Import document']",
+                    )
+                )
+            )
+            self.driver.execute_script("arguments[0].click();", import_btn)
+            WebDriverWait(self.driver, self.wait_time).until(
+                EC.visibility_of_element_located(
+                    (
+                        By.CSS_SELECTOR,
+                        '.fw-dialog[aria-describedby="import_document"]',
+                    )
+                )
+            )
+            self.driver.find_element(
+                By.CSS_SELECTOR, "#doc-uploader"
+            ).send_keys(file_path)
+            self.click_dialog_button("Import", dialog_id="import_document")
+            WebDriverWait(self.driver, self.wait_time).until(
+                EC.invisibility_of_element_located(
+                    (
+                        By.CSS_SELECTOR,
+                        '.fw-dialog[aria-describedby="import_document"]',
+                    )
+                )
+            )
+            WebDriverWait(self.driver, self.wait_time).until(
+                lambda d: len(
+                    d.find_elements(
+                        By.CSS_SELECTOR,
+                        ".fw-contents tbody tr a.fw-data-table-title",
+                    )
+                )
+                == expected_count
+            )
+
         # We import the fidus file
-        self.driver.find_element(By.CSS_SELECTOR, "a[href='/']").click()
-        self.driver.find_element(
-            By.CSS_SELECTOR, "button[title='Import document (Alt-i)']"
-        ).click()
-        self.driver.find_element(By.CSS_SELECTOR, "#doc-uploader").send_keys(
-            upload_full_path
-        )
-        self.driver.find_element(By.CSS_SELECTOR, ".fw-dark").click()
-        documents = self.driver.find_elements(
-            By.CSS_SELECTOR, ".fw-contents tbody tr a.fw-data-table-title"
-        )
-        self.assertEqual(len(documents), 1)
+        import_fidus_into_overview(upload_full_path, 1)
         # We delete our downloaded fidus file
         os.remove(upload_full_path)
         # Upload slim file
-        self.driver.find_element(
-            By.CSS_SELECTOR, "button[title='Import document (Alt-i)']"
-        ).click()
-        self.driver.find_element(By.CSS_SELECTOR, "#doc-uploader").send_keys(
-            upload_slim_path
-        )
-        self.driver.find_element(By.CSS_SELECTOR, ".fw-dark").click()
-        time.sleep(1)
-        documents = self.driver.find_elements(
-            By.CSS_SELECTOR, ".fw-contents tbody tr a.fw-data-table-title"
-        )
-        self.assertEqual(len(documents), 2)
+        import_fidus_into_overview(upload_slim_path, 2)
         # We delete our downloaded fidus file
         os.remove(upload_slim_path)

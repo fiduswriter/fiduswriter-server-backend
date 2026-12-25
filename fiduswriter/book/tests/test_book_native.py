@@ -93,31 +93,21 @@ class BookNativeBase:
         # Supply the local file path to the hidden file input.
         upload_input = WebDriverWait(self.driver, self.wait_time).until(
             EC.presence_of_element_located(
-                (By.XPATH, '//*[@id="editimage"]/div[1]/input[2]')
+                (By.CSS_SELECTOR, "#editimage input.fw-media-file-input")
             )
         )
         upload_input.send_keys(image_path)
 
-        # Submit the upload.
-        self.driver.find_element(
-            By.XPATH,
-            '//*[contains(@class,"fw-button") and normalize-space()="Upload"]',
-        ).click()
-
-        # Wait for the upload to complete (check-mark row appears).
+        # Submit the upload and confirm the image selection (scoped to the
+        # topmost open dialog so underlying dialogs are not clicked).
+        self.click_dialog_button("Upload")
         WebDriverWait(self.driver, self.wait_time).until(
-            EC.element_to_be_clickable(
-                (By.CSS_SELECTOR, ".fw-data-table i.fa-check")
+            EC.presence_of_element_located(
+                (By.CSS_SELECTOR, ".image-selection-table .fa-check")
             )
         )
-
-        # Confirm image selection.
-        self.driver.find_element(
-            By.XPATH, '//*[normalize-space()="Use image"]'
-        ).click()
-
-        # Close the figure dialog.
-        self.driver.find_element(By.CSS_SELECTOR, "button.fw-dark").click()
+        self.click_dialog_button("Use image")
+        self.click_dialog_button("Insert")
 
         # Verify the figure node is present in the document body.
         WebDriverWait(self.driver, self.wait_time).until(
@@ -249,8 +239,10 @@ class BookNativeTest(
 
     @classmethod
     def tearDownClass(cls):
-        _make_tearDownClass(cls)
-        super().tearDownClass()
+        try:
+            _make_tearDownClass(cls)
+        finally:
+            super().tearDownClass()
 
     def setUp(self):
         self.user = self.create_user(
@@ -762,8 +754,10 @@ class BookNativeE2EEEnabledTest(
 
     @classmethod
     def tearDownClass(cls):
-        _make_tearDownClass(cls)
-        super().tearDownClass()
+        try:
+            _make_tearDownClass(cls)
+        finally:
+            super().tearDownClass()
 
     def setUp(self):
         self.user = self.create_user(
@@ -813,8 +807,10 @@ class BookNativeE2EERequiredTest(
 
     @classmethod
     def tearDownClass(cls):
-        _make_tearDownClass(cls)
-        super().tearDownClass()
+        try:
+            _make_tearDownClass(cls)
+        finally:
+            super().tearDownClass()
 
     def setUp(self):
         self.user = self.create_user(

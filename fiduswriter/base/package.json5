@@ -56,7 +56,7 @@
         "fwtoolkit": "^1.1.11",
         // Remaining dependencies are listed here to ensure they are hoisted to
         // to the top as static files need to be copied from them (see above)
-        "@fiduswriter/editor": "^0.2.88",
+        "@fiduswriter/editor": "^0.2.91",
         "@fiduswriter/bibliography-manager": "^0.1.56",
         "@fiduswriter/image-manager": "^0.1.36",
         "@fiduswriter/document-template-editor": "^0.1.32",

@@ -28,10 +28,12 @@ class BibliographyOverviewTest(SeleniumHelper, ChannelsLiveServerTestCase):
 
     @classmethod
     def tearDownClass(cls):
-        cls.driver.quit()
-        # The export download leaves a file in the directory.
-        shutil.rmtree(cls.download_dir, ignore_errors=True)
-        super().tearDownClass()
+        try:
+            cls.driver.quit()
+            # The export download leaves a file in the directory.
+            shutil.rmtree(cls.download_dir, ignore_errors=True)
+        finally:
+            super().tearDownClass()
 
     def setUp(self):
         self.base_url = self.live_server_url
@@ -103,13 +105,19 @@ class BibliographyOverviewTest(SeleniumHelper, ChannelsLiveServerTestCase):
             "article"
         )
         title_of_publication = WebDriverWait(driver, self.wait_time).until(
-            EC.visibility_of_element_located(
-                (By.CSS_SELECTOR, ".journaltitle .ProseMirror")
+            EC.presence_of_element_located(
+                (By.CSS_SELECTOR, ".field-journaltitle .ProseMirror")
             )
+        )
+        driver.execute_script(
+            "arguments[0].scrollIntoView({block: 'center'});",
+            title_of_publication,
         )
         title_of_publication.click()
         title_of_publication.send_keys("Title of publication")
-        title = driver.find_element(By.CSS_SELECTOR, ".title .ProseMirror")
+        title = driver.find_element(
+            By.CSS_SELECTOR, ".field-title .ProseMirror"
+        )
         title.click()
         title.send_keys("The title")
         first_name = driver.find_element(
@@ -126,7 +134,9 @@ class BibliographyOverviewTest(SeleniumHelper, ChannelsLiveServerTestCase):
         date_field = driver.find_element(By.CSS_SELECTOR, "input.fw-date")
         date_field.click()
         date_field.send_keys("1984")
-        driver.find_element(By.LINK_TEXT, "Categories").click()
+        driver.find_element(
+            By.XPATH, '//*[@role="tab"][normalize-space()="Categories"]'
+        ).click()
         WebDriverWait(driver, self.wait_time).until(
             EC.visibility_of_element_located(
                 (By.CSS_SELECTOR, "#categories-field .fw-checkable-label")
@@ -134,11 +144,11 @@ class BibliographyOverviewTest(SeleniumHelper, ChannelsLiveServerTestCase):
         )
         driver.find_element(
             By.XPATH,
-            "//div[contains(@class,'fw-checkable-label') and normalize-space(text())='Table']",
+            "//div[contains(@class,'fw-checkable-label') and normalize-space(.)='Table']",
         ).click()
         driver.find_element(
             By.XPATH,
-            "//div[contains(@class,'fw-checkable-label') and normalize-space(text())='Jungle']",
+            "//div[contains(@class,'fw-checkable-label') and normalize-space(.)='Jungle']",
         ).click()
         try:
             self.assertIn(
@@ -159,7 +169,7 @@ class BibliographyOverviewTest(SeleniumHelper, ChannelsLiveServerTestCase):
         # Make change to citation source
         self.retry_click(driver, (By.CSS_SELECTOR, ".edit-bib"))
         date_input = driver.find_element(
-            By.CSS_SELECTOR, ".fw-entry-field.date input.fw-date"
+            By.CSS_SELECTOR, ".field-date input.fw-date"
         )
         date_input.click()
         date_input.send_keys(Keys.BACKSPACE)
@@ -230,12 +240,10 @@ class BibliographyOverviewTest(SeleniumHelper, ChannelsLiveServerTestCase):
         # confirm the export.
         driver.find_element(
             By.XPATH,
-            "//label[contains(@class,'fw-checkable-label') and "
+            "//*[contains(@class,'fw-checkable-label') and "
             "contains(normalize-space(.), 'BibLaTeX')]",
         ).click()
-        driver.find_element(
-            By.CSS_SELECTOR, ".fw-dialog-buttonpane button.fw-dark"
-        ).click()
+        self.click_dialog_button("Export")
         bib_path = os.path.join(self.download_dir, "bibliography.bib")
         deadline = time.time() + 10
         while time.time() < deadline and not os.path.isfile(bib_path):
@@ -252,7 +260,7 @@ class BibliographyOverviewTest(SeleniumHelper, ChannelsLiveServerTestCase):
         )
         self.assertEqual(len(entries), 2)
         driver.find_element(By.CSS_SELECTOR, ".delete-bib").click()
-        driver.find_element(By.CSS_SELECTOR, "button.fw-dark").click()
+        self.click_dialog_button("Delete")
         WebDriverWait(self.driver, self.wait_time).until(
             EC.staleness_of(entries[0])
         )
@@ -269,7 +277,7 @@ class BibliographyOverviewTest(SeleniumHelper, ChannelsLiveServerTestCase):
         driver.find_element(
             By.CSS_SELECTOR, "li.content-menu-item:nth-child(1)"
         ).click()
-        driver.find_element(By.CSS_SELECTOR, "button.fw-dark").click()
+        self.click_dialog_button("Delete")
         WebDriverWait(self.driver, self.wait_time).until(
             EC.staleness_of(entries[0])
         )

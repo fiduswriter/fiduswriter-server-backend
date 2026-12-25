@@ -140,7 +140,17 @@ class OpenIDConnectProviderTest(TestCase):
     so that institutions can point Fidus Writer at an OIDC bridge to
     their LDAP directory. See docs/configuration/login-providers.md."""
 
-    OIDC_APPS = list(settings.BASE_INSTALLED_APPS) + [
+    # Derive the app list from the *active* settings rather than from
+    # BASE_INSTALLED_APPS: the active INSTALLED_APPS already has the
+    # REMOVED_APPS of the site's configuration.py filtered out (axes is
+    # removed in the CI/test configuration). Overriding INSTALLED_APPS with
+    # a list that still contains a removed app re-populates the app
+    # registry with it, re-runs its AppConfig.ready() and thereby connects
+    # its signal handlers for the rest of the process — for axes this
+    # poisons every subsequent login in the test run with queries against
+    # the axes tables, which the test database (created without the
+    # removed app) does not have.
+    OIDC_APPS = list(settings.INSTALLED_APPS) + [
         "allauth.socialaccount.providers.openid_connect",
     ]
 
