@@ -41,15 +41,24 @@ macro_rules! run {
         match $db {
             Database::Sqlite(pool) => {
                 let query = sqlx::query($sql) $(.bind($bind))*;
-                query.execute(pool).await.map(|_| ()).map_err(|err| err.to_string())
+                query.execute(pool).await.map(|_| ()).map_err(|err| {
+                    log::warn!("native store execute error: {err}");
+                    err.to_string()
+                })
             }
             Database::Postgres(pool) => {
                 let query = sqlx::query($sql) $(.bind($bind))*;
-                query.execute(pool).await.map(|_| ()).map_err(|err| err.to_string())
+                query.execute(pool).await.map(|_| ()).map_err(|err| {
+                    log::warn!("native store execute error: {err}");
+                    err.to_string()
+                })
             }
             Database::MySql(pool) => {
                 let query = sqlx::query($sql) $(.bind($bind))*;
-                query.execute(pool).await.map(|_| ()).map_err(|err| err.to_string())
+                query.execute(pool).await.map(|_| ()).map_err(|err| {
+                    log::warn!("native store execute error: {err}");
+                    err.to_string()
+                })
             }
         }
     }};
@@ -57,17 +66,26 @@ macro_rules! run {
         match $db {
             Database::Sqlite(pool) => {
                 let query = sqlx::query($sql) $(.bind($bind))*;
-                let row = query.fetch_optional(pool).await.map_err(|err| err.to_string())?;
+                let row = query.fetch_optional(pool).await.map_err(|err| {
+                log::warn!("native store fetch_optional error: {err}");
+                err.to_string()
+            })?;
                 row.map(|$row| $decode).transpose()
             }
             Database::Postgres(pool) => {
                 let query = sqlx::query($sql) $(.bind($bind))*;
-                let row = query.fetch_optional(pool).await.map_err(|err| err.to_string())?;
+                let row = query.fetch_optional(pool).await.map_err(|err| {
+                log::warn!("native store fetch_optional error: {err}");
+                err.to_string()
+            })?;
                 row.map(|$row| $decode).transpose()
             }
             Database::MySql(pool) => {
                 let query = sqlx::query($sql) $(.bind($bind))*;
-                let row = query.fetch_optional(pool).await.map_err(|err| err.to_string())?;
+                let row = query.fetch_optional(pool).await.map_err(|err| {
+                log::warn!("native store fetch_optional error: {err}");
+                err.to_string()
+            })?;
                 row.map(|$row| $decode).transpose()
             }
         }
@@ -76,21 +94,35 @@ macro_rules! run {
         match $db {
             Database::Sqlite(pool) => {
                 let query = sqlx::query($sql) $(.bind($bind))*;
-                let rows = query.fetch_all(pool).await.map_err(|err| err.to_string())?;
+                let rows = query.fetch_all(pool).await.map_err(|err| {
+                log::warn!("native store fetch_all error: {err}");
+                err.to_string()
+            })?;
                 rows.into_iter().map(|$row| $decode).collect::<Result<Vec<_>, String>>()
             }
             Database::Postgres(pool) => {
                 let query = sqlx::query($sql) $(.bind($bind))*;
-                let rows = query.fetch_all(pool).await.map_err(|err| err.to_string())?;
+                let rows = query.fetch_all(pool).await.map_err(|err| {
+                log::warn!("native store fetch_all error: {err}");
+                err.to_string()
+            })?;
                 rows.into_iter().map(|$row| $decode).collect::<Result<Vec<_>, String>>()
             }
             Database::MySql(pool) => {
                 let query = sqlx::query($sql) $(.bind($bind))*;
-                let rows = query.fetch_all(pool).await.map_err(|err| err.to_string())?;
+                let rows = query.fetch_all(pool).await.map_err(|err| {
+                log::warn!("native store fetch_all error: {err}");
+                err.to_string()
+            })?;
                 rows.into_iter().map(|$row| $decode).collect::<Result<Vec<_>, String>>()
             }
         }
     }};
+}
+
+fn decode_err(err: impl std::fmt::Display) -> String {
+    log::warn!("native store row decode error: {err}");
+    err.to_string()
 }
 
 /// The database the native route talks to.
@@ -151,6 +183,8 @@ struct Flavour {
     quote: char,
     /// Suffix making a bound string acceptable for a JSON column.
     json_cast: &'static str,
+    /// SQL wrapper casting an integer expression to a signed 64-bit int.
+    int64_cast: fn(&str) -> String,
 }
 
 impl Database {
@@ -278,18 +312,23 @@ impl Database {
                 now: "strftime('%Y-%m-%d %H:%M:%f','now')",
                 quote: '"',
                 json_cast: "",
+                int64_cast: |c| format!("CAST({c} AS INTEGER)"),
             },
             Database::Postgres(_) => Flavour {
                 placeholder: |index| format!("${index}"),
                 now: "now()",
                 quote: '"',
                 json_cast: "::jsonb",
+                int64_cast: |c| format!("CAST({c} AS BIGINT)"),
             },
             Database::MySql(_) => Flavour {
                 placeholder: |_| "?".to_string(),
                 now: "UTC_TIMESTAMP(6)",
                 quote: '`',
                 json_cast: "",
+                // MySQL INT/INT UNSIGNED columns are 32-bit; cast to BIGINT
+                // so sqlx decodes them into Rust i64 without type errors.
+                int64_cast: |c| format!("CAST({c} AS SIGNED)"),
             },
         }
     }
@@ -405,8 +444,14 @@ impl Database {
              AND {c_holder_type} = {p3} AND {c_holder} = {p4}",
             c_path = ident("path", flavour.quote)?,
             c_doc = ident("document_id", flavour.quote)?,
-            c_holder_type = ident("holder_type_id", flavour.quote)?,
-            c_holder = ident("holder_id", flavour.quote)?,
+            c_holder_type = format!(
+                "{} AS holder_type_id",
+                (flavour.int64_cast)(&ident("holder_type_id", flavour.quote)?)
+            ),
+            c_holder = format!(
+                "{} AS holder_id",
+                (flavour.int64_cast)(&ident("holder_id", flavour.quote)?)
+            ),
             p1 = p(1),
             p2 = p(2),
             p3 = p(3),
@@ -450,9 +495,18 @@ impl Database {
              {c_comments}, {c_bib}, {c_title}, {c_path}, {c_e2ee}, {doc_version} AS doc_version \
              FROM {table} WHERE {c_id} = {p1}",
             c_id = ident("id", flavour.quote)?,
-            c_owner = ident("owner_id", flavour.quote)?,
-            c_template = ident("template_id", flavour.quote)?,
-            c_version = ident("version", flavour.quote)?,
+            c_owner = format!(
+                "{} AS owner_id",
+                (flavour.int64_cast)(&ident("owner_id", flavour.quote)?)
+            ),
+            c_template = format!(
+                "{} AS template_id",
+                (flavour.int64_cast)(&ident("template_id", flavour.quote)?)
+            ),
+            c_version = format!(
+                "{} AS version",
+                (flavour.int64_cast)(&ident("version", flavour.quote)?)
+            ),
             c_content = ident("content", flavour.quote)?,
             c_diffs = ident("diffs", flavour.quote)?,
             c_comments = ident("comments", flavour.quote)?,
@@ -466,22 +520,22 @@ impl Database {
             let json = |name: &str| -> Result<Value, String> {
                 row.try_get::<Json<Value>, _>(name)
                     .map(|json| json.0)
-                    .map_err(|err| err.to_string())
+                    .map_err(decode_err)
             };
             Ok(DocumentRow {
-                owner_id: row.try_get("owner_id").map_err(|err| err.to_string())?,
-                template_id: row.try_get("template_id").map_err(|err| err.to_string())?,
-                version: row.try_get("version").map_err(|err| err.to_string())?,
+                owner_id: row.try_get("owner_id").map_err(decode_err)?,
+                template_id: row.try_get("template_id").map_err(decode_err)?,
+                version: row.try_get("version").map_err(decode_err)?,
                 content: json("content")?,
                 diffs: json("diffs")?,
                 comments: json("comments")?,
                 bibliography: json("bibliography")?,
-                title: row.try_get("title").map_err(|err| err.to_string())?,
-                path: row.try_get("path").map_err(|err| err.to_string())?,
-                e2ee: row.try_get("e2ee").map_err(|err| err.to_string())?,
+                title: row.try_get("title").map_err(decode_err)?,
+                path: row.try_get("path").map_err(decode_err)?,
+                e2ee: row.try_get("e2ee").map_err(decode_err)?,
                 doc_version: row
                     .try_get("doc_version")
-                    .map_err(|err| err.to_string())?,
+                    .map_err(decode_err)?,
             })
         })
     }
@@ -502,8 +556,14 @@ impl Database {
             c_rights = ident("rights", flavour.quote)?,
             c_path = ident("path", flavour.quote)?,
             c_doc = ident("document_id", flavour.quote)?,
-            c_holder_type = ident("holder_type_id", flavour.quote)?,
-            c_holder = ident("holder_id", flavour.quote)?,
+            c_holder_type = format!(
+                "{} AS holder_type_id",
+                (flavour.int64_cast)(&ident("holder_type_id", flavour.quote)?)
+            ),
+            c_holder = format!(
+                "{} AS holder_id",
+                (flavour.int64_cast)(&ident("holder_id", flavour.quote)?)
+            ),
             p1 = p(1),
             p2 = p(2),
             p3 = p(3),
@@ -513,8 +573,8 @@ impl Database {
             &sql,
             (document_id, config.user_content_type_id, user_id),
             fetch_optional |row| {
-                let rights: String = row.try_get("rights").map_err(|err| err.to_string())?;
-                let path: String = row.try_get("path").map_err(|err| err.to_string())?;
+                let rights: String = row.try_get("rights").map_err(decode_err)?;
+                let path: String = row.try_get("path").map_err(decode_err)?;
                 Ok((rights, path))
             }
         )
@@ -531,17 +591,23 @@ impl Database {
         let p = flavour.placeholder;
         let sql = format!(
             "SELECT {c_holder_type}, {c_holder}, {c_rights} FROM {table} WHERE {c_doc} = {p1}",
-            c_holder_type = ident("holder_type_id", flavour.quote)?,
-            c_holder = ident("holder_id", flavour.quote)?,
+            c_holder_type = format!(
+                "{} AS holder_type_id",
+                (flavour.int64_cast)(&ident("holder_type_id", flavour.quote)?)
+            ),
+            c_holder = format!(
+                "{} AS holder_id",
+                (flavour.int64_cast)(&ident("holder_id", flavour.quote)?)
+            ),
             c_rights = ident("rights", flavour.quote)?,
             c_doc = ident("document_id", flavour.quote)?,
             p1 = p(1),
         );
         run!(self, &sql, (document_id,), fetch_all |row| {
             let holder_type: i64 =
-                row.try_get("holder_type_id").map_err(|err| err.to_string())?;
-            let holder: i64 = row.try_get("holder_id").map_err(|err| err.to_string())?;
-            let rights: String = row.try_get("rights").map_err(|err| err.to_string())?;
+                row.try_get("holder_type_id").map_err(decode_err)?;
+            let holder: i64 = row.try_get("holder_id").map_err(decode_err)?;
+            let rights: String = row.try_get("rights").map_err(decode_err)?;
             Ok((holder_type, holder, rights))
         })
     }
@@ -564,7 +630,7 @@ impl Database {
             now = flavour.now,
         );
         run!(self, &sql, (session_key,), fetch_optional |row| {
-            row.try_get("session_data").map_err(|err| err.to_string())
+            row.try_get("session_data").map_err(decode_err)
         })
     }
 
@@ -628,8 +694,8 @@ impl Database {
             now = flavour.now,
         );
         run!(self, &sql, (document_id,), fetch_all |row| {
-            let token: String = row.try_get("token").map_err(|err| err.to_string())?;
-            let rights: String = row.try_get("rights").map_err(|err| err.to_string())?;
+            let token: String = row.try_get("token").map_err(decode_err)?;
+            let rights: String = row.try_get("rights").map_err(decode_err)?;
             Ok((token, rights))
         })
     }
@@ -653,7 +719,7 @@ impl Database {
         run!(self, &sql, (template_id,), fetch_optional |row| {
             row.try_get::<Json<Value>, _>("content")
                 .map(|json| json.0)
-                .map_err(|err| err.to_string())
+                .map_err(decode_err)
         })
     }
 }

@@ -33,6 +33,10 @@ else.
   only — never at module import — so unsupported deployments (E2EE enabled,
   non-db session engine, Oracle, missing schema) simply keep the Python
   consumer.
+- **Cast integer columns to 64-bit in SQL**: `store.rs` decodes integer
+  columns into Rust `i64`; wrap them with `Flavour::int64_cast` (and alias
+  back to the column name) so MySQL 32-bit `INT`/`INT UNSIGNED` and Postgres
+  `INT4` decode cleanly through `sqlx`.
 - **The wire protocol must stay byte-identical** to
   `base/base_consumer.py` + `document/consumers.py` (counters, ring buffer,
   message types). The frontend must not need changes; the Python consumer
@@ -128,9 +132,10 @@ keystroke waits for it.
 - Image updates (`iu`) are not persisted (usermedia stays with Django).
 - Participant avatars are sent as empty strings (usermedia lookup).
 - Port pinning / `redirect` (multi-entry `PORTS`) is not implemented.
-- The Postgres/MySQL store arms compile; MySQL (over Unix socket via Django's
-  `HOST` path or `OPTIONS.unix_socket`) is covered locally, while CI runs the
-  native suite against SQLite.
+- MySQL store arm (over Unix socket via Django's `HOST` path or
+  `OPTIONS.unix_socket`, `mysql_native_password` and `caching_sha2_password`)
+  is covered locally against MySQL 8 with the native collaboration suites;
+  CI's native job runs against SQLite.
 - The Python consumer's teardown can deadlock under many simultaneous
   websocket disconnects (pre-existing); bounded by
   `--workers-kill-timeout` (wired into the `runserver` command, default 30s).

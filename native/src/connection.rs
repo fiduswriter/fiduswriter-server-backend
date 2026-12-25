@@ -233,7 +233,13 @@ impl Connection {
         let database = store::db()?;
         let cookie = cookie?;
         let session_key = auth::session_key_from_cookie(cookie, &config.session_cookie)?;
-        let session_data = database.session_data(config, &session_key).await.ok()??;
+        let session_data = match database.session_data(config, &session_key).await {
+            Ok(session_data) => session_data?,
+            Err(err) => {
+                log::warn!("cookie_user_id session query error: {err}");
+                return None;
+            }
+        };
         auth::user_id_from_session_data(&session_data, &config.secret_keys)
     }
 
@@ -256,6 +262,7 @@ impl Connection {
         {
             Resolution::Allowed(brief, context) => (brief, context),
             Resolution::Denied => {
+                log::debug!("subscribe access_denied: rights denied");
                 self.access_denied();
                 return Err(());
             }
@@ -264,6 +271,7 @@ impl Connection {
         let session = match self.session_for_document(&brief).await {
             Some(session) => session,
             None => {
+                log::debug!("subscribe access_denied: session load failed");
                 self.access_denied();
                 return Err(());
             }

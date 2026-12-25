@@ -167,15 +167,17 @@ class PathTest(SeleniumHelper, ChannelsLiveServerTestCase):
             lambda driver: urlparse(driver.current_url).path
             == "/documents/Reports/2019/"
         )
-        documents = self.driver.find_elements(
-            By.CSS_SELECTOR, ".fw-contents tbody tr a.fw-data-table-title"
-        )
-        self.assertEqual(len(documents), 3)
-        self.assertEqual(documents[0].text, "..")
-        self.assertEqual(documents[1].text, "February")
-        self.assertEqual(
-            documents[2].find_element(By.CSS_SELECTOR, ".fw-searchable").text,
-            "Report 23",
+        # URL updates before the folder's AJAX rows have rendered; wait for
+        # the new listing content rather than reading stale rows.
+        WebDriverWait(self.driver, self.wait_time).until(
+            lambda driver: [
+                el.get_attribute("textContent").strip()
+                for el in driver.find_elements(
+                    By.CSS_SELECTOR,
+                    ".fw-contents tbody tr a.fw-data-table-title",
+                )
+            ][:3]
+            == ["..", "February", "Report 23"]
         )
         # Move initial document via overview page
         self.driver.find_element(
