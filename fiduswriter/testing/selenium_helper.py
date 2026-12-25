@@ -126,7 +126,12 @@ class SeleniumHelper:
                     for el in drv.find_elements(By.CSS_SELECTOR, selectors):
                         txt = (el.get_attribute("innerText") or "").strip()
                         match = txt == label if exact else label in txt
-                        if match and el.is_displayed():
+                        if (
+                            match
+                            and el.is_displayed()
+                            and "fw-disabled"
+                            not in (el.get_attribute("class") or "").split()
+                        ):
                             try:
                                 el.click()
                             except (

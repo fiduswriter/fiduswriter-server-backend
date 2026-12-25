@@ -38,6 +38,35 @@ from testing.selenium_helper import SeleniumHelper
 # ──────────────────────────────────────────────────────────────────────────────
 
 
+def _delete_first_document(test_case, expected_remaining):
+    """Delete the first row in the documents overview and wait for table update."""
+
+    def select_first_checkbox(d):
+        return bool(
+            d.execute_script(
+                "var cb = document.querySelector(\".fw-contents tbody tr input[type='checkbox']\");"
+                "if (!cb) return false;"
+                "cb.click();"
+                "return cb.checked;"
+            )
+        )
+
+    WebDriverWait(test_case.driver, test_case.wait_time).until(
+        select_first_checkbox
+    )
+    test_case.click_css_js(".dt-bulk-dropdown")
+    test_case.click_menu_item("Delete selected")
+    test_case.click_dialog_button("Delete")
+    WebDriverWait(test_case.driver, test_case.wait_time).until(
+        lambda d: len(
+            d.find_elements(
+                By.CSS_SELECTOR, ".fw-contents tbody tr a.fw-data-table-title"
+            )
+        )
+        == expected_remaining
+    )
+
+
 class BookNativeBase:
     """
     Mixin that provides helpers shared by all three test classes.
@@ -80,15 +109,22 @@ class BookNativeBase:
         )
         time.sleep(1)  # Extra margin for MathLive event wiring.
 
-        # Click "Insert image" inside the figure dialog.
-        self.driver.find_element(By.ID, "insert-figure-image").click()
+        # Click "Insert image" inside the figure dialog; its listener is
+        # attached asynchronously after MathLive init, so retry until the
+        # image selection dialog opens.
+        def open_image_selection(d):
+            btns = d.find_elements(By.ID, "insert-figure-image")
+            if not btns or not btns[0].is_displayed():
+                return False
+            d.execute_script("arguments[0].click();", btns[0])
+            return bool(
+                d.find_elements(By.CSS_SELECTOR, ".image-selection-table")
+            )
+
+        WebDriverWait(self.driver, self.wait_time).until(open_image_selection)
 
         # Open the image upload form.
-        WebDriverWait(self.driver, self.wait_time).until(
-            EC.presence_of_element_located(
-                (By.XPATH, '//*[normalize-space()="Add new image"]')
-            )
-        ).click()
+        self.click_dialog_button("Add new image")
 
         # Supply the local file path to the hidden file input.
         upload_input = WebDriverWait(self.driver, self.wait_time).until(
@@ -379,30 +415,9 @@ class BookNativeTest(
                 (By.CSS_SELECTOR, ".fw-contents tbody tr")
             )
         )
-        # Delete first document.
-        self.driver.find_element(
-            By.CSS_SELECTOR, "tr:nth-child(1) > td > label"
-        ).click()
-        WebDriverWait(self.driver, self.wait_time).until(
-            EC.element_to_be_clickable((By.CSS_SELECTOR, ".dt-bulk-dropdown"))
-        ).click()
-        self.driver.find_element(
-            By.XPATH, '//*[normalize-space()="Delete selected"]'
-        ).click()
-        self.driver.find_element(By.CSS_SELECTOR, "button.fw-dark").click()
-        time.sleep(1)
-        # Delete second (now the only remaining) document.
-        self.driver.find_element(
-            By.CSS_SELECTOR, "tr:nth-child(1) > td > label"
-        ).click()
-        WebDriverWait(self.driver, self.wait_time).until(
-            EC.element_to_be_clickable((By.CSS_SELECTOR, ".dt-bulk-dropdown"))
-        ).click()
-        self.driver.find_element(
-            By.XPATH, '//*[normalize-space()="Delete selected"]'
-        ).click()
-        self.driver.find_element(By.CSS_SELECTOR, "button.fw-dark").click()
-        time.sleep(1)
+        # Delete first document, then the remaining one.
+        _delete_first_document(self, 1)
+        _delete_first_document(self, 0)
 
         # ── Import the .fidusbook file ────────────────────────────────────────
         self.driver.get(self.base_url + "/books/")
@@ -421,7 +436,7 @@ class BookNativeTest(
             fidusbook_path
         )
         # There is no E2EE checkbox in the plain mode — just click Import.
-        self.driver.find_element(By.CSS_SELECTOR, "button.fw-dark").click()
+        self.click_dialog_button("Import")
 
         # ── Wait for import to complete ───────────────────────────────────────
         # Multiple server round-trips (doc create + image upload × 1 +
@@ -644,18 +659,8 @@ def _run_e2ee_import_test(self, *, tick_checkbox):
             (By.CSS_SELECTOR, ".fw-contents tbody tr")
         )
     )
-    for _ in range(2):
-        self.driver.find_element(
-            By.CSS_SELECTOR, "tr:nth-child(1) > td > label"
-        ).click()
-        WebDriverWait(self.driver, self.wait_time).until(
-            EC.element_to_be_clickable((By.CSS_SELECTOR, ".dt-bulk-dropdown"))
-        ).click()
-        self.driver.find_element(
-            By.XPATH, '//*[normalize-space()="Delete selected"]'
-        ).click()
-        self.driver.find_element(By.CSS_SELECTOR, "button.fw-dark").click()
-        time.sleep(1)
+    for remaining in (1, 0):
+        _delete_first_document(self, remaining)
     # ── Import the .fidusbook file ────────────────────────────────────────────
     self.driver.get(self.base_url + "/books/")
     WebDriverWait(self.driver, self.wait_time).until(
@@ -677,10 +682,7 @@ def _run_e2ee_import_test(self, *, tick_checkbox):
         # "enabled" mode: opt-in checkbox must be checked before Import.
         self.driver.find_element(By.ID, "fidusbook-import-e2ee").click()
 
-    self.driver.find_element(
-        By.XPATH,
-        '//*[contains(@class, "fw-button") and normalize-space()="Import"]',
-    ).click()
+    self.click_dialog_button("Import")
 
     # ── Wait for import ───────────────────────────────────────────────────────
     # Extra time: E2EE key generation + image encryption + passphrase save.
