@@ -15,7 +15,7 @@ else.
 | `src/connection.rs` | The websocket protocol: counters, subscribe, auth/rights wiring, diff/chat/fan-out |
 | `src/protocol.rs` | The per-connection `c`/`s` counters and the 10-entry resend ring buffer |
 | `src/session.rs` | The live document sessions (editor, version, diff log, comments/bibliography, participants) |
-| `src/store.rs` | The typed `sqlx` database enum (SQLite/Postgres/MySQL) and the direct document save |
+| `src/store.rs` | The typed `sqlx` database enum (SQLite/Postgres/MySQL, MySQL also via Unix socket) and the direct document save |
 | `src/auth.rs` | Session cookie → user (Django `signing.dumps` format, HMAC verified) |
 | `src/rights.rs` | Rights resolution/enforcement/re-read, comment filtering ports |
 | `src/relay.rs` | The `/ws/base/` relay client and the periodic rights re-read |
@@ -123,8 +123,9 @@ keystroke waits for it.
 - Image updates (`iu`) are not persisted (usermedia stays with Django).
 - Participant avatars are sent as empty strings (usermedia lookup).
 - Port pinning / `redirect` (multi-entry `PORTS`) is not implemented.
-- The Postgres/MySQL store arms compile but are only exercised against
-  SQLite.
+- The Postgres/MySQL store arms compile; MySQL (over Unix socket via Django's
+  `HOST` path or `OPTIONS.unix_socket`) is covered locally, while CI runs the
+  native suite against SQLite.
 - The Python consumer's teardown can deadlock under many simultaneous
   websocket disconnects (pre-existing); bounded by
   `--workers-kill-timeout` (wired into the `runserver` command, default 30s).

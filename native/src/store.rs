@@ -214,11 +214,29 @@ impl Database {
             }
             "django.db.backends.mysql" => {
                 let mut options = MySqlConnectOptions::new();
-                options = options.host(if config.host.is_empty() {
-                    "localhost"
+                // Django's MySQL backend treats a HOST starting with '/' (or
+                // OPTIONS.unix_socket) as a Unix socket path; sqlx needs
+                // .socket() rather than .host() to switch from TCP to UDS.
+                let socket = config
+                    .options
+                    .get("unix_socket")
+                    .and_then(|v| v.as_str())
+                    .or_else(|| {
+                        if config.host.starts_with('/') {
+                            Some(config.host.as_str())
+                        } else {
+                            None
+                        }
+                    });
+                if let Some(socket) = socket {
+                    options = options.socket(socket);
                 } else {
-                    &config.host
-                });
+                    options = options.host(if config.host.is_empty() {
+                        "localhost"
+                    } else {
+                        &config.host
+                    });
+                }
                 if let Some(port) = config.port {
                     options = options.port(port);
                 }
