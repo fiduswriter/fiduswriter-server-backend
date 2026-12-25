@@ -105,46 +105,46 @@ class SeleniumHelper:
         return el
 
     def click_menu_item(self, label, driver=None, timeout=None, exact=True):
-        """Click a pulldown/content-menu item matching its text label.
+        """Click a visible enabled menu item matching its text label.
 
-        Uses CSS + JS click so menu position and overlays do not interfere.
+        Queries, filters and clicks inside a single page script per poll so
+        large pages with many hidden menus do not require hundreds of
+        WebDriver round-trips per pass (which can exceed timeout on loaded
+        CI runners and race menu re-renders).
         """
         drv = driver if driver is not None else self.driver
         wait_time = (
             timeout if timeout is not None else getattr(self, "wait_time", 20)
         )
         deadline = time.monotonic() + wait_time
-        implicit = drv.timeouts.implicit_wait
-        drv.implicitly_wait(0.2)
-        selectors = (
-            '[class~="fw-content-menu-item"], [class~="content-menu-item"], '
-            '[class~="fw-pulldown-item"], [role="menuitem"]'
-        )
+        script = """
+            var label = arguments[0], exact = arguments[1];
+            var els = document.querySelectorAll(
+                '[class~="fw-content-menu-item"], [class~="content-menu-item"], '
+                + '[class~="fw-pulldown-item"], [role="menuitem"]'
+            );
+            for (var i = 0; i < els.length; i++) {
+                var el = els[i];
+                var txt = (el.innerText || '').trim();
+                if (exact ? txt !== label : txt.indexOf(label) === -1) continue;
+                if (
+                    el.classList.contains('fw-disabled')
+                    || el.getAttribute('aria-disabled') === 'true'
+                ) continue;
+                if (el.getClientRects().length === 0) continue;
+                var st = window.getComputedStyle(el);
+                if (st.display === 'none' || st.visibility === 'hidden') continue;
+                el.click();
+                return true;
+            }
+            return false;
+        """
         try:
             while True:
                 try:
-                    for el in drv.find_elements(By.CSS_SELECTOR, selectors):
-                        txt = (el.get_attribute("innerText") or "").strip()
-                        match = txt == label if exact else label in txt
-                        if (
-                            match
-                            and el.is_displayed()
-                            and "fw-disabled"
-                            not in (el.get_attribute("class") or "").split()
-                        ):
-                            try:
-                                el.click()
-                            except (
-                                ElementClickInterceptedException,
-                                ElementNotInteractableException,
-                                StaleElementReferenceException,
-                            ):
-                                drv.execute_script("arguments[0].click();", el)
-                            return
-                except (
-                    StaleElementReferenceException,
-                    ElementClickInterceptedException,
-                ):
+                    if drv.execute_script(script, label, exact):
+                        return
+                except StaleElementReferenceException:
                     pass
                 if time.monotonic() >= deadline:
                     raise TimeoutException(
@@ -152,7 +152,7 @@ class SeleniumHelper:
                     )
                 time.sleep(0.2)
         finally:
-            drv.implicitly_wait(implicit)
+            pass
 
     def click_dialog_button(
         self, label, driver=None, timeout=None, dialog_id=None
@@ -160,72 +160,52 @@ class SeleniumHelper:
         """Click a button by exact label in a dialog.
 
         Without dialog_id, picks the topmost visible dialog (highest
-        z-index). Clicks via JavaScript so overlapping dialogs cannot
-        intercept the click, and retries on stale elements while dialogs
-        open, close or re-render.
+        z-index). Searches and JS-clicks inside a single page script per poll
+        so dialog re-renders cannot cause stale-element loops or timeouts.
         """
         drv = driver if driver is not None else self.driver
         wait_time = (
             timeout if timeout is not None else getattr(self, "wait_time", 20)
         )
         deadline = time.monotonic() + wait_time
-        implicit = drv.timeouts.implicit_wait
-        drv.implicitly_wait(0.2)
-        dlg_css = (
-            f'.fw-dialog[aria-describedby="{dialog_id}"]'
-            if dialog_id
-            else ".fw-dialog"
-        )
-        try:
-            while True:
-                try:
-                    dialogs = [
-                        d
-                        for d in drv.find_elements(By.CSS_SELECTOR, dlg_css)
-                        if d.is_displayed()
-                    ]
-                    if dialogs and not dialog_id:
-                        import re as _re
-
-                        def z_index(el):
-                            try:
-                                m = _re.search(
-                                    r"z-index:\s*(\d+)",
-                                    el.get_attribute("style") or "",
-                                )
-                                return int(m.group(1)) if m else 0
-                            except Exception:
-                                return 0
-
-                        dialogs.sort(key=z_index, reverse=True)
-                    for dlg in dialogs:
-                        buttons = [
-                            b
-                            for b in dlg.find_elements(
-                                By.CSS_SELECTOR, "button"
-                            )
-                            if (b.get_attribute("innerText") or "").strip()
-                            == label
-                            and b.is_displayed()
-                            and b.is_enabled()
-                        ]
-                        if buttons:
-                            drv.execute_script(
-                                "arguments[0].click();", buttons[0]
-                            )
-                            return
-                except (
-                    StaleElementReferenceException,
-                    ElementClickInterceptedException,
-                ):
-                    pass
-                if time.monotonic() >= deadline:
-                    raise TimeoutException(
-                        f"Dialog button {label!r} not found in {wait_time}s"
-                    )
-                time.sleep(0.2)
-        finally:
-            drv.implicitly_wait(implicit)
+        script = """
+            var label = arguments[0], dialogId = arguments[1];
+            var dlgCss = dialogId
+                ? '.fw-dialog[aria-describedby="' + dialogId + '"]'
+                : '.fw-dialog';
+            var dialogs = Array.from(document.querySelectorAll(dlgCss)).filter(
+                function(d) { return d.getClientRects().length > 0; }
+            );
+            if (!dialogId) {
+                dialogs.sort(function(a, b) {
+                    var za = parseInt(window.getComputedStyle(a).zIndex || '0', 10) || 0;
+                    var zb = parseInt(window.getComputedStyle(b).zIndex || '0', 10) || 0;
+                    return zb - za;
+                });
+            }
+            for (var i = 0; i < dialogs.length; i++) {
+                var btns = dialogs[i].querySelectorAll('button');
+                for (var j = 0; j < btns.length; j++) {
+                    var b = btns[j];
+                    if ((b.innerText || '').trim() !== label) continue;
+                    if (b.disabled || b.getClientRects().length === 0) continue;
+                    b.click();
+                    return true;
+                }
+            }
+            return false;
+        """
+        while True:
+            try:
+                if drv.execute_script(script, label, dialog_id or ""):
+                    return
+            except StaleElementReferenceException:
+                pass
+            if time.monotonic() >= deadline:
+                raise TimeoutException(
+                    f"Dialog button {label!r} not found in {wait_time}s"
+                )
+            time.sleep(0.2)
 
     # drive browser
     def login_user(self, user, driver, client):

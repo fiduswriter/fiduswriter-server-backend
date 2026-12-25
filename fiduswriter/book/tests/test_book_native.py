@@ -603,7 +603,9 @@ def _run_e2ee_import_test(self, *, tick_checkbox):
         )
     ).click()
     self.driver.find_element(By.ID, "book-title").send_keys("Test Book")
-    self.driver.find_element(By.CSS_SELECTOR, 'a[href="#optionTab1"]').click()
+    WebDriverWait(self.driver, self.wait_time).until(
+        EC.element_to_be_clickable((By.CSS_SELECTOR, 'a[href="#optionTab1"]'))
+    ).click()
     self.driver.find_element(
         By.CSS_SELECTOR, "#book-document-list .fw-file .fw-file-name"
     ).click()
@@ -704,7 +706,9 @@ def _run_e2ee_import_test(self, *, tick_checkbox):
 
     # ── Verify chapters have E2EE lock icons ──────────────────────────────────
     self.driver.find_element(By.CSS_SELECTOR, ".book-title").click()
-    self.driver.find_element(By.CSS_SELECTOR, 'a[href="#optionTab1"]').click()
+    WebDriverWait(self.driver, self.wait_time).until(
+        EC.element_to_be_clickable((By.CSS_SELECTOR, 'a[href="#optionTab1"]'))
+    ).click()
     WebDriverWait(self.driver, self.wait_time).until(
         EC.presence_of_element_located(
             (By.CSS_SELECTOR, "#book-chapter-list tr")
