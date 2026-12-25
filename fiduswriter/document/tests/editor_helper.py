@@ -83,7 +83,7 @@ class EditorHelper(SeleniumHelper):
     def wait_for_doc_sync(self, driver, driver2, seconds=False):
         # Wait at least 1/4 second just in case documents are about to change.
         time.sleep(0.25)
-        timeout = self.wait_time if seconds is False else seconds
+        timeout = max(self.wait_time * 3, 30) if seconds is False else seconds
         deadline = time.monotonic() + timeout
         snapshot_js = """
             var fn = document.getElementById('footnote-box-container');

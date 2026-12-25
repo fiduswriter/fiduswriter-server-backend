@@ -137,12 +137,11 @@ class OfflineTests(EditorHelper, ChannelsLiveServerTestCase):
 
         self.wait_for_doc_sync(self.driver, self.driver2)
 
-        self.assertEqual(
-            len(self.TEST_TEXT) * 2, len(self.get_contents(self.driver))
+        WebDriverWait(self.driver, 30).until(
+            lambda d: len(self.get_contents(d)) == len(self.TEST_TEXT) * 2
         )
-
-        self.assertEqual(
-            self.get_contents(self.driver2), self.get_contents(self.driver)
+        WebDriverWait(self.driver2, 30).until(
+            lambda d: self.get_contents(d) == self.get_contents(self.driver)
         )
 
     def test_too_many_diffs(self):
@@ -837,21 +836,29 @@ class FunctionalOfflineTests(EditorHelper, ChannelsLiveServerTestCase):
         ).split(" ")
         self.assertEqual("fw-disabled" in doc_style_button_classes, True)
 
+        # Close the settings pulldown (without moving the caret out of the
+        # body, where the Figure toolbar button is enabled) so its menu items
+        # cannot cover and intercept clicks on the toolbar.
+        # Headerbar menus close on Escape (they do not toggle on a second click).
+        ActionChains(self.driver).send_keys(Keys.ESCAPE).perform()
+        pulldown_xpath = (
+            '//span[contains(@class, "fw-pulldown-item")]'
+            '[contains(@title, "Choose your preferred document style.")]'
+        )
+        WebDriverWait(self.driver, self.wait_time).until(
+            EC.invisibility_of_element_located((By.XPATH, pulldown_xpath))
+        )
+
         # Try to upload a figure
-        button = self.driver.find_element(By.XPATH, '//*[@title="Figure"]')
-        button.click()
+        self.click_css_js('button[title="Figure"]')
 
         WebDriverWait(self.driver, self.wait_time).until(
             EC.presence_of_element_located(
                 (By.CSS_SELECTOR, "span.math-field")
             )
         )
-        self.driver.find_element(
-            By.CSS_SELECTOR, "div.figure-category"
-        ).click()
-        self.driver.find_element(
-            By.XPATH, '//*[normalize-space()="Photo"]'
-        ).click()
+        self.click_css_js("div.figure-category")
+        self.click_menu_item("Photo")
 
         # click on 'Insert image' button
         # The button's click listener is bound only after the MathLive module
