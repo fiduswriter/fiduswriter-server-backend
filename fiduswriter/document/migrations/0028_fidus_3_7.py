@@ -53,34 +53,46 @@ def find_revision_file(name):
 
 
 def update_revision_zip(source_path, revision):
-    tmpfd, tmpname = tempfile.mkstemp()
-    os.close(tmpfd)
-    with zipfile.ZipFile(open(source_path, "rb"), "r") as zin:
-        with zipfile.ZipFile(tmpname, "w") as zout:
-            zout.comment = zin.comment
-            for item in zin.infolist():
-                if item.filename == "filetype-version":
-                    zout.writestr(item, str(FW_DOCUMENT_VERSION))
-                elif item.filename == "document.json":
-                    doc_string = zin.read(item.filename)
-                    zout.writestr(item, update_document_string(doc_string))
-                else:
-                    zout.writestr(item, zin.read(item.filename))
-    app_storage_path = os.path.join(
-        settings.APP_STORAGE_ROOT, revision.file_object.name
+    # Create the temporary zip in the same directory as the target file:
+    # under snap confinement /tmp is a separate tmpfs mount, so mkstemp()
+    # in /tmp + os.replace() fails with EXDEV (Invalid cross-device link)
+    # and would also write large temporary files into RAM-backed tmpfs.
+    tmpfd, tmpname = tempfile.mkstemp(
+        dir=os.path.dirname(os.path.abspath(source_path))
     )
-    if source_path == app_storage_path:
-        # The revision file lives in the app storage folder: replace it
-        # there directly.
-        os.replace(tmpname, source_path)
-    else:
-        # The revision file lives in the media folder: save it back through
-        # the file field.
-        with open(tmpname, "rb") as tmp_file:
-            revision.file_object.save(
-                revision.file_name, File(tmp_file), save=False
-            )
-        os.remove(tmpname)
+    os.close(tmpfd)
+    try:
+        with open(source_path, "rb") as src_file:
+            with zipfile.ZipFile(src_file, "r") as zin:
+                with zipfile.ZipFile(tmpname, "w") as zout:
+                    zout.comment = zin.comment
+                    for item in zin.infolist():
+                        if item.filename == "filetype-version":
+                            zout.writestr(item, str(FW_DOCUMENT_VERSION))
+                        elif item.filename == "document.json":
+                            doc_string = zin.read(item.filename)
+                            zout.writestr(
+                                item, update_document_string(doc_string)
+                            )
+                        else:
+                            zout.writestr(item, zin.read(item.filename))
+        app_storage_path = os.path.join(
+            settings.APP_STORAGE_ROOT, revision.file_object.name
+        )
+        if source_path == app_storage_path:
+            # The revision file lives in the app storage folder: replace it
+            # there directly (atomic on the same filesystem).
+            os.replace(tmpname, source_path)
+        else:
+            # The revision file lives in the media folder: save it back
+            # through the file field.
+            with open(tmpname, "rb") as tmp_file:
+                revision.file_object.save(
+                    revision.file_name, File(tmp_file), save=False
+                )
+    finally:
+        if os.path.exists(tmpname):
+            os.remove(tmpname)
 
 
 def downgrade_documents(apps, schema_editor):

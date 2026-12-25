@@ -50,5 +50,11 @@ sqlx = { version = "0.8", default-features = false, features = [
 
 # A thin LTO keeps the link time of the extension module low, while Aethonan
 # itself is not recompiled (it is cached as a library dependency).
+# Patch sqlx-mysql so caching_sha2_password / sha256_password full auth also
+# uses cleartext over Unix sockets (MySQL treats UDS as secure transport).
+[patch.crates-io]
+sqlx-mysql = { path = "vendor/sqlx-mysql" }
+
 [profile.release]
 lto = false
+

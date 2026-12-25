@@ -37,6 +37,11 @@ else.
   `base/base_consumer.py` + `document/consumers.py` (counters, ring buffer,
   message types). The frontend must not need changes; the Python consumer
   stays the reference implementation and stays covered by CI.
+- **`vendor/sqlx-mysql` is a patched copy of sqlx-mysql 0.8.6** referenced via
+  `[patch.crates-io]` in `Cargo.toml`: it adds `MySqlStream::is_unix_socket` and
+  sends cleartext `caching_sha2_password`/`sha256_password` passwords over
+  Unix sockets (MySQL treats UDS as secure transport; stock sqlx only checks
+  `is_tls` and fails RSA auth with 1045). Review when upgrading `sqlx`.
 - **Keep the rlib model**: Aethonan is an rlib dependency; a handler change
   relinks the small crate (incremental ~1.65 s). Do not recompile Aethonan
   for handler changes; do not introduce a dlopen plugin.
