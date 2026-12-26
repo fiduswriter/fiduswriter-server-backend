@@ -353,3 +353,25 @@ class NativeWebsocketsActivationTest(TestCase):
             timeout=120,
         )
         self.assertEqual(result.returncode, 0, result.stderr)
+
+
+class ServiceWorkerScriptViewTest(TestCase):
+    def test_sw_js_sets_no_cache_header_on_200_and_304(self):
+        from django.http import HttpResponse
+        from unittest.mock import patch
+
+        with patch(
+            "django.views.static.serve",
+            return_value=HttpResponse("// sw", content_type="text/javascript"),
+        ):
+            response = self.client.get("/sw.js")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["Cache-Control"], "no-cache")
+
+        with patch(
+            "django.views.static.serve",
+            return_value=HttpResponse(status=304),
+        ):
+            response = self.client.get("/sw.js")
+        self.assertEqual(response.status_code, 304)
+        self.assertEqual(response["Cache-Control"], "no-cache")

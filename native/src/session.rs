@@ -60,11 +60,12 @@ pub struct DocumentSession {
     pub editor: Option<Editor>,
     /// The version of the document.
     pub version: u64,
-    /// The version at which the document was last saved.
+    /// The highest document version actually written to the database.
     pub last_saved_version: u64,
-    /// Whether a save is already queued or running (saves are coalesced:
-    /// the database write is slower than the collaboration under load).
-    pub save_pending: bool,
+    /// Serializes database writes for this session so an older snapshot can
+    /// never overwrite a newer one. Only this async lock is held across the DB
+    /// write (never the `std::sync::Mutex` of the session itself).
+    pub save_lock: Arc<tokio::sync::Mutex<()>>,
     /// The log of the recent diffs, used to catch up lagging clients.
     pub diffs: VecDeque<Value>,
     /// The connected participants, by id.
@@ -97,7 +98,7 @@ impl DocumentSession {
             editor,
             version: brief.version,
             last_saved_version: brief.version,
-            save_pending: false,
+            save_lock: Arc::new(tokio::sync::Mutex::new(())),
             diffs,
             participants: BTreeMap::new(),
             next_participant_id: 0,
@@ -176,7 +177,10 @@ impl DocumentSession {
                         );
                         entry.insert(
                             "assignedUsername".to_string(),
-                            update.get("assignedUsername").unwrap_or(&Value::Null).clone(),
+                            update
+                                .get("assignedUsername")
+                                .unwrap_or(&Value::Null)
+                                .clone(),
                         );
                     }
                     if let Some(resolved) = update.get("resolved") {
@@ -205,8 +209,7 @@ impl DocumentSession {
                         continue;
                     };
                     let answer_id = update.get("answerId").and_then(|a| a.as_str());
-                    if let Some(answers) = entry.get_mut("answers").and_then(|a| a.as_array_mut())
-                    {
+                    if let Some(answers) = entry.get_mut("answers").and_then(|a| a.as_array_mut()) {
                         answers.retain(|answer| {
                             answer
                                 .get("id")
@@ -222,8 +225,7 @@ impl DocumentSession {
                         continue;
                     };
                     let answer_id = update.get("answerId").and_then(|a| a.as_str());
-                    if let Some(answers) = entry.get_mut("answers").and_then(|a| a.as_array_mut())
-                    {
+                    if let Some(answers) = entry.get_mut("answers").and_then(|a| a.as_array_mut()) {
                         for answer in answers.iter_mut() {
                             if answer
                                 .get("id")
@@ -357,9 +359,21 @@ pub fn set_session(document_id: i64, session: Arc<Mutex<DocumentSession>>) {
     REGISTRY.write().unwrap().insert(document_id, session);
 }
 
-/// Remove the session of a document.
-pub fn remove_session(document_id: i64) {
-    REGISTRY.write().unwrap().remove(&document_id);
+/// Remove the session of a document only if it is still the given instance
+/// and has no participants left. Returns true when removed.
+pub fn remove_session_if_empty(document_id: i64, expected: &Arc<Mutex<DocumentSession>>) -> bool {
+    let mut registry = REGISTRY.write().unwrap();
+    let session = expected.lock().unwrap();
+    let matches = registry
+        .get(&document_id)
+        .map(|cur| Arc::ptr_eq(cur, expected))
+        .unwrap_or(false);
+    if matches && session.participants.is_empty() {
+        drop(session);
+        registry.remove(&document_id);
+        return true;
+    }
+    false
 }
 
 /// All the live sessions (the rights re-read safety net).

@@ -154,6 +154,7 @@ def _native_websockets_payload():
         DocumentTemplate,
         ShareToken,
     )
+    from usermedia.models import DocumentImage, Image, UserImage
 
     database = None
     db_alias = DEFAULT_DB_ALIAS
@@ -263,6 +264,20 @@ def _native_websockets_payload():
         "sharetoken_table": ShareToken._meta.db_table,
         "documenttemplate_table": DocumentTemplate._meta.db_table,
         "user_table": get_user_model()._meta.db_table,
+        "image_table": Image._meta.db_table,
+        "userimage_table": UserImage._meta.db_table,
+        "documentimage_table": DocumentImage._meta.db_table,
+        "image_owner_column": UserImage._meta.get_field("owner").column,
+        "image_delete_dependencies": [
+            {
+                "table": r.related_model._meta.db_table,
+                "column": r.field.column,
+            }
+            for r in Image._meta.get_fields()
+            if (r.one_to_many or r.one_to_one)
+            and r.auto_created
+            and not r.concrete
+        ],
         "save_interval": int(getattr(settings, "DOC_SAVE_INTERVAL", 30) or 0),
         "rights_recheck_seconds": 5,
         "broadcast_secret": get_broadcast_secret(),

@@ -34,9 +34,19 @@ else.
   non-db session engine, Oracle, missing schema) simply keep the Python
   consumer.
 - **Cast integer columns to 64-bit in SQL**: `store.rs` decodes integer
-  columns into Rust `i64`; wrap them with `Flavour::int64_cast` (and alias
-  back to the column name) so MySQL 32-bit `INT`/`INT UNSIGNED` and Postgres
-  `INT4` decode cleanly through `sqlx`.
+  columns into Rust `i64`; wrap them with `Flavour::int64_cast` so MySQL
+  32-bit `INT`/`INT UNSIGNED` and Postgres `INT4` decode cleanly through
+  `sqlx`. Only append `AS alias` in the `SELECT` list — never inside `WHERE`
+  (`CAST(...) AS alias = ?` in `WHERE` is a syntax error on MySQL/Postgres).
+- **Serialize saves per session and persist `iu` updates**: all document DB
+  writes go through `connection::write_session_to_db`, which holds
+  `session.save_lock` across the write and only advances `last_saved_version`
+  to the written snapshot version (not the live `session.version`, which may
+  already have newer diffs). Never spawn unsynchronized concurrent saves of
+  the same session. Keep `handle_diff` handling all diff sub-updates Python
+  handles (`ds`, `cu`, `bu`, `iu`, `ti`), and keep failed-step handling
+  (`refetch_doc` to sender via `unfixable` plus notifications to peers)
+  aligned with `document/consumers.py`.
 - **The wire protocol must stay byte-identical** to
   `base/base_consumer.py` + `document/consumers.py` (counters, ring buffer,
   message types). The frontend must not need changes; the Python consumer

@@ -8,8 +8,8 @@
 
 use std::sync::{Arc, Mutex};
 
-use futures::{SinkExt, StreamExt};
 use aethonan::ws::WSStream;
+use futures::{SinkExt, StreamExt};
 use serde_json::{Value, json};
 use tokio::sync::mpsc;
 use tokio_tungstenite::tungstenite::Message;
@@ -53,6 +53,62 @@ impl Drop for SaveGuard {
     fn drop(&mut self) {
         SAVES_IN_FLIGHT.fetch_sub(1, Ordering::SeqCst);
     }
+}
+
+/// Snapshot a session and write it to the database under the session's async
+/// save lock.
+///
+/// Serializing on `save_lock` prevents an older snapshot from overwriting a
+/// newer one (periodic background saves vs disconnect/flush saves), and only
+/// the snapshot's own `version` is recorded in `last_saved_version` — diffs
+/// that arrive while the write is in flight are left marked dirty so they are
+/// saved by the next pass.
+pub(crate) async fn write_session_to_db(
+    session: &Arc<Mutex<DocumentSession>>,
+    force: bool,
+) -> Result<bool, String> {
+    let save_lock = { session.lock().unwrap().save_lock.clone() };
+    let _guard = save_lock.lock().await;
+
+    let Some((db, config)) = store::db().and_then(|db| crate::config::get().map(|c| (db, c)))
+    else {
+        return Ok(false);
+    };
+    let (document_id, version, content, diffs, title, comments, bibliography) = {
+        let session = session.lock().unwrap();
+        if !force && session.version == session.last_saved_version {
+            return Ok(false);
+        }
+        let content = match session.editor.as_ref() {
+            Some(editor) => editor
+                .doc_json(true)
+                .map_err(|e| format!("doc_json serialization failed: {e}"))?,
+            None => String::new(),
+        };
+        (
+            session.document_id,
+            session.version,
+            content,
+            serde_json::to_string(&session.diffs).unwrap_or_default(),
+            session.title.clone(),
+            session.comments.to_string(),
+            session.bibliography.to_string(),
+        )
+    };
+    db.save_document(
+        config,
+        document_id,
+        &content,
+        version,
+        &diffs,
+        &title,
+        &comments,
+        &bibliography,
+    )
+    .await?;
+    let mut session = session.lock().unwrap();
+    session.last_saved_version = session.last_saved_version.max(version);
+    Ok(true)
 }
 
 /// A websockets connection.
@@ -253,20 +309,16 @@ impl Connection {
         let user_id = self.cookie_user_id(self.cookie.as_deref()).await;
 
         // Authorization: resolve the rights at subscribe.
-        let (brief, context) = match rights::resolve_subscribe(
-            self.document_id,
-            user_id,
-            self.token.as_deref(),
-        )
-        .await
-        {
-            Resolution::Allowed(brief, context) => (brief, context),
-            Resolution::Denied => {
-                log::debug!("subscribe access_denied: rights denied");
-                self.access_denied();
-                return Err(());
-            }
-        };
+        let (brief, context) =
+            match rights::resolve_subscribe(self.document_id, user_id, self.token.as_deref()).await
+            {
+                Resolution::Allowed(brief, context) => (brief, context),
+                Resolution::Denied => {
+                    log::debug!("subscribe access_denied: rights denied");
+                    self.access_denied();
+                    return Err(());
+                }
+            };
 
         let session = match self.session_for_document(&brief).await {
             Some(session) => session,
@@ -445,114 +497,42 @@ impl Connection {
     }
 
     fn spawn_save_inner(session: &Arc<Mutex<DocumentSession>>, force: bool) {
-        let Some((db, config)) = store::db().and_then(|db| crate::config::get().map(|c| (db, c)))
-        else {
-            return;
-        };
-        let (document_id, version, content, diffs, title, comments, bibliography) = {
-            let mut session = session.lock().unwrap();
-            if !force && session.version == session.last_saved_version {
+        {
+            let session_guard = session.lock().unwrap();
+            if !force && session_guard.version == session_guard.last_saved_version {
                 return;
             }
-            if session.save_pending {
-                // A save is already queued or running; it would be overtaken
-                // by this one anyway. When it lands, the next save check
-                // spawns a fresh one.
-                return;
-            }
-            session.save_pending = true;
-            (
-                session.document_id,
-                session.version,
-                session
-                    .editor
-                    .as_ref()
-                    .and_then(|editor| editor.doc_json(true).ok())
-                    .unwrap_or_default(),
-                serde_json::to_string(&session.diffs).unwrap_or_default(),
-                session.title.clone(),
-                session.comments.to_string(),
-                session.bibliography.to_string(),
-            )
-        };
+        }
+        // If another writer is already in flight, queued saves simply wait on
+        // the session's save lock and become no-ops once they see the saved
+        // version (write_session_to_db re-checks under the lock).
+        let document_id = session.lock().unwrap().document_id;
         let session = session.clone();
         SAVES_IN_FLIGHT.fetch_add(1, Ordering::SeqCst);
         tokio::spawn(async move {
             let _guard = SaveGuard;
-            let result = db
-                .save_document(
-                    config,
-                    document_id,
-                    &content,
-                    version,
-                    &diffs,
-                    &title,
-                    &comments,
-                    &bibliography,
-                )
-                .await;
-            match result {
-                Ok(()) => {
-                    let mut session = session.lock().unwrap();
-                    session.last_saved_version = session.version.max(version);
-                    session.save_pending = false;
-                }
-                Err(err) => {
-                    let mut session = session.lock().unwrap();
-                    session.save_pending = false;
-                    log::warn!("Could not save document {document_id}: {err}");
-                }
+            if let Err(err) = write_session_to_db(&session, force).await {
+                log::warn!("Could not save document {document_id}: {err}");
             }
         });
     }
 
-    /// Save the document, like `unfixable()` and the periodic save do.
+    /// Save the document and any diffs that arrive while saving, like
+    /// `unfixable()` and the disconnect save do in the Python consumer.
     async fn save(&self) {
         let Some(session) = self.session.clone() else {
             return;
         };
-        let (document_id, version, content, diffs, title, comments, bibliography) = {
-            let session = session.lock().unwrap();
-            if session.version == session.last_saved_version {
-                return;
+        for _ in 0..10 {
+            match write_session_to_db(&session, false).await {
+                Ok(true) => continue,
+                Ok(false) => break,
+                Err(err) => {
+                    let id = session.lock().unwrap().document_id;
+                    log::warn!("Could not save document {id}: {err}");
+                    break;
+                }
             }
-            (
-                session.document_id,
-                session.version,
-                session
-                    .editor
-                    .as_ref()
-                    .and_then(|editor| editor.doc_json(true).ok())
-                    .unwrap_or_default(),
-                serde_json::to_string(&session.diffs).unwrap_or_default(),
-                session.title.clone(),
-                session.comments.to_string(),
-                session.bibliography.to_string(),
-            )
-        };
-        let database = match store::db().and_then(|db| crate::config::get().map(|c| (db, c))) {
-            Some(pair) => pair,
-            None => return,
-        };
-        let (db, config) = database;
-        let result = db
-            .save_document(
-                config,
-                document_id,
-                &content,
-                version,
-                &diffs,
-                &title,
-                &comments,
-                &bibliography,
-            )
-            .await;
-        match result {
-            Ok(()) => {
-                let mut session = session.lock().unwrap();
-                session.last_saved_version = session.version;
-            }
-            Err(err) => log::warn!("Could not save document {document_id}: {err}"),
         }
     }
 
@@ -710,7 +690,8 @@ impl Connection {
 
         // Rights enforcement on the content (like the Python consumer, the
         // frames that violate the rights are dropped silently).
-        if rights::COMMENT_ONLY.contains(&context.rights.as_str()) && !rights::only_comments(message)
+        if rights::COMMENT_ONLY.contains(&context.rights.as_str())
+            && !rights::only_comments(message)
         {
             log::debug!(
                 "Dropped a non-comment diff from a {} collaborator on document {}",
@@ -747,7 +728,23 @@ impl Connection {
                 let applied = {
                     let mut session = session.lock().unwrap();
                     match session.editor.as_mut() {
-                        Some(editor) => editor.apply_steps_json(&steps).unwrap_or(false),
+                        Some(editor) => match editor.apply_steps_json(&steps) {
+                            Ok(true) => true,
+                            Ok(false) => {
+                                log::warn!(
+                                    "Could not apply diff steps on document {}: step apply rejected by schema/position",
+                                    self.document_id
+                                );
+                                false
+                            }
+                            Err(err) => {
+                                log::warn!(
+                                    "Could not apply diff steps on document {}: {err}",
+                                    self.document_id
+                                );
+                                false
+                            }
+                        },
                         None => true,
                     }
                 };
@@ -771,6 +768,29 @@ impl Connection {
                 }
                 if let Some(bu) = message.get("bu").and_then(|bu| bu.as_array()) {
                     session.update_bibliography(bu);
+                }
+            }
+
+            // Persist image metadata updates (`iu`), like the Python consumer's
+            // `update_images` does (otherwise image title/copyright edits and
+            // deletions never reach the database).
+            if let Some(iu) = message.get("iu").and_then(|iu| iu.as_array()) {
+                if !iu.is_empty() {
+                    if let (Some(db), Some(config)) = (store::db(), crate::config::get()) {
+                        let user_id = match &context.identity {
+                            Identity::User(uid) => Some(*uid),
+                            Identity::Guest(_) => None,
+                        };
+                        if let Err(err) = db
+                            .update_images(config, self.document_id, iu, user_id)
+                            .await
+                        {
+                            log::warn!(
+                                "Could not update images of document {}: {err}",
+                                self.document_id
+                            );
+                        }
+                    }
                 }
             }
 
@@ -826,8 +846,10 @@ impl Connection {
         } else {
             // The client has a higher version than the server: fishy.
             log::warn!(
-                "User has a higher document version than the server on document {}",
-                self.document_id
+                "User has a higher document version than the server on document {} (client v={}, server v={})",
+                self.document_id,
+                pv,
+                dv
             );
             self.unfixable().await;
         }
@@ -846,18 +868,22 @@ impl Connection {
             .map(|context| context.identity.id_string())
             .unwrap_or_default();
         let patch_error = json!({"type": "patch_error", "user_id": user_id});
+
+        // Like the Python consumer: save and send `refetch_doc` to the sender
+        // too (`unfixable`), so the sender does not keep editing a diverged
+        // document after only seeing `patch_error`.
+        self.unfixable().await;
+
         {
             let session = session.lock().unwrap();
             for participant in session.participants.values() {
                 if Some(participant.id) == sender_id {
-                    participant.send(&patch_error);
-                } else {
-                    participant.send(&patch_error);
-                    participant.send(&json!({"type": "refetch_doc"}));
+                    continue;
                 }
+                participant.send(&patch_error);
+                participant.send(&json!({"type": "refetch_doc"}));
             }
         }
-        self.save().await;
     }
 
     /// Relay a message to the other participants of the document.
@@ -885,9 +911,23 @@ impl Connection {
             return Some(session);
         }
 
-        let schema = session::schema_json()?;
-        let editor =
-            prosemirror::editor::Editor::new(schema, &brief.content.to_string()).ok()?;
+        let Some(schema) = session::schema_json() else {
+            log::warn!(
+                "No schema available to open native session for document {}",
+                self.document_id
+            );
+            return None;
+        };
+        let editor = match prosemirror::editor::Editor::new(schema, &brief.content.to_string()) {
+            Ok(editor) => editor,
+            Err(err) => {
+                log::warn!(
+                    "Could not create native editor for document {}: {err}",
+                    self.document_id
+                );
+                return None;
+            }
+        };
         let initialized = brief.initialized;
         let session = Arc::new(Mutex::new(DocumentSession::new(
             self.document_id,
@@ -921,20 +961,17 @@ impl Connection {
             }
         }
         if empty {
-            // Save before the cleanup, like the Python consumer does.
+            // Save before the cleanup, like the Python consumer does. Only
+            // remove from the registry if no new participant subscribed in the
+            // meantime and this is still the same session instance.
             self.save().await;
-            session::remove_session(self.document_id);
+            session::remove_session_if_empty(self.document_id, &session);
         }
     }
 }
 
 /// Run a websockets connection until it is closed.
-pub async fn run(
-    document_id: i64,
-    stream: WSStream,
-    cookie: Option<String>,
-    query: String,
-) {
+pub async fn run(document_id: i64, stream: WSStream, cookie: Option<String>, query: String) {
     let (mut sink, mut source) = stream.split();
     let (tx, mut rx) = mpsc::unbounded_channel::<String>();
     let token = query_param(&query, "token");

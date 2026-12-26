@@ -22,9 +22,9 @@
 
 use std::sync::OnceLock;
 
+use aethonan::{HTTPRequest, HTTPResponse, NativeContext, NativeRouteKind};
 use futures::future::BoxFuture;
 use http_body_util::BodyExt;
-use aethonan::{HTTPRequest, HTTPResponse, NativeContext, NativeRouteKind};
 use pyo3::prelude::*;
 
 mod auth;
@@ -102,54 +102,16 @@ fn flush() {
     }
     let handle = runtime.handle().clone();
     for session in sessions {
-        // The same snapshot-and-write the periodic save performs.
-        let Some((db, config)) = store::db().and_then(|db| config::get().map(|c| (db, c))) else {
-            return;
-        };
-        let (document_id, version, content, diffs, title, comments, bibliography) = {
-            let session = session.lock().unwrap();
-            if session.version == session.last_saved_version {
-                continue;
-            }
-            (
-                session.document_id,
-                session.version,
-                session
-                    .editor
-                    .as_ref()
-                    .and_then(|editor| editor.doc_json(true).ok())
-                    .unwrap_or_default(),
-                serde_json::to_string(&session.diffs).unwrap_or_default(),
-                session.title.clone(),
-                session.comments.to_string(),
-                session.bibliography.to_string(),
-            )
-        };
-        let session = session.clone();
-        let save = async move {
-            let result = db
-                .save_document(
-                    config,
-                    document_id,
-                    &content,
-                    version,
-                    &diffs,
-                    &title,
-                    &comments,
-                    &bibliography,
-                )
-                .await;
-            match result {
-                Ok(()) => {
-                    let mut session = session.lock().unwrap();
-                    session.last_saved_version = session.version.max(version);
-                }
-                Err(err) => log::warn!("Could not flush document {document_id}: {err}"),
-            }
-        };
+        // write_session_to_db serializes on each session's save lock (so it
+        // cannot race with in-flight periodic saves) and marks only the
+        // written snapshot version as saved.
+        let document_id = session.lock().unwrap().document_id;
+        let save = crate::connection::write_session_to_db(&session, false);
         // The lifespan handler runs in a thread pool thread, so blocking on
         // our runtime here is safe (it is not this thread's own runtime).
-        let _ = handle.block_on(save);
+        if let Err(err) = handle.block_on(save) {
+            log::warn!("Could not flush document {document_id}: {err}");
+        }
     }
 }
 
@@ -196,7 +158,9 @@ fn setup(parsed: config::Config) -> bool {
     };
     match database_config.engine.as_str() {
         "django.db.backends.oracle" => {
-            log::warn!("Oracle is not supported by the native route: the Channels consumer keeps serving the document websockets.");
+            log::warn!(
+                "Oracle is not supported by the native route: the Channels consumer keeps serving the document websockets."
+            );
             return false;
         }
         _ => {}
@@ -343,7 +307,10 @@ fn document_id_from_path(path: &str) -> i64 {
 fn response_400() -> HTTPResponse {
     let mut builder = hyper::Response::builder().status(400);
     let headers = builder.headers_mut().unwrap();
-    headers.insert(hyper::header::SERVER, hyper::header::HeaderValue::from_static("aethonan"));
+    headers.insert(
+        hyper::header::SERVER,
+        hyper::header::HeaderValue::from_static("aethonan"),
+    );
     builder
         .body(
             http_body_util::Full::new("Bad request".into())

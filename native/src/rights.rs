@@ -193,23 +193,36 @@ pub async fn resolve_subscribe(
     let (Some(config), Some(database)) = (config::get(), crate::store::db()) else {
         return Resolution::Denied;
     };
-    let Ok(Some(row)) = database.load_document(config, document_id).await else {
-        return Resolution::Denied;
+    let row = match database.load_document(config, document_id).await {
+        Ok(Some(row)) => row,
+        Ok(None) => return Resolution::Denied,
+        Err(err) => {
+            log::warn!("Could not load document {document_id} at subscribe: {err}");
+            return Resolution::Denied;
+        }
     };
     if row.e2ee || row.doc_version != config.fw_document_version {
+        log::debug!(
+            "Refusing native subscribe on document {document_id} (e2ee={}, doc_version={}, expected={})",
+            row.e2ee,
+            row.doc_version,
+            config.fw_document_version
+        );
         return Resolution::Denied;
     }
 
     // The direct rights: the owner gets write, others need an AccessRight row.
     let direct: Option<(String, String)> = match user_id {
-        Some(user_id) if user_id == row.owner_id => {
-            Some(("write".to_string(), row.path.clone()))
-        }
-        Some(user_id) => database
-            .right_for(config, document_id, user_id)
-            .await
-            .ok()
-            .flatten(),
+        Some(user_id) if user_id == row.owner_id => Some(("write".to_string(), row.path.clone())),
+        Some(user_id) => match database.right_for(config, document_id, user_id).await {
+            Ok(right) => right,
+            Err(err) => {
+                log::warn!(
+                    "Could not query access right on document {document_id} for user {user_id}: {err}"
+                );
+                None
+            }
+        },
         None => None,
     };
 
@@ -267,10 +280,18 @@ pub async fn resolve_subscribe(
             .ok()
             .flatten()
             .unwrap_or_else(|| json!({}));
-        if !content.as_object().map(|o| o.contains_key("type")).unwrap_or(false) {
+        if !content
+            .as_object()
+            .map(|o| o.contains_key("type"))
+            .unwrap_or(false)
+        {
             content["type"] = json!("doc");
         }
-        if !content.as_object().map(|o| o.contains_key("content")).unwrap_or(false) {
+        if !content
+            .as_object()
+            .map(|o| o.contains_key("content"))
+            .unwrap_or(false)
+        {
             content["content"] = json!([{"type": "title"}]);
         }
         initialized = true;
@@ -307,10 +328,7 @@ pub fn can_communicate(rights: &str) -> bool {
 
 /// Whether a diff only touches comments (`WebsocketConsumer.only_comments`).
 pub fn only_comments(message: &Value) -> bool {
-    if message.get("ti").is_some()
-        || message.get("bu").is_some()
-        || message.get("iu").is_some()
-    {
+    if message.get("ti").is_some() || message.get("bu").is_some() || message.get("iu").is_some() {
         return false;
     }
     let Some(steps) = message.get("ds").and_then(|ds| ds.as_array()) else {
@@ -359,7 +377,10 @@ fn entry_visible(entry: &Value, user_id: &str, doc_comments: &Value) -> bool {
             .get("id")
             .and_then(|id| id.as_str())
             .and_then(|id| doc_comments.get(id));
-        return match stored.and_then(|stored| stored.get("user")).and_then(id_string) {
+        return match stored
+            .and_then(|stored| stored.get("user"))
+            .and_then(id_string)
+        {
             Some(owner) => owner == user_id,
             None => true,
         };
@@ -379,8 +400,13 @@ pub fn owns_comment_updates(cu: &Value, user_id: &str, doc_comments: &Value) -> 
         };
         if object.get("type").and_then(|t| t.as_str()) == Some("delete") {
             let id = object.get("id").and_then(|id| id.as_str()).unwrap_or("");
-            let stored = doc_comments.as_object().and_then(|comments| comments.get(id));
-            return match stored.and_then(|stored| stored.get("user")).and_then(id_string) {
+            let stored = doc_comments
+                .as_object()
+                .and_then(|comments| comments.get(id));
+            return match stored
+                .and_then(|stored| stored.get("user"))
+                .and_then(id_string)
+            {
                 Some(owner) => owner == user_id,
                 None => true,
             };
@@ -392,9 +418,9 @@ pub fn owns_comment_updates(cu: &Value, user_id: &str, doc_comments: &Value) -> 
             .get("answers")
             .and_then(|answers| answers.as_array())
             .map(|answers| {
-                answers
-                    .iter()
-                    .all(|answer| answer.get("user").and_then(id_string).as_deref() == Some(user_id))
+                answers.iter().all(|answer| {
+                    answer.get("user").and_then(id_string).as_deref() == Some(user_id)
+                })
             })
             .unwrap_or(true)
     })

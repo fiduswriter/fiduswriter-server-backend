@@ -9,6 +9,49 @@ const predefinedVariables = {
     transpile_VERSION: transpile.VERSION
 }
 
+// Workbox precaching must only fetch the app shell needed to start and edit
+// offline. Large WASM binaries, source maps, document fonts, every-locale
+// translation JSONs and admin/print bundles are fetched on demand over HTTP
+// (where hashed URLs are cached for a year). Precaching them made `install`
+// download 150+ MB across 700+ requests and fail/loop on slower links.
+function isPrecacheableUrl(rawUrl) {
+    const clean = String(rawUrl).split("?")[0]
+    if (
+        clean.endsWith(".map") ||
+        clean.endsWith(".wasm") ||
+        clean.endsWith(".gz") ||
+        clean.endsWith(".zip") ||
+        clean.endsWith(".icc")
+    ) {
+        return false
+    }
+    if (
+        clean.includes("/lingotweaker-packs/") ||
+        clean.includes("/paged/") ||
+        clean.includes("/fonts/") ||
+        clean.includes("/locale/") ||
+        clean.includes("fontawesome/webfonts/") ||
+        clean.includes("/admin/")
+    ) {
+        return false
+    }
+    if (/\.(woff2?|ttf|eot|svg)$/.test(clean) && !clean.endsWith("icon.svg")) {
+        return false
+    }
+    const nonShellBundles = [
+        "admin_console",
+        "maintenance",
+        "test_caret",
+        "schema_export",
+        "document_admin",
+        "document_template_admin",
+        "document_template_list_admin"
+    ]
+    return !nonShellBundles.some(
+        name => clean.endsWith(`/${name}.js`) || clean.includes(`/${name}.`)
+    )
+}
+
 module.exports = {
     mode: settings.DEBUG ? "development" : "production",
     devtool: settings.SOURCE_MAPS || false,
@@ -113,7 +156,7 @@ module.exports = {
         new rspack.DefinePlugin(predefinedVariables),
         new WorkboxPlugin.GenerateSW({
             clientsClaim: true,
-            maximumFileSizeToCacheInBytes: 100 * 1024 * 1024, // 100 MB
+            maximumFileSizeToCacheInBytes: 8 * 1024 * 1024, // 8 MB hard cap
             skipWaiting: true,
             inlineWorkboxRuntime: true,
             swDest: "sw.js",
@@ -126,22 +169,27 @@ module.exports = {
                 "document_template_admin.js",
                 "**/.*",
                 "**/*.map",
+                "**/*.wasm",
                 "**/*.gz"
             ],
             manifestTransforms: [
                 manifestEntries => ({
-                    manifest: manifestEntries.map(entry => {
-                        if (!entry.url.includes(String(transpile.VERSION))) {
-                            entry.url += `?v=${transpile.VERSION}`
-                        }
-                        return entry
-                    })
+                    // Filter here too: Workbox's `exclude` does not filter
+                    // additionalManifestEntries or all emitted asset paths.
+                    manifest: manifestEntries
+                        .filter(entry => isPrecacheableUrl(entry.url))
+                        .map(entry => {
+                            if (
+                                !entry.url.includes(String(transpile.VERSION))
+                            ) {
+                                entry.url += `?v=${transpile.VERSION}`
+                            }
+                            return entry
+                        })
                 })
             ],
             additionalManifestEntries: transpile.STATIC_FRONTEND_FILES.filter(
-                // Language data packs (~200 MB) must not be precached; the
-                // grammar checker fetches each pack individually on demand.
-                url => !url.includes("lingotweaker-packs/")
+                url => isPrecacheableUrl(url)
             )
                 .map(url => {
                     if (url.includes("/fonts/")) {

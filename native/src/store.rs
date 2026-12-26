@@ -125,6 +125,85 @@ fn decode_err(err: impl std::fmt::Display) -> String {
     err.to_string()
 }
 
+/// The SQL for a single user's direct AccessRight row on a document.
+/// Note: cast expressions go in WHERE *without* column aliases (`AS x` in a
+/// WHERE clause is a syntax error on MySQL, Postgres and SQLite).
+fn right_for_sql(flavour: &Flavour, config: &Config) -> Result<String, String> {
+    let table = ident(&config.accessright_table, flavour.quote)?;
+    let p = flavour.placeholder;
+    Ok(format!(
+        "SELECT {c_rights}, {c_path} FROM {table} WHERE {c_doc} = {p1} \
+         AND {c_holder_type} = {p2} AND {c_holder} = {p3}",
+        c_rights = ident("rights", flavour.quote)?,
+        c_path = ident("path", flavour.quote)?,
+        c_doc = ident("document_id", flavour.quote)?,
+        c_holder_type = (flavour.int64_cast)(&ident("holder_type_id", flavour.quote)?),
+        c_holder = (flavour.int64_cast)(&ident("holder_id", flavour.quote)?),
+        p1 = p(1),
+        p2 = p(2),
+        p3 = p(3),
+    ))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn test_flavours() -> Vec<Flavour> {
+        vec![
+            Flavour {
+                placeholder: |i| format!("?{i}"),
+                now: "now()",
+                quote: '`',
+                json_cast: "",
+                int64_cast: |c| format!("CAST({c} AS SIGNED)"),
+            },
+            Flavour {
+                placeholder: |i| format!("${i}"),
+                now: "now()",
+                quote: '"',
+                json_cast: "",
+                int64_cast: |c| format!("CAST({c} AS BIGINT)"),
+            },
+            Flavour {
+                placeholder: |i| format!("?{i}"),
+                now: "now()",
+                quote: '"',
+                json_cast: "",
+                int64_cast: |c| format!("CAST({c} AS INTEGER)"),
+            },
+        ]
+    }
+
+    #[test]
+    fn right_for_sql_has_valid_where_clause_on_all_flavours() {
+        let config = Config::default();
+        for flavour in test_flavours() {
+            let sql = right_for_sql(&flavour, &config).unwrap();
+            let where_part = sql.split(" WHERE ").nth(1).unwrap();
+            assert!(!where_part.contains(" AS holder_"), "alias in WHERE: {sql}");
+            assert!(where_part.contains("holder_type_id"), "{sql}");
+            assert!(where_part.contains("holder_id"), "{sql}");
+            assert!(!sql.contains("INT UNSIGNED"), "{sql}");
+        }
+    }
+
+    #[test]
+    fn config_image_fields_have_backwards_compatible_defaults() {
+        let cfg: Config = serde_json::from_str("{}").unwrap();
+        assert_eq!(cfg.image_table, "usermedia_image");
+        assert_eq!(cfg.userimage_table, "usermedia_userimage");
+        assert_eq!(cfg.documentimage_table, "usermedia_documentimage");
+        assert!(!cfg.image_delete_dependencies.is_empty());
+
+        let custom = r#"{"image_table": "custom_img", "image_delete_dependencies": [{"table": "t1", "column": "img_id"}]}"#;
+        let cfg2: Config = serde_json::from_str(custom).unwrap();
+        assert_eq!(cfg2.image_table, "custom_img");
+        assert_eq!(cfg2.image_delete_dependencies.len(), 1);
+        assert_eq!(cfg2.image_delete_dependencies[0].column, "img_id");
+    }
+}
+
 /// The database the native route talks to.
 pub enum Database {
     Sqlite(SqlitePool),
@@ -200,9 +279,8 @@ impl Database {
                     .synchronous(sqlx::sqlite::SqliteSynchronous::Full);
                 if let Some(timeout) = config.options.get("timeout") {
                     let seconds = timeout.as_f64().unwrap_or(20.0);
-                    options = options.busy_timeout(std::time::Duration::from_secs_f64(
-                        seconds.max(0.0),
-                    ));
+                    options =
+                        options.busy_timeout(std::time::Duration::from_secs_f64(seconds.max(0.0)));
                 }
                 // SQLite serialises writers anyway: one connection, like the
                 // prototype's single mutex-guarded connection.
@@ -219,8 +297,7 @@ impl Database {
                     Some("require" | "verify-ca" | "verify-full")
                 ) {
                     return Err(
-                        "sslmode=require is not supported by the native route (no TLS)"
-                            .to_string(),
+                        "sslmode=require is not supported by the native route (no TLS)".to_string(),
                     );
                 }
                 let mut options = PgConnectOptions::new();
@@ -281,9 +358,7 @@ impl Database {
                 if let Some(charset) = config.options.get("charset").and_then(|v| v.as_str()) {
                     options = options.charset(charset);
                 }
-                if let Some(collation) =
-                    config.options.get("collation").and_then(|v| v.as_str())
-                {
+                if let Some(collation) = config.options.get("collation").and_then(|v| v.as_str()) {
                     options = options.collation(collation);
                 }
                 let pool = MySqlPoolOptions::new()
@@ -405,7 +480,12 @@ impl Database {
             p2 = p(2),
             now = flavour.now,
         );
-        run!(self, &sql, (&title[title.len().saturating_sub(255)..], document_id), execute)
+        run!(
+            self,
+            &sql,
+            (&title[title.len().saturating_sub(255)..], document_id),
+            execute
+        )
     }
 
     /// Persist a changed document path (owner connection).
@@ -460,12 +540,7 @@ impl Database {
         run!(
             self,
             &sql,
-            (
-                path,
-                document_id,
-                config.user_content_type_id,
-                holder_id,
-            ),
+            (path, document_id, config.user_content_type_id, holder_id,),
             execute
         )
     }
@@ -516,28 +591,31 @@ impl Database {
             c_e2ee = ident("e2ee", flavour.quote)?,
             p1 = p(1),
         );
-        run!(self, &sql, (document_id,), fetch_optional |row| {
-            let json = |name: &str| -> Result<Value, String> {
-                row.try_get::<Json<Value>, _>(name)
-                    .map(|json| json.0)
-                    .map_err(decode_err)
-            };
-            Ok(DocumentRow {
-                owner_id: row.try_get("owner_id").map_err(decode_err)?,
-                template_id: row.try_get("template_id").map_err(decode_err)?,
-                version: row.try_get("version").map_err(decode_err)?,
-                content: json("content")?,
-                diffs: json("diffs")?,
-                comments: json("comments")?,
-                bibliography: json("bibliography")?,
-                title: row.try_get("title").map_err(decode_err)?,
-                path: row.try_get("path").map_err(decode_err)?,
-                e2ee: row.try_get("e2ee").map_err(decode_err)?,
-                doc_version: row
-                    .try_get("doc_version")
-                    .map_err(decode_err)?,
-            })
-        })
+        run!(
+            self,
+            &sql,
+            (document_id,),
+            fetch_optional | row | {
+                let json = |name: &str| -> Result<Value, String> {
+                    row.try_get::<Json<Value>, _>(name)
+                        .map(|json| json.0)
+                        .map_err(decode_err)
+                };
+                Ok(DocumentRow {
+                    owner_id: row.try_get("owner_id").map_err(decode_err)?,
+                    template_id: row.try_get("template_id").map_err(decode_err)?,
+                    version: row.try_get("version").map_err(decode_err)?,
+                    content: json("content")?,
+                    diffs: json("diffs")?,
+                    comments: json("comments")?,
+                    bibliography: json("bibliography")?,
+                    title: row.try_get("title").map_err(decode_err)?,
+                    path: row.try_get("path").map_err(decode_err)?,
+                    e2ee: row.try_get("e2ee").map_err(decode_err)?,
+                    doc_version: row.try_get("doc_version").map_err(decode_err)?,
+                })
+            }
+        )
     }
 
     /// The access right of one user on one document, with the path.
@@ -548,31 +626,12 @@ impl Database {
         user_id: i64,
     ) -> Result<Option<(String, String)>, String> {
         let flavour = self.flavour();
-        let table = ident(&config.accessright_table, flavour.quote)?;
-        let p = flavour.placeholder;
-        let sql = format!(
-            "SELECT {c_rights}, {c_path} FROM {table} WHERE {c_doc} = {p1} \
-             AND {c_holder_type} = {p2} AND {c_holder} = {p3}",
-            c_rights = ident("rights", flavour.quote)?,
-            c_path = ident("path", flavour.quote)?,
-            c_doc = ident("document_id", flavour.quote)?,
-            c_holder_type = format!(
-                "{} AS holder_type_id",
-                (flavour.int64_cast)(&ident("holder_type_id", flavour.quote)?)
-            ),
-            c_holder = format!(
-                "{} AS holder_id",
-                (flavour.int64_cast)(&ident("holder_id", flavour.quote)?)
-            ),
-            p1 = p(1),
-            p2 = p(2),
-            p3 = p(3),
-        );
+        let sql = right_for_sql(&flavour, config)?;
         run!(
             self,
             &sql,
             (document_id, config.user_content_type_id, user_id),
-            fetch_optional |row| {
+            fetch_optional | row | {
                 let rights: String = row.try_get("rights").map_err(decode_err)?;
                 let path: String = row.try_get("path").map_err(decode_err)?;
                 Ok((rights, path))
@@ -603,13 +662,17 @@ impl Database {
             c_doc = ident("document_id", flavour.quote)?,
             p1 = p(1),
         );
-        run!(self, &sql, (document_id,), fetch_all |row| {
-            let holder_type: i64 =
-                row.try_get("holder_type_id").map_err(decode_err)?;
-            let holder: i64 = row.try_get("holder_id").map_err(decode_err)?;
-            let rights: String = row.try_get("rights").map_err(decode_err)?;
-            Ok((holder_type, holder, rights))
-        })
+        run!(
+            self,
+            &sql,
+            (document_id,),
+            fetch_all | row | {
+                let holder_type: i64 = row.try_get("holder_type_id").map_err(decode_err)?;
+                let holder: i64 = row.try_get("holder_id").map_err(decode_err)?;
+                let rights: String = row.try_get("rights").map_err(decode_err)?;
+                Ok((holder_type, holder, rights))
+            }
+        )
     }
 
     /// The session data of a live session (the expiry is checked in SQL).
@@ -629,9 +692,12 @@ impl Database {
             p1 = p(1),
             now = flavour.now,
         );
-        run!(self, &sql, (session_key,), fetch_optional |row| {
-            row.try_get("session_data").map_err(decode_err)
-        })
+        run!(
+            self,
+            &sql,
+            (session_key,),
+            fetch_optional | row | { row.try_get("session_data").map_err(decode_err) }
+        )
     }
 
     /// The display name of a user (`readable_name` on the user model).
@@ -651,8 +717,11 @@ impl Database {
             c_id = ident("id", flavour.quote)?,
             p1 = p(1),
         );
-        Ok(
-            run!(self, &sql, (user_id,), fetch_optional |row| {
+        Ok(run!(
+            self,
+            &sql,
+            (user_id,),
+            fetch_optional | row | {
                 // User.readable_name: the full name, or the username.
                 let full = format!(
                     "{} {}",
@@ -665,8 +734,8 @@ impl Database {
                 } else {
                     full
                 })
-            })?,
-        )
+            }
+        )?)
     }
 
     /// The active, unexpired share tokens of a document.
@@ -693,15 +762,198 @@ impl Database {
             p1 = p(1),
             now = flavour.now,
         );
-        run!(self, &sql, (document_id,), fetch_all |row| {
-            let token: String = row.try_get("token").map_err(decode_err)?;
-            let rights: String = row.try_get("rights").map_err(decode_err)?;
-            Ok((token, rights))
-        })
+        run!(
+            self,
+            &sql,
+            (document_id,),
+            fetch_all | row | {
+                let token: String = row.try_get("token").map_err(decode_err)?;
+                let rights: String = row.try_get("rights").map_err(decode_err)?;
+                Ok((token, rights))
+            }
+        )
     }
 
     /// The content of a document template (for the initialization of a fresh
     /// document), if the template exists.
+    /// Apply `iu` image metadata updates from a diff (title/copyright upserts on
+    /// `DocumentImage` for images owned by the user, and deletions of document
+    /// image links plus unreferenced `Image` rows), mirroring
+    /// `document_store.update_document_images`.
+    pub async fn update_images(
+        &self,
+        config: &Config,
+        document_id: i64,
+        updates: &[Value],
+        user_id: Option<i64>,
+    ) -> Result<(), String> {
+        let flavour = self.flavour();
+        let p = flavour.placeholder;
+        let di_table = ident(&config.documentimage_table, flavour.quote)?;
+        let ui_table = ident(&config.userimage_table, flavour.quote)?;
+        let img_table = ident(&config.image_table, flavour.quote)?;
+        let c_id = ident("id", flavour.quote)?;
+        let c_id_cast = (flavour.int64_cast)(&c_id);
+        let c_doc = ident("document_id", flavour.quote)?;
+        let c_img = ident("image_id", flavour.quote)?;
+        let c_title = ident("title", flavour.quote)?;
+        let c_copy = ident("copyright", flavour.quote)?;
+        let c_owner = ident(&config.image_owner_column, flavour.quote)?;
+
+        for item in updates {
+            if !item.is_object() {
+                continue;
+            }
+            let Some(image_id) = item.get("id").and_then(|v| v.as_i64()) else {
+                continue;
+            };
+            let Some(kind) = item.get("type").and_then(|v| v.as_str()) else {
+                continue;
+            };
+            match kind {
+                "update" => {
+                    // Python checks UserImage ownership: non-owners (and guests,
+                    // who own no UserImage rows) skip update events.
+                    let Some(uid) = user_id else {
+                        continue;
+                    };
+                    let access_sql = format!(
+                        "SELECT {c_id} FROM {ui_table} WHERE {c_img} = {p1} AND {c_owner} = {p2} LIMIT 1",
+                        p1 = p(1),
+                        p2 = p(2),
+                    );
+                    let has_access = run!(
+                        self,
+                        &access_sql,
+                        (image_id, uid),
+                        fetch_optional | _row | Ok::<(), String>(())
+                    )?
+                    .is_some();
+                    if !has_access {
+                        continue;
+                    }
+
+                    let image_meta = item.get("image");
+                    let title: String = image_meta
+                        .and_then(|im| im.get("title"))
+                        .and_then(|t| t.as_str())
+                        .unwrap_or("")
+                        .chars()
+                        .take(128)
+                        .collect();
+                    let copyright_val = image_meta
+                        .and_then(|im| im.get("copyright"))
+                        .cloned()
+                        .unwrap_or(Value::Null);
+                    let copyright_str = serde_json::to_string(&copyright_val)
+                        .unwrap_or_else(|_| "null".to_string());
+
+                    let find_sql = format!(
+                        "SELECT {c_id_cast} AS id FROM {di_table} WHERE {c_doc} = {p1} AND {c_img} = {p2} LIMIT 1",
+                        p1 = p(1),
+                        p2 = p(2),
+                    );
+                    let existing: Option<i64> = match self {
+                        Database::Sqlite(pool) => {
+                            sqlx::query_scalar::<_, i64>(&find_sql)
+                                .bind(document_id)
+                                .bind(image_id)
+                                .fetch_optional(pool)
+                                .await
+                        }
+                        Database::Postgres(pool) => {
+                            sqlx::query_scalar::<_, i64>(&find_sql)
+                                .bind(document_id)
+                                .bind(image_id)
+                                .fetch_optional(pool)
+                                .await
+                        }
+                        Database::MySql(pool) => {
+                            sqlx::query_scalar::<_, i64>(&find_sql)
+                                .bind(document_id)
+                                .bind(image_id)
+                                .fetch_optional(pool)
+                                .await
+                        }
+                    }
+                    .map_err(decode_err)?;
+                    if let Some(pk) = existing {
+                        let update_sql = format!(
+                            "UPDATE {di_table} SET {c_title} = {p1}, {c_copy} = {p2}{json_cast} WHERE {c_id} = {p3}",
+                            json_cast = flavour.json_cast,
+                            p1 = p(1),
+                            p2 = p(2),
+                            p3 = p(3),
+                        );
+                        run!(
+                            self,
+                            &update_sql,
+                            (title.as_str(), copyright_str.as_str(), pk),
+                            execute
+                        )?;
+                    } else {
+                        let insert_sql = format!(
+                            "INSERT INTO {di_table} ({c_doc}, {c_img}, {c_title}, {c_copy}) \
+                             VALUES ({p1}, {p2}, {p3}, {p4}{json_cast})",
+                            json_cast = flavour.json_cast,
+                            p1 = p(1),
+                            p2 = p(2),
+                            p3 = p(3),
+                            p4 = p(4),
+                        );
+                        run!(
+                            self,
+                            &insert_sql,
+                            (
+                                document_id,
+                                image_id,
+                                title.as_str(),
+                                copyright_str.as_str()
+                            ),
+                            execute
+                        )?;
+                    }
+                }
+                "delete" => {
+                    let del_di_sql = format!(
+                        "DELETE FROM {di_table} WHERE {c_doc} = {p1} AND {c_img} = {p2}",
+                        p1 = p(1),
+                        p2 = p(2),
+                    );
+                    run!(self, &del_di_sql, (document_id, image_id), execute)?;
+
+                    let mut deletable = true;
+                    for dep in &config.image_delete_dependencies {
+                        let dep_table = ident(&dep.table, flavour.quote)?;
+                        let dep_col = ident(&dep.column, flavour.quote)?;
+                        let dep_sql = format!(
+                            "SELECT {dep_col} FROM {dep_table} WHERE {dep_col} = {p1} LIMIT 1",
+                            p1 = p(1),
+                        );
+                        if run!(
+                            self,
+                            &dep_sql,
+                            (image_id,),
+                            fetch_optional | _row | Ok::<(), String>(())
+                        )?
+                        .is_some()
+                        {
+                            deletable = false;
+                            break;
+                        }
+                    }
+                    if deletable {
+                        let del_img_sql =
+                            format!("DELETE FROM {img_table} WHERE {c_id} = {p1}", p1 = p(1),);
+                        run!(self, &del_img_sql, (image_id,), execute)?;
+                    }
+                }
+                _ => {}
+            }
+        }
+        Ok(())
+    }
+
     pub async fn template_content(
         &self,
         config: &Config,
@@ -716,10 +968,15 @@ impl Database {
             c_id = ident("id", flavour.quote)?,
             p1 = p(1),
         );
-        run!(self, &sql, (template_id,), fetch_optional |row| {
-            row.try_get::<Json<Value>, _>("content")
-                .map(|json| json.0)
-                .map_err(decode_err)
-        })
+        run!(
+            self,
+            &sql,
+            (template_id,),
+            fetch_optional | row | {
+                row.try_get::<Json<Value>, _>("content")
+                    .map(|json| json.0)
+                    .map_err(decode_err)
+            }
+        )
     }
 }

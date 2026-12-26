@@ -298,6 +298,25 @@ def manifest_json(request):
     return render(request, "manifest.json")
 
 
+def service_worker_js(request):
+    """
+    Serve sw.js with Cache-Control: no-cache so browsers revalidate the
+    service worker script with the server (conditional 304s still work)
+    instead of serving a stale script from heuristic browser caching.
+    """
+    from django.views.static import serve as static_serve
+
+    response = static_serve(
+        request,
+        path="sw.js",
+        document_root=os.path.join(
+            settings.PROJECT_PATH, "static-transpile/js"
+        ),
+    )
+    response["Cache-Control"] = "no-cache"
+    return response
+
+
 # view is shown only in admin interface, so authentication is taken care of
 def admin_console(request):
     """

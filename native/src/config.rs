@@ -38,6 +38,14 @@ pub struct DatabaseConfig {
     pub options: HashMap<String, Value>,
 }
 
+/// A related table and foreign-key column referencing an `Image` row (used to
+/// mirror Django's `Image.is_deletable` reverse-relation check).
+#[derive(Debug, Clone, Deserialize)]
+pub struct ImageTableRef {
+    pub table: String,
+    pub column: String,
+}
+
 /// The configuration of the native route.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(default)]
@@ -66,6 +74,15 @@ pub struct Config {
     pub documenttemplate_table: String,
     /// The table of the user model (for the display name).
     pub user_table: String,
+    /// The tables used by `iu` image metadata updates (`usermedia` models).
+    pub image_table: String,
+    pub userimage_table: String,
+    pub documentimage_table: String,
+    /// The FK column on `userimage_table` pointing to the owner user.
+    pub image_owner_column: String,
+    /// Reverse FK dependencies checked before deleting an unreferenced `Image`
+    /// row (mirrors `Image.is_deletable`).
+    pub image_delete_dependencies: Vec<ImageTableRef>,
     /// How many versions between two saves of the document
     /// (`settings.DOC_SAVE_INTERVAL`, 0 disables).
     pub save_interval: u64,
@@ -105,6 +122,20 @@ impl Default for Config {
             sharetoken_table: "document_sharetoken".to_string(),
             documenttemplate_table: "document_documenttemplate".to_string(),
             user_table: "user_user".to_string(),
+            image_table: "usermedia_image".to_string(),
+            userimage_table: "usermedia_userimage".to_string(),
+            documentimage_table: "usermedia_documentimage".to_string(),
+            image_owner_column: "owner_id".to_string(),
+            image_delete_dependencies: vec![
+                ImageTableRef {
+                    table: "usermedia_userimage".to_string(),
+                    column: "image_id".to_string(),
+                },
+                ImageTableRef {
+                    table: "usermedia_documentimage".to_string(),
+                    column: "image_id".to_string(),
+                },
+            ],
             save_interval: 30,
             rights_recheck_seconds: 5,
             broadcast_secret: String::new(),

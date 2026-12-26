@@ -1,4 +1,3 @@
-import os
 import re
 
 from importlib import import_module
@@ -17,6 +16,7 @@ from .views import app as app_view, api_404 as api_404_view
 from .views import admin_console as admin_console_view
 from .views import FidusJavaScriptCatalog
 from .views import manifest_json, set_language as set_language_view
+from .views import service_worker_js
 
 
 admin.site.site_header = settings.ADMIN_SITE_HEADER
@@ -53,16 +53,7 @@ urlpatterns = [
         ),
     ),
     re_path("^manifest.json$", manifest_json, name="manifest_json"),
-    re_path(
-        "^sw.js$",
-        static_serve,
-        {
-            "document_root": os.path.join(
-                settings.PROJECT_PATH, "static-transpile/js"
-            ),
-            "path": "sw.js",
-        },
-    ),
+    re_path("^sw.js$", service_worker_js, name="service_worker_js"),
     # I18n manual language switcher (JSON-capable override must come first)
     path("api/i18n/setlang/", set_language_view, name="set_language"),
     # I18n manual language switcher
