@@ -35,7 +35,7 @@ homepage = "https://www.fiduswriter.org"
 repository = "https://git.fiduswriter.org/fiduswriter/fiduswriter-server-backend"
 
 [project.optional-dependencies]
-citation-api-import = ["fiduswriter-citation-api-import ~= 5.0.0"]
+citation-api-import = ["fiduswriter-citation-api-import ~= 5.0.2"]
 ojs = ["fiduswriter-ojs ~= 5.0.0"]
 pandoc = ["fiduswriter-pandoc ~= 5.0.0"]
 phplist = ["fiduswriter-phplist ~= 5.0.0"]
