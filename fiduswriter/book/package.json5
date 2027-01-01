@@ -1,8 +1,8 @@
 {
     dependencies: {
         "@fiduswriter/books": "^0.2.4",
-        "@fiduswriter/document": "^0.3.46",
-        "@fiduswriter/frontend": "^0.1.109",
+        "@fiduswriter/document": "^0.3.47",
+        "@fiduswriter/frontend": "^0.1.111",
         "@fiduswriter/image-manager": "^0.1.36",
         "downloadjs": "^1.4.7",
         "fast-deep-equal": "^3.1.3",
